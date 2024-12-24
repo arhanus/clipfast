@@ -1,32 +1,27 @@
-'use client'
+"use client";
 
 import NoSSRWrapper from "@/components/NoSSRWrapper";
 import Stepper from "@/components/Stepper";
-import UploadClip from "@/components/UploadClip";
-import { useGameplay, useStep } from "@/lib/store";
-import { useEffect } from "react";
+import UploadClip from "@/components/SplitScreen";
+import { useStep } from "@/lib/store";
+import { FileVideo, Gamepad2, CaseSensitive, Download } from "lucide-react";
 
 const STEPS = [
-  { number: 1, title: "Upload Clip" },
-  { number: 2, title: "Choose Gameplay" },
-  { number: 3, title: "Choose Font" },
-  { number: 4, title: "Preview & Download" },
+  { icon: <FileVideo size={20} />, title: "Upload Clip", number: 1 },
+  { icon: <Gamepad2 size={20} />, title: "Choose Gameplay", number: 2 },
+  { icon: <CaseSensitive size={20} />, title: "Choose Font", number: 3 },
+  { icon: <Download size={18} />, title: "Preview & Download", number: 4 },
 ];
 
 export default function Page() {
-  const currentStep = useStep((state) => state.step)
-  const resetStep = useStep((state) => state.reset);
-  const resetGameplay = useGameplay((state) => state.reset);
+  const currentStep = useStep((state) => state.step);
 
-  useEffect(()=>{
-  resetStep();
-  resetGameplay();
-  }, [])
   return (
-  <>
-  <Stepper currentStep={currentStep} STEPS={STEPS}></Stepper>
-  <NoSSRWrapper>
-    <UploadClip STEPS={STEPS}/>
-  </NoSSRWrapper>
-  </>)
+    <div>
+      <Stepper currentStep={currentStep} STEPS={STEPS}></Stepper>
+      <NoSSRWrapper>
+        <UploadClip STEPS={STEPS} />
+      </NoSSRWrapper>
+    </div>
+  );
 }

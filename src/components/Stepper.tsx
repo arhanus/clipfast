@@ -1,19 +1,24 @@
 import { Check } from 'lucide-react';
+import { ReactNode } from 'react';
 
 type Step = {
   number: number;  
   title: string;
+  icon?: ReactNode;
 };
 
 const Stepper = ({ currentStep, STEPS }: {currentStep:number, STEPS: Step[]}) => {
+  const circleWidth = 40; // w-10 = 40px
   
   return (
-    <div>
-      {/* Stepper */}
-      <div className="mb-8 mt-2">
-        <div className="flex justify-between items-center relative">
+    <div className="w-full">
+      <div className="mb-8 mt-2 w-full px-4">
+        <div className="flex justify-between items-center relative w-full">
           {STEPS.map((step) => (
-            <div key={step.number} className="flex flex-col items-center z-10">
+            <div 
+              key={step.number} 
+              className="flex flex-col justify-center items-center z-10 flex-1"
+            >
               <div 
                 className={`w-10 h-10 rounded-full flex items-center justify-center border-2 bg-zinc-800
                   ${currentStep >= step.number 
@@ -23,22 +28,31 @@ const Stepper = ({ currentStep, STEPS }: {currentStep:number, STEPS: Step[]}) =>
                 {currentStep > step.number ? (
                   <Check className="w-6 h-6" />
                 ) : (
-                  step.number
+                  step.icon
                 )}
               </div>
-              <div className="mt-2 text-xs sm:text-sm font-medium text-zinc-500">{step.title}</div>
+              <div className="mt-2 text-xs sm:text-sm font-medium text-zinc-500 text-center min-h-[2rem] flex items-center">
+                {step.title}
+              </div>
             </div>
           ))}
-          {/* Çizgiler için ayrı bir katman */}
-          <div className="absolute top-5 left-0 right-0 h-0.5 bg-zinc-700 -z-10">
+          {/* Progress bar */}
+          <div className="absolute top-5 h-0.5 -z-10" style={{
+            left: circleWidth / 2,
+            right: circleWidth / 2
+          }}>
+            {/* Background line */}
+            <div className="absolute w-full h-full bg-zinc-700" />
+            {/* Active progress line */}
             <div 
-              className="h-full bg-primary transition-all duration-300 ease-in-out" 
-              style={{ width: `${(100 / (STEPS.length - 1)) * (currentStep - 1)}%` }}
+              className="absolute h-full bg-primary transition-all duration-300 ease-in-out"
+              style={{ 
+                width: `${((currentStep - 1) / (STEPS.length - 1)) * 100}%`
+              }}
             />
           </div>
         </div>
       </div>
-      {/* Rest of the component */}
     </div>
   );
 };

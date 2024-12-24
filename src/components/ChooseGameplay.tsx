@@ -1,5 +1,5 @@
 import { useGameplay } from "@/lib/store";
-import React, { useRef } from "react";
+import { useRef } from "react";
 
 const GAMEPLAY_VIDEOS = [
   "https://tqsbllqyqvhhfbmxqlvx.supabase.co/storage/v1/object/public/gameplays/minecraft-1.mp4?t=2024-12-21T19%3A37%3A02.157Z",
@@ -13,18 +13,41 @@ const ChooseGameplay = () => {
   const setGameplayUrl = useGameplay((state) => state.setGameplayUrl);
   const gameplayUrl = useGameplay((state) => state.gameplayUrl);
   const videoRefs = useRef<VideoRefs>({});
+  const playPromises = useRef<{ [key: number]: Promise<void> | null }>({});
 
-  const handleMouseEnter = (index: number) => {
-    if (videoRefs.current[index]) {
-      videoRefs.current[index]?.play();
+  const handleMouseEnter = async (index: number) => {
+    const video = videoRefs.current[index];
+    if (video) {
+      try {
+        playPromises.current[index] = video.play();
+        await playPromises.current[index];
+      } catch (error: unknown) {
+        if (error instanceof Error && error.name !== 'AbortError') {
+          console.error('Video playback error:', error);
+        }
+      }
     }
   };
 
-  const handleMouseLeave = (index: number) => {
-    if (videoRefs.current[index]) {
-      videoRefs.current[index]?.pause();
-      videoRefs.current[index]!.currentTime = 0;
+  const handleMouseLeave = async (index: number) => {
+    const video = videoRefs.current[index];
+    if (video) {
+      try {
+        // Önceki play Promise'ini bekle
+        if (playPromises.current[index]) {
+          await playPromises.current[index];
+        }
+        video.pause();
+        video.currentTime = 0;
+        playPromises.current[index] = null;
+      } catch (error) {
+        console.error('Video durdurma hatası:', error);
+      }
     }
+  };
+
+  const handleContextMenu = (e: React.MouseEvent) => {
+    e.preventDefault();
   };
 
   return (
@@ -41,6 +64,10 @@ const ChooseGameplay = () => {
             onClick={() => setGameplayUrl(video)}
             onMouseEnter={() => handleMouseEnter(index)}
             onMouseLeave={() => handleMouseLeave(index)}
+            onContextMenu={handleContextMenu}
+            controlsList="nodownload"
+            disablePictureInPicture
+            playsInline
             loop 
             muted
             className={`cursor-pointer w-56 aspect-[9/16] object-cover border-2 rounded-xl transition-all ${
