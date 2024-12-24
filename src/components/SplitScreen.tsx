@@ -277,7 +277,7 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
       await ffmpeg.writeFile(
         "arial.ttf",
         await fetchFile(
-          ""
+          "https://raw.githubusercontent.com/ffmpegwasm/testdata/master/arial.ttf"
         )
       );
       console.log("Videos uploaded to FFmpeg");
