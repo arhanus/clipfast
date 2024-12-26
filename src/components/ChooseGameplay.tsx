@@ -2,7 +2,7 @@ import { useGameplay } from "@/lib/store";
 import { useRef } from "react";
 
 const GAMEPLAY_VIDEOS = [
-  "https://tqsbllqyqvhhfbmxqlvx.supabase.co/storage/v1/object/public/gameplays/minecraft-1.mp4?t=2024-12-21T19%3A37%3A02.157Z",
+  "https://tqsbllqyqvhhfbmxqlvx.supabase.co/storage/v1/object/public/gameplays/gta-1.mp4",
 ];
 
 interface VideoRefs {
@@ -53,7 +53,7 @@ const ChooseGameplay = () => {
   return (
     <div>
       <label className="block text-sm font-medium mb-2">Choose gameplay</label>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2">
         {GAMEPLAY_VIDEOS.map((video, index) => (
           <video
             key={index}
@@ -70,7 +70,7 @@ const ChooseGameplay = () => {
             playsInline
             loop 
             muted
-            className={`cursor-pointer w-56 aspect-[9/16] object-cover border-2 rounded-xl transition-all ${
+            className={`cursor-pointer w-full aspect-[9/8] object-cover border-2 rounded-xl transition-all ${
               video == gameplayUrl && "border-primary"
             }`}
           ></video>

@@ -30,6 +30,10 @@ interface FontState {
   fontStyle: FontOption | null; // object yerine FontOption tipini kullanıyoruz
   setFontStyle: (font: FontOption) => void;
   reset: () => void;
+  noCaptions: boolean;
+  setNoCaptions: (value: boolean) => void;
+  wordByWord: boolean;
+  setWordByWord: (value: boolean) => void;
 }
 
 export const useStep = create<StepState>((set) => ({
@@ -46,9 +50,13 @@ export const useGameplay = create<GameplayState>((set) => ({
 }))
 
 export const useFont = create<FontState>((set) => ({
-  fontStyle: null, // Başlangıç değeri olarak null kullanıyoruz
+  fontStyle: { name: "Basic", value: "Arial", preview: "ABC abc 123" },
   setFontStyle: (font: FontOption) => set(() => ({fontStyle: font})),
-  reset: () => set({fontStyle: null})
+  reset: () => set({fontStyle: null}),
+  noCaptions: false,
+  setNoCaptions: (value: boolean) => set(() => ({noCaptions: value})),
+  wordByWord: false,
+  setWordByWord: (value: boolean) => set(() => ({wordByWord: value}))
 }))
 
 export const useLoading = create<LoadingState>((set) => ({

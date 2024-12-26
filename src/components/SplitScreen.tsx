@@ -33,7 +33,8 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
   const [loaded, setLoaded] = useState(false);
   const [userVideo, setUserVideo] = useState<VideoFile | null>(null);
   const [outputVideo, setOutputVideo] = useState<string | null>(null);
-
+  const [progress, setProgress] = useState<number>(0);
+  const noCaptions = useFont((state) => state.noCaptions);
   // Refs
   const fileInputRef = useRef<HTMLInputElement>(null);
   const ffmpegRef = useRef(new FFmpeg());
@@ -119,11 +120,14 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
       const wavBlob = await audioBufferToWav(audioData);
       const audioFile = new File([wavBlob], "audio.wav", { type: "audio/wav" });
 
-      // Send to API
+      // Send to appropriate API endpoint based on wordByWord setting
       const formData = new FormData();
       formData.append("audio", audioFile);
 
-      const response = await fetch("/api/generate-captions", {
+      const wordByWord = useFont.getState().wordByWord;
+      const endpoint = wordByWord ? "/api/generate-words" : "/api/generate-captions";
+
+      const response = await fetch(endpoint, {
         method: "POST",
         body: formData,
       });
@@ -133,12 +137,10 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
       }
 
       const data = await response.json();
-      
       console.log("data.captions: ", data.captions);
       return data.captions;
     } catch (err) {
       console.error("Error generating captions:", err);
-
       return [];
     }
   };
@@ -255,9 +257,6 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
     const ffmpeg = ffmpegRef.current;
 
     try {
-      // First generate captions
-      const captions = await generateCaptions(userVideo.file);
-      
       console.log("Starting video merge...");
       const gameplayFile = await getVideoFileFromPath(selectedGameplay);
 
@@ -274,47 +273,54 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
       // Load videos into FFmpeg
       await ffmpeg.writeFile("user.mp4", new Uint8Array(userBuffer));
       await ffmpeg.writeFile("gameplay.mp4", new Uint8Array(gameplayBuffer));
-      await ffmpeg.writeFile(
-        "arial.ttf",
-        await fetchFile(
-          "https://raw.githubusercontent.com/ffmpegwasm/testdata/master/arial.ttf"
-        )
-      );
-      console.log("Videos uploaded to FFmpeg");
-      // Önce caption'ları drawtext komutlarına çevirelim
-      const createDrawTextCommands = (captions: Caption[]) => {
-        return captions.map(caption => {
-          return `drawtext=fontfile=arial.ttf:` +
-                 `text='${caption.text}':` +
-                 `fontsize=28:` +                    // Font boyutunu daha da küçülttük
-                 `fontcolor=white:` +
-                 `box=1:` +                         
-                 `boxcolor=black@0.4:` +            
-                 `x=(w-text_w)/2:` +               
-                 `y=(h/2)-15:` +                       
-                 `enable='between(t,${caption.startTime},${caption.endTime})'`;
-        }).join(',');
-      };
-      
 
-      const drawTextCommands = createDrawTextCommands(captions.map((caption) => {
-        return {
-          endTime: caption.endTime,
-          startTime: caption.startTime,
-          text: caption.text,
+      let drawTextCommands = "";
+      if (!noCaptions) {
+        await ffmpeg.writeFile("arial_bold.ttf", await fetchFile("/arial_bold.TTF"));
+        const captions = await generateCaptions(userVideo.file);
+        
+        const createDrawTextCommands = (captions: Caption[]) => {
+          return captions
+            .map((caption) => {
+              return (
+                `drawtext=fontfile=arial_bold.ttf:` +
+                `text='${caption.text}':` +
+                `fontsize=72:` +
+                `fontcolor=white:` +
+                `borderw=3:` +
+                `bordercolor=black:` +
+                `x=(w-text_w)/2:` +
+                `y=(h/2)-25:` +
+                `enable='between(t,${caption.startTime},${caption.endTime})'`
+              );
+            })
+            .join(",");
         };
-      }));
 
+        drawTextCommands = createDrawTextCommands(
+          captions.map((caption) => ({
+            endTime: caption.endTime,
+            startTime: caption.startTime,
+            text: caption.text,
+          }))
+        );
+      }
+
+      ffmpeg.on("progress", ({ progress }) => {
+        setProgress(Math.round(progress * 100));
+      });
+
+      console.log("İşlem başlıyor...");
       await ffmpeg.exec([
         "-i",
         "user.mp4",
         "-i",
         "gameplay.mp4",
         "-filter_complex",
-        `[0:v]crop=iw:ih/2:0:ih/4,scale=1080:960[v0];` +
-        `[1:v]crop=iw:ih/2:0:ih/4,scale=1080:960[v1];` +
-        `[v0][v1]vstack,scale=1080:1920[outv];` +
-        `[outv]${drawTextCommands}[v]`,
+        `[0:v]crop=1080:960:0:480,fps=30[v0];` + // fps=30 ekledik
+          `[1:v]fps=30[v1];` + // gameplay fps'i de 30'a düşürüldü
+          `[v0][v1]vstack[stacked];` +
+          `${noCaptions ? "" : `[stacked]${drawTextCommands}[v]`}`,
         "-map",
         "[v]",
         "-map",
@@ -325,8 +331,16 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
         "aac",
         "-preset",
         "ultrafast",
+        "-crf",
+        "28", // Kaliteyi biraz düşürdük, hız için
+        "-maxrate",
+        "4M", // Maksimum bit rate sınırı
+        "-bufsize",
+        "8M", // Buffer size
+        "-movflags",
+        "+faststart", // Web playback için optimize
         "-y",
-        "output.mp4"
+        "output.mp4",
       ]);
       console.log("Videos merged");
 
@@ -346,6 +360,7 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
     } finally {
       nextStep();
       setLoading(false);
+      setProgress(0); // Progress'i sıfırla
     }
   };
 
@@ -371,7 +386,7 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
   return (
     <div className="w-full mt-20" suppressHydrationWarning>
       {loading ? (
-        <Loading text={"Processing the clip..."} />
+        <Loading text={"Processing the clip..."} progress={progress} />
       ) : (
         <div>
           {/* Step 1: Video Upload */}

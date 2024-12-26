@@ -1,5 +1,6 @@
 import { useFont } from "@/lib/store";
-
+import { Switch } from "@/components/ui/switch";
+import { Label } from "./ui/label";
 interface FontOption {
   name: string;
   value: string;
@@ -16,23 +17,50 @@ const FONT_OPTIONS: FontOption[] = [
 export default function ChooseFont() {
   const selectedFont = useFont((state) => state.fontStyle);
   const setSelectedFont = useFont((state) => state.setFontStyle);
+  const noCaptions = useFont((state) => state.noCaptions);
+  const setNoCaptions = useFont((state) => state.setNoCaptions);
+  const wordByWord = useFont((state) => state.wordByWord);
+  const setWordByWord = useFont((state) => state.setWordByWord);
 
   return (
     <div className="space-y-8">
       <div>
-        <label className="block text-sm font-medium mb-2">
-          Choose Caption Font
-        </label>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <label className="block text-lg font-semibold">
+            Choose Caption Font
+          </label>
+          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
+            <Label htmlFor="no-captions">No Captions</Label>
+            <Switch
+              id="no-captions"
+              checked={noCaptions}
+              onCheckedChange={setNoCaptions}
+            />
+          </div>
+          <span className="text-zinc-500">|</span>
+          <div className="flex items-center gap-1">
+            <Label htmlFor="use-words">Show one word at a time</Label>
+            <Switch
+              id="use-words"
+              checked={wordByWord && !noCaptions}
+              onCheckedChange={setWordByWord}
+              disabled={noCaptions}
+            />
+          </div>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">
           {FONT_OPTIONS.map((font) => (
             <button
               key={font.value}
-              onClick={() => setSelectedFont(font)}
-              className={`p-4 border rounded-lg transition-all ${
-                selectedFont?.value === font.value
+              onClick={() => !noCaptions && setSelectedFont(font)}
+              className={`p-4 border rounded-lg transition-all w-full aspect-square ${
+                selectedFont?.value === font.value && !noCaptions
                   ? "border-primary"
                   : "hover:border-zinc-700"
-              }`}
+              }
+              ${noCaptions ? "opacity-50" : ""}`}
             >
               <div className="text-lg mb-2" style={{ fontFamily: font.value }}>
                 {font.preview}

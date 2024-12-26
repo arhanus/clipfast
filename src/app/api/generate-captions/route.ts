@@ -21,21 +21,34 @@ interface WhisperResponse {
   }>;
 }
 
-// Metni kelimelere bölen ve her 3 kelimeyi bir caption yapan yardımcı fonksiyon
-const splitIntoThreeWords = (segment: WhisperResponse['segments'][0]) => {
-  const words = segment.text.trim().split(/\s+/);
-  const captions: Array<{startTime: number; endTime: number; text: string}> = [];
+interface Caption {
+  startTime: number;
+  endTime: number;
+  text: string;
+}
+
+const createCaptions = (segments: WhisperResponse['segments']): Caption[] => {
+  const captions: Caption[] = [];
   
-  for (let i = 0; i < words.length; i += 3) {
-    const threeWords = words.slice(i, i + 3).join(' ');
-    const wordCount = Math.min(3, words.length - i);
-    const timePerWord = (segment.end - segment.start) / words.length;
+  for (const segment of segments) {
+    const words = segment.text.trim().split(/\s+/);
     
-    captions.push({
-      startTime: segment.start + (i * timePerWord),
-      endTime: segment.start + ((i + wordCount) * timePerWord),
-      text: threeWords
-    });
+    // Her 3 kelimeyi bir caption yap
+    for (let i = 0; i < words.length; i += 3) {
+      const threeWords = words.slice(i, Math.min(i + 3, words.length));
+      const wordCount = threeWords.length;
+      
+      // Bu 3 kelimenin segment içindeki konumunu hesapla
+      const timePerWord = (segment.end - segment.start) / words.length;
+      const startOffset = i * timePerWord;
+      const endOffset = (i + wordCount) * timePerWord;
+      
+      captions.push({
+        startTime: segment.start + startOffset,
+        endTime: segment.start + endOffset,
+        text: threeWords.join(' ')
+      });
+    }
   }
   
   return captions;
@@ -60,14 +73,13 @@ export async function POST(request: NextRequest) {
     const transcription = await openai.audio.transcriptions.create({
       file: audioFile,
       model: "whisper-1",
-      response_format: "verbose_json"
+      response_format: "verbose_json",
+      timestamp_granularities: ["segment"]
     });
 
-    // Her segmenti 3'er kelimelik captionlara böl
-    const allCaptions = (transcription as unknown as WhisperResponse).segments
-      .flatMap(segment => splitIntoThreeWords(segment));
+    const captions = createCaptions((transcription as unknown as WhisperResponse).segments);
     
-    return NextResponse.json({ captions: allCaptions });
+    return NextResponse.json({ captions });
 
   } catch (error) {
     console.error('Error generating captions:', error);
