@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
+import { Caption } from "@/lib/types";
 
 interface WhisperWordResponse {
     task: string;
@@ -12,11 +13,7 @@ interface WhisperWordResponse {
     }>;
   }
   
-  interface Caption {
-    startTime: number;
-    endTime: number;
-    text: string;
-  }
+  
   
   const createCaptions = (words: WhisperWordResponse['words']): Caption[] => {
     return words.map(word => ({

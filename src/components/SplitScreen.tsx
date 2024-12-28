@@ -1,7 +1,5 @@
 "use client";
 
-import { FFmpeg } from "@ffmpeg/ffmpeg";
-import { fetchFile, toBlobURL } from "@ffmpeg/util";
 import { useEffect, useRef, useState } from "react";
 import { Loader2, FileVideo } from "lucide-react";
 import { Button } from "./ui/button";
@@ -10,34 +8,17 @@ import Loading from "./Loading";
 import ChooseGameplay from "./ChooseGameplay";
 import ChooseFont from "./ChooseFont";
 import OutputVideo from "./Output";
-
-interface VideoFile {
-  file: File;
-  preview: string;
-  captions?: Caption[];
-}
-
-interface Caption {
-  endTime: number;
-  startTime: number;
-  text: string;
-}
-
-type Step = {
-  number: number;
-  title: string;
-};
+import { Step, VideoFile, Caption } from "@/lib/types";
 
 export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
   // State management
-  const [loaded, setLoaded] = useState(false);
   const [userVideo, setUserVideo] = useState<VideoFile | null>(null);
   const [outputVideo, setOutputVideo] = useState<string | null>(null);
   const [progress, setProgress] = useState<number>(0);
   const noCaptions = useFont((state) => state.noCaptions);
+
   // Refs
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const ffmpegRef = useRef(new FFmpeg());
   const messageRef = useRef<HTMLParagraphElement | null>(null);
 
   // Global state from store
@@ -51,7 +32,7 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
 
   const resetStep = useStep((state) => state.reset);
   const resetGameplay = useGameplay((state) => state.reset);
-
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
   // Cleanup on unmount
   useEffect(() => {
     setUserVideo(null);
@@ -69,46 +50,6 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
     };
   }, []);
 
-  // FFmpeg initialization
-  useEffect(() => {
-    const loadFFmpeg = async () => {
-      const baseURL = "https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd";
-      const ffmpeg = ffmpegRef.current;
-
-      ffmpeg.on("log", ({ message }) => {
-        console.log("FFmpeg Log:", message);
-        if (messageRef.current) {
-          messageRef.current.innerHTML += message + "<br>";
-        }
-      });
-
-      try {
-        if (!ffmpeg.loaded) {
-          await ffmpeg.load({
-            coreURL: await toBlobURL(
-              `${baseURL}/ffmpeg-core.js`,
-              "text/javascript"
-            ),
-            wasmURL: await toBlobURL(
-              `${baseURL}/ffmpeg-core.wasm`,
-              "application/wasm"
-            ),
-          });
-        }
-        setLoaded(true);
-      } catch (error) {
-        console.error("FFmpeg loading error:", error);
-        if (messageRef.current) {
-          messageRef.current.innerHTML =
-            "Failed to load video processing module. Please try again.";
-        }
-      }
-    };
-
-    loadFFmpeg();
-  }, []);
-
-  // Caption generation function
   const generateCaptions = async (videoFile: File): Promise<Caption[]> => {
     try {
       // Extract audio from video
@@ -116,29 +57,27 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
       const audioBuffer = await videoFile.arrayBuffer();
       const audioData = await audioContext.decodeAudioData(audioBuffer);
 
-      // Convert to WAV
+    // Convert to WAV and base64
       const wavBlob = await audioBufferToWav(audioData);
-      const audioFile = new File([wavBlob], "audio.wav", { type: "audio/wav" });
+    const base64Audio = await new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result as string);
+      reader.readAsDataURL(wavBlob);
+    });
 
-      // Send to appropriate API endpoint based on wordByWord setting
-      const formData = new FormData();
-      formData.append("audio", audioFile);
-
-      const wordByWord = useFont.getState().wordByWord;
-      const endpoint = wordByWord ? "/api/generate-words" : "/api/generate-captions";
-
-      const response = await fetch(endpoint, {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to generate captions");
-      }
+    // Send to our backend API
+    const response = await fetch(`${API_URL}/api/generate-captions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        audio: base64Audio
+      })
+    });
 
       const data = await response.json();
-      console.log("data.captions: ", data.captions);
-      return data.captions;
+    return data.captions || [];
     } catch (err) {
       console.error("Error generating captions:", err);
       return [];
@@ -216,23 +155,6 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
     }
   };
 
-  const getVideoDuration = (file: File): Promise<number> => {
-    return new Promise((resolve) => {
-      const video = document.createElement("video");
-      video.preload = "metadata";
-      video.onloadedmetadata = () => {
-        resolve(video.duration);
-      };
-      video.src = URL.createObjectURL(file);
-    });
-  };
-
-  const getVideoFileFromPath = async (path: string): Promise<File> => {
-    const response = await fetch(path);
-    const blob = await response.blob();
-    return new File([blob], "gameplay.mp4", { type: "video/mp4" });
-  };
-
   // Navigation functions
   const goNextStep = () => {
     if (currentStep < STEPS.length) {
@@ -246,7 +168,6 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
     }
   };
 
-  // Core video processing function
   const mergeVideosWithCaptions = async () => {
     if (!userVideo?.file || !selectedGameplay || !selectedFont) {
       alert("Please complete all selections");
@@ -254,135 +175,75 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
     }
 
     setLoading(true);
-    const ffmpeg = ffmpegRef.current;
+    setProgress(0);
 
     try {
       console.log("Starting video merge...");
-      const gameplayFile = await getVideoFileFromPath(selectedGameplay);
-
-      // Get video durations
-      const userDuration = await getVideoDuration(userVideo.file);
-      const gameplayDuration = await getVideoDuration(gameplayFile);
-      console.log("Video durations:", { userDuration, gameplayDuration });
-
-      // Read video files as buffers
-      const userBuffer = await readFileAsBuffer(userVideo.file);
-      const gameplayBuffer = await readFileAsBuffer(gameplayFile);
-      console.log("Video buffers read");
-
-      // Load videos into FFmpeg
-      await ffmpeg.writeFile("user.mp4", new Uint8Array(userBuffer));
-      await ffmpeg.writeFile("gameplay.mp4", new Uint8Array(gameplayBuffer));
-
-      let drawTextCommands = "";
-      if (!noCaptions) {
-        await ffmpeg.writeFile("arial_bold.ttf", await fetchFile("/arial_bold.TTF"));
-        const captions = await generateCaptions(userVideo.file);
-        
-        const createDrawTextCommands = (captions: Caption[]) => {
-          return captions
-            .map((caption) => {
-              return (
-                `drawtext=fontfile=arial_bold.ttf:` +
-                `text='${caption.text}':` +
-                `fontsize=72:` +
-                `fontcolor=white:` +
-                `borderw=3:` +
-                `bordercolor=black:` +
-                `x=(w-text_w)/2:` +
-                `y=(h/2)-25:` +
-                `enable='between(t,${caption.startTime},${caption.endTime})'`
-              );
-            })
-            .join(",");
-        };
-
-        drawTextCommands = createDrawTextCommands(
-          captions.map((caption) => ({
-            endTime: caption.endTime,
-            startTime: caption.startTime,
-            text: caption.text,
-          }))
-        );
-      }
-
-      ffmpeg.on("progress", ({ progress }) => {
-        setProgress(Math.round(progress * 100));
+      const base64Video = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result as string);
+        reader.onerror = () => reject(new Error("Failed to read video file"));
+        reader.readAsDataURL(userVideo.file);
       });
 
-      console.log("İşlem başlıyor...");
-      await ffmpeg.exec([
-        "-i",
-        "user.mp4",
-        "-i",
-        "gameplay.mp4",
-        "-filter_complex",
-        `[0:v]crop=1080:960:0:480,fps=30[v0];` + // fps=30 ekledik
-          `[1:v]fps=30[v1];` + // gameplay fps'i de 30'a düşürüldü
-          `[v0][v1]vstack[stacked];` +
-          `${noCaptions ? "" : `[stacked]${drawTextCommands}[v]`}`,
-        "-map",
-        "[v]",
-        "-map",
-        "0:a",
-        "-c:v",
-        "libx264",
-        "-c:a",
-        "aac",
-        "-preset",
-        "ultrafast",
-        "-crf",
-        "28", // Kaliteyi biraz düşürdük, hız için
-        "-maxrate",
-        "4M", // Maksimum bit rate sınırı
-        "-bufsize",
-        "8M", // Buffer size
-        "-movflags",
-        "+faststart", // Web playback için optimize
-        "-y",
-        "output.mp4",
-      ]);
-      console.log("Videos merged");
+      console.log("Sending request to server...");
+      const response = await fetch('http://localhost:8000/api/split-screen', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          userVideo: base64Video,
+          gameplayUrl: selectedGameplay,
+          captions: []
+        })
+      });
 
-      // Read and set output video
-      const data = await ffmpeg.readFile("output.mp4");
-      console.log("Output video read");
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
 
+      // API'den gelen JSON yanıtını al
+      const result = await response.json();
+      console.log("API Response:", result);
+
+      if (!result.success || !result.video) {
+        throw new Error(result.error || 'Failed to process video');
+      }
+
+      // Base64 video verisini URL'e çevir
       if (outputVideo) {
         URL.revokeObjectURL(outputVideo);
       }
 
-      const videoBlob = new Blob([data], { type: "video/mp4" });
-      setOutputVideo(URL.createObjectURL(videoBlob));
-      console.log("Process completed");
+      // Base64'ten Blob'a çevir
+      const byteString = atob(result.video.split(',')[1]);
+      const ab = new ArrayBuffer(byteString.length);
+      const ia = new Uint8Array(ab);
+      
+      for (let i = 0; i < byteString.length; i++) {
+        ia[i] = byteString.charCodeAt(i);
+      }
+
+      const videoBlob = new Blob([ab], { type: 'video/mp4' });
+      const videoUrl = URL.createObjectURL(videoBlob);
+      
+      console.log("Video URL created:", videoUrl);
+      setOutputVideo(videoUrl);
+      nextStep();
+
     } catch (error) {
       console.error("Video merge error:", error);
+      if (messageRef.current) {
+        messageRef.current.innerHTML = error instanceof Error ? error.message : "Error processing video";
+      }
     } finally {
-      nextStep();
       setLoading(false);
-      setProgress(0); // Progress'i sıfırla
+      setProgress(0);
     }
   };
 
-  const readFileAsBuffer = (file: File): Promise<ArrayBuffer> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as ArrayBuffer);
-      reader.onerror = () => reject(reader.error);
-      reader.readAsArrayBuffer(file);
-    });
-  };
-
-  // Loading state
-  if (!loaded) {
-    return (
-      <div className="flex items-center justify-center h-full">
-        <Loader2 className="h-10 w-10 animate-spin text-primary mt-72" />
-      </div>
-    );
-  }
-
-  // Main render
   return (
     <div className="w-full mt-20" suppressHydrationWarning>
       {loading ? (
@@ -406,9 +267,7 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
                   />
                   <FileVideo color="gray" />
                   <p className="text-zinc-600 text-xs">Upload Clip</p>
-                  <p className="text-zinc-600 text-xs">
-                    (Must be in 9:16 format)
-                  </p>
+                  
                 </div>
 
                 {userVideo && (

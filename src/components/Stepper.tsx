@@ -1,11 +1,5 @@
 import { Check } from 'lucide-react';
-import { ReactNode } from 'react';
-
-type Step = {
-  number: number;  
-  title: string;
-  icon?: ReactNode;
-};
+import { Step } from '@/lib/types';
 
 const Stepper = ({ currentStep, STEPS }: {currentStep:number, STEPS: Step[]}) => {
   const circleWidth = 40; // w-10 = 40px

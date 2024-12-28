@@ -34,6 +34,8 @@ interface FontState {
   setNoCaptions: (value: boolean) => void;
   wordByWord: boolean;
   setWordByWord: (value: boolean) => void;
+  isBold: boolean;
+  setIsBold: (value: boolean) => void;
 }
 
 export const useStep = create<StepState>((set) => ({
@@ -56,7 +58,9 @@ export const useFont = create<FontState>((set) => ({
   noCaptions: false,
   setNoCaptions: (value: boolean) => set(() => ({noCaptions: value})),
   wordByWord: false,
-  setWordByWord: (value: boolean) => set(() => ({wordByWord: value}))
+  setWordByWord: (value: boolean) => set(() => ({wordByWord: value})),
+  isBold: false,
+  setIsBold: (value: boolean) => set(() => ({isBold: value}))
 }))
 
 export const useLoading = create<LoadingState>((set) => ({

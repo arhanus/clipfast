@@ -1,7 +1,7 @@
 // app/api/generate-captions/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import OpenAI from 'openai';
-
+import { Caption } from '@/lib/types';
 // Define the response type from Whisper API
 interface WhisperResponse {
   task: string;
@@ -21,11 +21,7 @@ interface WhisperResponse {
   }>;
 }
 
-interface Caption {
-  startTime: number;
-  endTime: number;
-  text: string;
-}
+
 
 const createCaptions = (segments: WhisperResponse['segments']): Caption[] => {
   const captions: Caption[] = [];
