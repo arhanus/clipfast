@@ -7,6 +7,7 @@ import {
   AudioLines,
   Settings2,
   Image,
+  Clapperboard
 } from "lucide-react";
 
 import { NavMain } from "@/components/sidebar/nav-main";
@@ -24,10 +25,15 @@ import { NavMore } from "./nav-more";
 // This is sample data.
 const data = {
   user: {
-    name: "arhan",
-    email: "m@example.com",
+    name: "Arhan",
+    email: "arhanus0@gmail.com",
   },
   navMain: [
+    {
+      title: "Video to Clip",
+      url: "video-to-clip",
+      icon: Clapperboard,
+    },
     {
       title: "Split-screen Video",
       url: "split-screen",

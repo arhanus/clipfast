@@ -65,8 +65,10 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
       reader.readAsDataURL(wavBlob);
     });
 
+    const wordByWord = useFont.getState().wordByWord;
+    const endpoint = wordByWord ? "/api/generate-words" : "/api/generate-captions";
     // Send to our backend API
-    const response = await fetch(`${API_URL}/api/generate-captions`, {
+    const response = await fetch(`${API_URL}${endpoint}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -179,6 +181,11 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
 
     try {
       console.log("Starting video merge...");
+      let captions: Caption[] = [];
+      if(!noCaptions){
+        captions = await generateCaptions(userVideo.file);
+      }
+
       const base64Video = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
         reader.onloadend = () => resolve(reader.result as string);
@@ -187,7 +194,7 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
       });
 
       console.log("Sending request to server...");
-      const response = await fetch('http://localhost:8000/api/split-screen', {
+      const response = await fetch(`${API_URL}/api/split-screen`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -196,7 +203,7 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
         body: JSON.stringify({
           userVideo: base64Video,
           gameplayUrl: selectedGameplay,
-          captions: []
+          captions: captions
         })
       });
 
