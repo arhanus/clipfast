@@ -1,0 +1,8 @@
+[
+    {
+      "origin": ["http://localhost:3000", "http://localhost:8000", "https://clipfast.ai"],
+      "method": ["GET", "POST", "OPTIONS", "PUT"],
+      "responseHeader": ["Content-Type", "Authorization"],
+      "maxAgeSeconds": 3600
+    }
+  ]

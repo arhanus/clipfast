@@ -26,7 +26,7 @@ export function NavMain({
       <SidebarMenu>
         {items.map((item) => (
           <SidebarMenuItem key={item.title}>
-            <Link href={`/dashboard/${item.url}`}>
+            <Link href={`/dashboard/${item.url}`} prefetch={true}>
               <SidebarMenuButton tooltip={item.title}>
                 {item.icon && <item.icon />}
                 <span>{item.title}</span>

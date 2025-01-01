@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import Navbar from "./Navbar";
 import { AppSidebar } from "./sidebar/app-sidebar";
 import { SidebarProvider, SidebarTrigger } from "./ui/sidebar";
+import { Toaster } from "@/components/ui/toaster"
 
 export default function LayoutWrapper({
   children,
@@ -29,6 +30,7 @@ export default function LayoutWrapper({
           <main className="px-4 py-2 min-h-screen w-full mx-auto">
             {children}
           </main>
+          <Toaster/>
         </SidebarProvider>
       )}
     </>
