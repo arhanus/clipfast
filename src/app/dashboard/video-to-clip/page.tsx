@@ -7,7 +7,8 @@ import { Step } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { useStep } from "@/lib/store";
 import { useToast } from "@/hooks/use-toast";
-
+import { v4 as uuidv4 } from 'uuid';
+import axios from 'axios';
 const STEPS: Step[] = [
   {
     number: 1,
@@ -40,8 +41,9 @@ export default function VideoToClip() {
   const [isUploading, setIsUploading] = useState(false);
 
   // Frontend tarafında kullanım
-  async function uploadFile(file: File) {
+  async function analyzeVideo(file: File) {
     try {
+      /* const fileName = `${uuidv4()}-${file.name}`;
       // Content-Type header'ı eklendi
       const response = await fetch("http://localhost:8000/api/generate-signed-url", {
         method: "POST",
@@ -49,7 +51,7 @@ export default function VideoToClip() {
           'Content-Type': 'application/json'  // Bu header eksikti
         },
         body: JSON.stringify({ 
-          fileName: file.name,
+          fileName: fileName,
           contentType: file.type  // Content type'ı da gönderelim
         })
       });
@@ -75,9 +77,20 @@ export default function VideoToClip() {
 
       if (!uploadResponse.ok) {
         throw new Error('Upload failed');
-      }
-
-      return uploadResponse;
+      } */
+       
+      const clipVideo = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/analyze-video`, {
+        method: "POST",
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          videoUrl: "https://storage.googleapis.com/long-videos/6fb5c4be-7949-470c-a2d9-675489960f34-david-goggins.mp4"
+        })
+      });
+      const clipVideoData = await clipVideo.json();
+      console.log("clipVideoData: ", clipVideoData);
+      return clipVideoData;
     } catch (error) {
       console.error('Upload error:', error);
       throw error;
@@ -88,7 +101,7 @@ export default function VideoToClip() {
     try {
       setIsUploading(true);
 
-      const uploadResponse = await uploadFile(file);
+      const uploadResponse = await analyzeVideo(file);
 
       toast({
         title: "Success",
@@ -159,6 +172,7 @@ export default function VideoToClip() {
               disabled={isUploading}
             />
           </label>
+          
           <div className="flex items-center w-full mt-4">
             {currentStep > 1 && (
               <Button
