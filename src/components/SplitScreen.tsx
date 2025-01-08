@@ -14,7 +14,6 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
   // State management
   const [userVideo, setUserVideo] = useState<VideoFile | null>(null);
   const [outputVideo, setOutputVideo] = useState<string | null>(null);
-  const [progress, setProgress] = useState<number>(0);
   const noCaptions = useFont((state) => state.noCaptions);
 
   // Refs
@@ -29,7 +28,6 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
   const selectedFont = useFont((state) => state.fontStyle);
   const loading = useLoading((state) => state.loading);
   const setLoading = useLoading((state) => state.setLoading);
-
   const resetStep = useStep((state) => state.reset);
   const resetGameplay = useGameplay((state) => state.reset);
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -177,7 +175,6 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
     }
 
     setLoading(true);
-    setProgress(0);
 
     try {
       console.log("Starting video merge...");
@@ -247,14 +244,13 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
       }
     } finally {
       setLoading(false);
-      setProgress(0);
     }
   };
 
   return (
     <div className="w-full mt-20" suppressHydrationWarning>
       {loading ? (
-        <Loading text={"Processing the clip..."} progress={progress} />
+        <Loading text={"Processing the clip..."}/>
       ) : (
         <div>
           {/* Step 1: Video Upload */}

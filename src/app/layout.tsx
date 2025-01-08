@@ -29,7 +29,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             disableTransitionOnChange
           >
             <LayoutWrapper>{children}</LayoutWrapper>
-
             <Footer />
           </ThemeProvider>
         </body>

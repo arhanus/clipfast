@@ -16,7 +16,6 @@ interface GameplayState {
 interface FontOption {
   name: string;
   value: string;
-  preview: string;
 }
 
 interface LoadingState {
@@ -52,9 +51,9 @@ export const useGameplay = create<GameplayState>((set) => ({
 }))
 
 export const useFont = create<FontState>((set) => ({
-  fontStyle: { name: "Basic", value: "Arial", preview: "ABC abc 123" },
+  fontStyle: { name: "Basic", value: "Arial" },
   setFontStyle: (font: FontOption) => set(() => ({fontStyle: font})),
-  reset: () => set({fontStyle: null}),
+  reset: () => set({fontStyle: { name: "Basic", value: "Arial" }}),
   noCaptions: false,
   setNoCaptions: (value: boolean) => set(() => ({noCaptions: value})),
   wordByWord: false,

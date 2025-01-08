@@ -43,7 +43,7 @@ const ResizeVideo = () => {
       }, 100);
     } catch (err) {
       URL.revokeObjectURL(url);
-      throw new Error('İndirme işlemi başlatılamadı');
+      throw new Error('İndirme işlemi başlatılamadı', { cause: err });
     }
   }, []);
 

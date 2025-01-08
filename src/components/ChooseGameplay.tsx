@@ -2,7 +2,7 @@ import { useGameplay } from "@/lib/store";
 import { useRef } from "react";
 
 const GAMEPLAY_VIDEOS = [
-  "https://tqsbllqyqvhhfbmxqlvx.supabase.co/storage/v1/object/public/gameplays/gta-1.mp4",
+  "https://storage.googleapis.com/clipfast/gameplays/gta-1.mp4",
 ];
 
 interface VideoRefs {
