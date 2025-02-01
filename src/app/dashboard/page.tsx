@@ -39,16 +39,16 @@ const features = [
   }
 ];
 
-export default function Dashboard() {
+export default async function Dashboard() {
   return (
-    <div className="min-h-screen sm:p-4">
+    <div className="p-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 min-h-full gap-4 items-center justify-center">
         {features.map((feature) => (
           <Link
             key={feature.url}
             href={feature.url}
             prefetch={true}
-            className="bg-card min-h-96 hover:bg-accent p-4 sm:p-6 rounded-xl flex flex-col items-center justify-center text-center group transition-all duration-300 hover:scale-[0.98] border"
+            className="bg-sidebar min-h-96 hover:bg-sidebar/50 p-4 sm:p-6 rounded-xl flex flex-col items-center justify-center text-center group transition-all duration-300 hover:scale-[0.98] border"
           >
             <span className="text-3xl sm:text-4xl mb-2 sm:mb-4">{feature.icon}</span>
             <h2 className="text-lg sm:text-xl font-semibold mb-1 sm:mb-2">{feature.title}</h2>
@@ -64,7 +64,7 @@ export default function Dashboard() {
         <Link
           href="/dashboard/settings"
           prefetch={true}
-          className="border bg-card hover:bg-accent h-12 sm:h-16 rounded-xl px-4 sm:px-6 flex items-center justify-center text-center group transition-all duration-300 hover:scale-[0.98] col-span-full"
+          className="border bg-sidebar hover:bg-sidebar/50 h-12 sm:h-16 rounded-xl px-4 sm:px-6 flex items-center justify-center text-center group transition-all duration-300 hover:scale-[0.98] col-span-full"
         >
           <span className="text-xl sm:text-2xl mr-2 sm:mr-4">⚙️</span>
           <h2 className="text-base sm:text-lg font-semibold">Settings</h2>

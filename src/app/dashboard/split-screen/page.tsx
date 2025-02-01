@@ -2,9 +2,9 @@
 
 import NoSSRWrapper from "@/components/NoSSRWrapper";
 import Stepper from "@/components/Stepper";
-import UploadClip from "@/components/SplitScreen";
 import { useStep } from "@/lib/store";
 import { FileVideo, Gamepad2, CaseSensitive, Download } from "lucide-react";
+import SplitScreen from "@/components/SplitScreen";
 
 const STEPS = [
   { icon: <FileVideo size={20} />, title: "Upload Clip", number: 1 },
@@ -17,10 +17,10 @@ export default function Page() {
   const currentStep = useStep((state) => state.step);
 
   return (
-    <div>
+    <div className="w-full p-4">
       <Stepper currentStep={currentStep} STEPS={STEPS}></Stepper>
       <NoSSRWrapper>
-        <UploadClip STEPS={STEPS} />
+        <SplitScreen STEPS={STEPS} />
       </NoSSRWrapper>
     </div>
   );

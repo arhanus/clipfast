@@ -1,0 +1,191 @@
+"use client";
+
+import { useState, useRef, useEffect, useMemo } from "react";
+import { Search, Play, Pause } from "lucide-react";
+import { Input } from "./ui/input";
+import { Button } from "./ui/button";
+import { Badge } from "./ui/badge";
+import { Voice } from "elevenlabs/api";
+import { fetchVoices } from "@/lib/functions";
+import { useVoice } from "@/lib/store";
+import { Skeleton } from "./ui/skeleton";
+
+interface ChooseVoiceProps {
+  onVoiceSelect?: (id: string, name: string) => void;
+}
+
+export default function ChooseVoice({ onVoiceSelect }: ChooseVoiceProps) {
+  const [loading, setLoading] = useState(true);
+  const [voices, setVoices] = useState<Voice[]>([]);
+  const [search, setSearch] = useState("");
+  const [playingId, setPlayingId] = useState<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const setVoiceId = useVoice((state) => state.setVoiceId);
+  const voiceId = useVoice((state) => state.voiceId);
+
+  // Cache voices data
+  useEffect(() => {
+    const cachedVoices = localStorage.getItem('cached_voices');
+    const cachedTimestamp = localStorage.getItem('voices_cache_timestamp');
+    const CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 saat
+
+    const fetchAndCacheVoices = async () => {
+      try {
+        setLoading(true);
+        const fetchedVoices = await fetchVoices();
+        setVoices(fetchedVoices);
+        
+        // Cache the voices and timestamp
+        localStorage.setItem('cached_voices', JSON.stringify(fetchedVoices));
+        localStorage.setItem('voices_cache_timestamp', Date.now().toString());
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (cachedVoices && cachedTimestamp) {
+      const isExpired = Date.now() - parseInt(cachedTimestamp) > CACHE_DURATION;
+      
+      if (!isExpired) {
+        // Use cached data
+        setVoices(JSON.parse(cachedVoices));
+        setLoading(false);
+        return;
+      }
+    }
+
+    fetchAndCacheVoices();
+
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+    };
+  }, []);
+
+  // Memoize filtered voices
+  const filteredVoices = useMemo(() => {
+    return voices.filter(voice => 
+      voice.name?.toLowerCase().includes(search.toLowerCase()) ||
+      voice.labels?.accent?.toLowerCase().includes(search.toLowerCase()) ||
+      voice.labels?.description?.toLowerCase().includes(search.toLowerCase())
+    );
+  }, [search, voices]);
+
+  // Memoize play preview handler
+  const handlePlayPreview = useMemo(() => {
+    return async (e: React.MouseEvent, previewUrl: string | undefined, voiceId: string) => {
+      e.stopPropagation();
+      if (!previewUrl) return;
+
+      if (audioRef.current) {
+        audioRef.current.pause();
+        if (playingId === voiceId) {
+          setPlayingId(null);
+          audioRef.current = null;
+          return;
+        }
+      }
+
+      try {
+        const audio = new Audio(previewUrl);
+        audio.addEventListener('ended', () => {
+          setPlayingId(null);
+          audioRef.current = null;
+        });
+        
+        await audio.play();
+        audioRef.current = audio;
+        setPlayingId(voiceId);
+      } catch (error) {
+        console.error('Error playing audio:', error);
+        setPlayingId(null);
+        audioRef.current = null;
+      }
+    };
+  }, [playingId]);
+
+  const handleSelect = (voiceId: string, voiceName: string) => {
+    setVoiceId(voiceId);
+    onVoiceSelect?.(voiceId, voiceName);
+  };
+
+  return (
+    <div className="w-full mx-auto p-4">
+      <div className="relative mb-4">
+        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+        <Input
+          placeholder="Search name, tag, etc."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="pl-10"
+        />
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 max-h-[600px] overflow-y-auto pr-2">
+        {loading ? (
+          Array(12).fill(0).map((_, i) => (
+            <div key={i} className="flex flex-col p-4 bg-card rounded-lg border">
+              <div className="flex items-center gap-2 mb-2">
+                <Skeleton className="h-8 w-8 rounded-full" />
+                <Skeleton className="h-4 w-32" />
+              </div>
+              <Skeleton className="h-4 w-full mb-2" />
+              <Skeleton className="h-4 w-3/4 mb-2" />
+              <div className="flex gap-2 mt-auto">
+                <Skeleton className="h-6 w-16 rounded-full" />
+                <Skeleton className="h-6 w-16 rounded-full" />
+                <Skeleton className="h-6 w-16 rounded-full" />
+              </div>
+            </div>
+          ))
+        ) : (
+          filteredVoices.map((voice) => (
+            <div
+              key={voice.voice_id}
+              className={`flex flex-col p-4 bg-card rounded-lg border transition-colors cursor-pointer ${
+                voiceId === voice.voice_id ? 'border-primary' : 'hover:border-zinc-700'
+              }`}
+              onClick={() => handleSelect(voice.voice_id, voice.name || 'Unnamed Voice')}
+            >
+              <div className="flex items-center gap-2 mb-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="shrink-0"
+                  onClick={(e) => handlePlayPreview(e, voice.preview_url, voice.voice_id)}
+                >
+                  {playingId === voice.voice_id ? (
+                    <Pause className="h-4 w-4" />
+                  ) : (
+                    <Play className="h-4 w-4" />
+                  )}
+                </Button>
+
+                <span className="font-medium flex-grow">{voice.name}</span>
+              </div>
+
+              <p className="text-sm text-muted-foreground line-clamp-2 mb-2">
+                {voice.labels?.description}
+              </p>
+
+              <div className="flex flex-wrap gap-1 mt-auto">
+                {voice.labels?.accent && (
+                  <Badge className="bg-primary/50 hover:bg-primary/75">{voice.labels.accent}</Badge>
+                )}
+                {voice.labels?.age && (
+                  <Badge className="bg-indigo-500/50 hover:bg-indigo-500/75">{voice.labels.age}</Badge>
+                )}
+                {voice.labels?.gender && (
+                  <Badge className={`${voice.labels.gender === 'male' ? 'bg-blue-500/50 hover:bg-blue-500/75' : 'bg-pink-500/50 hover:bg-pink-500/75'}`}>{voice.labels.gender}</Badge>
+                )}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}

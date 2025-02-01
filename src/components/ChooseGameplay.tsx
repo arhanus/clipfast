@@ -51,7 +51,7 @@ const ChooseGameplay = () => {
   };
 
   return (
-    <div>
+    <div className="w-full max-w-7xl mx-auto">
       <label className="block text-sm font-medium mb-2">Choose gameplay</label>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2">
         {GAMEPLAY_VIDEOS.map((video, index) => (

@@ -13,7 +13,7 @@ export default function LayoutWrapper({
 }) {
   const pathname = usePathname();
   const isHomePage = pathname === "/";
-
+  const isLoginPage = pathname === "/login";
   return (
     <>
       {isHomePage ? (
@@ -25,10 +25,14 @@ export default function LayoutWrapper({
         </>
       ) : (
         <SidebarProvider>
+          {!isLoginPage &&
           <AppSidebar />
-          <SidebarTrigger className="fixed bg-zinc-950 p-4 opacity-80"/>
-          <main className="px-4 py-2 min-h-screen w-full mx-auto">
-            {children}
+          }
+          <main className="w-full min-h-screen mx-auto bg-sidebar p-3 box-border">
+            <div className="rounded-xl bg-background h-full relative">
+              <SidebarTrigger className="fixed bg-zinc-950 p-4 opacity-80 z-50 rounded-xl"/>
+              {children}
+            </div>
           </main>
           <Toaster/>
         </SidebarProvider>

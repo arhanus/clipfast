@@ -14,7 +14,7 @@ const Stepper = ({ currentStep, STEPS }: {currentStep:number, STEPS: Step[]}) =>
               className="flex flex-col justify-center items-center z-10 flex-1"
             >
               <div 
-                className={`w-10 h-10 rounded-full flex items-center justify-center border-2 bg-zinc-800
+                className={`w-10 h-10 rounded-full flex items-center justify-center border-2 bg-background
                   ${currentStep >= step.number 
                     ? 'border-primary text-primary' 
                     : 'border-zinc-700 text-gray-300'}`}
@@ -31,7 +31,7 @@ const Stepper = ({ currentStep, STEPS }: {currentStep:number, STEPS: Step[]}) =>
             </div>
           ))}
           {/* Progress bar */}
-          <div className="absolute top-5 h-0.5 -z-10" style={{
+          <div className="absolute top-5 h-0.5 w-full -z-0" style={{
             left: circleWidth / 2,
             right: circleWidth / 2
           }}>

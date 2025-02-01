@@ -1,12 +1,36 @@
-import { clerkMiddleware } from "@clerk/nextjs/server";
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
 
-export default clerkMiddleware();
+export function middleware(request: NextRequest) {
+  const session = request.cookies.get("session");
+  const pathname = request.nextUrl.pathname;
+
+  // Korumalı olmayan rotalar
+  const publicPaths = ['/', '/login', '/register'];
+  const isPublicPath = publicPaths.includes(pathname);
+
+  // Giriş yapmamış kullanıcı korumalı sayfaya erişmeye çalışırsa
+  if (!session && !isPublicPath) {
+    return NextResponse.redirect(new URL("/login", request.url));
+  }
+
+  // Giriş yapmış kullanıcı login/register sayfalarına erişmeye çalışırsa
+  if (session && (pathname === '/login' || pathname === '/register')) {
+    return NextResponse.redirect(new URL("/dashboard", request.url));
+  }
+
+  return NextResponse.next();
+}
 
 export const config = {
   matcher: [
-    // Skip Next.js internals and all static files, unless found in search params
-    '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
-    // Always run for API routes
-    '/(api|trpc)(.*)',
+    /*
+     * Match all request paths except for the ones starting with:
+     * - api (API routes)
+     * - _next/static (static files)
+     * - _next/image (image optimization files)
+     * - favicon.ico (favicon file)
+     */
+    '/((?!api|_next/static|_next/image|favicon.ico).*)',
   ],
 };

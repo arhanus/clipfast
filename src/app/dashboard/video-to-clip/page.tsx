@@ -5,13 +5,22 @@ import { useEffect, useState } from "react";
 import Stepper from "@/components/Stepper";
 import { Step } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { useFont, useLoading, useStep } from "@/lib/store";
-import { useToast } from "@/hooks/use-toast";
+import { useFont, useLoading, useStep, useVideo } from "@/lib/store";
 import { v4 as uuidv4 } from 'uuid';
 import ChooseFont from "@/components/ChooseFont";
 import Loading from "@/components/Loading";
 import ChooseClips from "@/components/ChooseClips";
 import { uploadVideo } from "@/lib/functions";
+import axios from "axios";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import UploadClip from "@/components/UploadClip";
 
 interface Clip {
   videoUrl: string;
@@ -23,7 +32,7 @@ const STEPS: Step[] = [
   {
     number: 1,
     title: "Upload Video",
-    icon: <FileVideo className="w-5 h-5" />,
+    icon: <FileVideo className="w-5 h-5" />
   },
   {
     number: 3,
@@ -38,43 +47,55 @@ const STEPS: Step[] = [
 ];
 
 export default function VideoToClip() {
-  const { toast } = useToast();
   const currentStep = useStep((state) => state.step);
   const nextStep = useStep((state) => state.nextStep);
   const prevStep = useStep((state) => state.prevStep);
-  const selectedFont = useFont((state) => state.fontStyle);
-  const [userVideo, setUserVideo] = useState<File | null>(null);
   const resetFont = useFont((state) => state.reset);
   const loading = useLoading((state) => state.loading);
   const setLoading = useLoading((state) => state.setLoading);
   const resetStep = useStep((state) => state.reset);
-  const [isUploading, setIsUploading] = useState(false);
   const [clips, setClips] = useState<Clip[]>([]);
+  const video = useVideo((state) => state.videoFile);
+  const clearVideo = useVideo((state) => state.clearVideo);
+  const isUploading = useLoading((state) => state.loading);
+
+  const [showDialog, setShowDialog] = useState(false);
   useEffect(() => {
     resetStep();
     resetFont();
+    clearVideo();
   }, [])
   
   // Frontend tarafında kullanım
   async function analyzeVideo(file: File) {
     try {
       setLoading(true);
+      const currentFontSettings = {
+        fontFamily: useFont.getState().fontFamily,
+        isBold: useFont.getState().isBold,
+        textPlacement: useFont.getState().textPlacement,
+        textOutline: useFont.getState().textOutline,
+        textShadow: useFont.getState().textShadow,
+        textGlow: useFont.getState().textGlow,
+        highlights: useFont.getState().highlights,
+        isUppercase: useFont.getState().isUppercase,
+        isLowercase: useFont.getState().isLowercase,
+        dynamicHighlights: useFont.getState().dynamicHighlights,
+        karaoke: useFont.getState().karaoke
+      };
       const fileName = `${uuidv4()}-${file.name}`;
-
-      await uploadVideo(file, fileName);
+      const uploadResult = await uploadVideo(file, fileName, 'videos');
+      console.log('Upload result:', uploadResult);
       
-      const clipVideo = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/analyze-video`, {
-        method: "POST",
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          videoUrl: `https://storage.googleapis.com/clipfast/videos/${fileName}.mp4`
-        })
+      const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/analyze-video`, {
+        videoUrl: `https://storage.googleapis.com/clipfast/videos/${fileName}`,
+        fontSettings: currentFontSettings,
+        clips: clips
       });
 
-      const clipVideoData = await clipVideo.json();
-      return clipVideoData;
+      const generatedClips = response.data.clips;
+     
+      return generatedClips;
     } catch (error) {
       console.error('Upload error:', error);
       throw error;
@@ -83,35 +104,31 @@ export default function VideoToClip() {
     }
   }
 
-  const handleVideoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    setIsUploading(true)
-    const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 1024 * 1024 * 1024) {
-        // 1GB
-        toast({
-          title: "Error",
-          description: "File size must be less than 1GB",
-          variant: "destructive",
-        });
-        return;
-      }
-      setUserVideo(file);
-    }
-    setIsUploading(false)
-  };
-
   const handleNextStep = async () => {
-    if(currentStep === 2 && userVideo){
-      const clips = await analyzeVideo(userVideo);
-      setClips(clips);
+    if(currentStep === 2 && video){
+      const generatedClips = await analyzeVideo(video);
+      setClips(generatedClips);
     }
     nextStep();
   }
 
+  const handlePreviousStep = () => {
+    if (currentStep === 3) {
+      setShowDialog(true);
+    } else {
+      prevStep();
+    }
+  };
+
+  const handleConfirmGoBack = () => {
+    setClips([]); // Klipleri temizle
+    prevStep();
+    setShowDialog(false);
+  };
+
   return (
     
-    <div className="w-full">
+    <div className="w-full p-4">
       <Stepper currentStep={currentStep} STEPS={STEPS} />
       {loading ? (
         <Loading text={"Processing the video..."} />
@@ -119,34 +136,7 @@ export default function VideoToClip() {
         <div className="mt-8 w-full">
           <div className="flex flex-col justify-center w-full">
           {currentStep === 1 && (
-            <label
-            htmlFor="video-upload"
-            className="p-4 flex flex-col items-center justify-center mx-auto aspect-[9/16] lg:aspect-video w-8/12 sm:w-6/12 lg:w-7/12 border-2 border-dashed rounded-xl cursor-pointer bg-background hover:bg-accent/50 border-muted-foreground/25 hover:border-muted-foreground/50 transition-all duration-300"
-          >
-            <div className="flex flex-col items-center justify-center pt-5 pb-6">
-              <FileVideo className="w-12 h-12 mb-4 text-muted-foreground" />
-              <p className="mb-2 text-sm text-muted-foreground">
-                <span className="font-semibold">Click to upload</span> or drag
-                and drop
-              </p>
-              <p className="text-xs text-muted-foreground/75">
-                MP4, MOV, or WebM (MAX. 2GB)
-              </p>
-            </div>
-            {userVideo && (
-              <div className="text-sm text-muted-foreground mt-2">
-                Selected: {userVideo.name}
-              </div>
-            )}
-            <input
-              id="video-upload"
-              type="file"
-              accept="video/*"
-              className="hidden"
-              onChange={handleVideoUpload}
-              disabled={isUploading}
-            />
-          </label>
+            <UploadClip maxGB={2}/>
           )}
           
           {currentStep === 2 && (
@@ -157,29 +147,49 @@ export default function VideoToClip() {
               <ChooseClips clips={clips}  />
             )}
 
-          <div className={`flex items-center justify-between ${currentStep === 1 ? "md:w-7/12" : "md:w-10/12"} mx-auto mt-4 gap-4`}>
+          <div className={`flex items-center justify-between mx-auto mt-4 gap-4 w-full max-w-7xl`}>
             {currentStep > 1 && (
               <Button
                 variant="outline"
-                className="mt-4 w-36"
-                onClick={prevStep}
+                onClick={handlePreviousStep}
                 disabled={isUploading}
+                className="w-32"
               >
                 Back
               </Button>
             )}
-            
+            {currentStep < 3 &&
             <Button
-              className="mt-4 w-36 ml-auto"
+              className="ml-auto w-32"
               onClick={handleNextStep}
-              disabled={!userVideo || isUploading || !selectedFont}
+              disabled={currentStep === 1 && !video}
             >
               {isUploading ? "Uploading..." : "Next"}
-            </Button>
+            </Button>}
           </div>
         </div> 
       </div>
       )}
+
+      {/* Confirmation Dialog */}
+      <Dialog open={showDialog} onOpenChange={setShowDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Are you sure?</DialogTitle>
+            <DialogDescription>
+              Going back will discard all generated clips. This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowDialog(false)}>
+              Cancel
+            </Button>
+            <Button variant="destructive" className="mb-3 sm:" onClick={handleConfirmGoBack}>
+              Go Back
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

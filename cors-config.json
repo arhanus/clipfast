@@ -1,12 +1,16 @@
 [
   {
     "origin": ["http://localhost:3000", "http://localhost:8000", "https://clipfast.ai"],
-    "method": ["PUT", "GET", "POST", "DELETE"],
+    "method": ["PUT", "GET", "POST", "DELETE", "OPTIONS"],
     "responseHeader": [
       "Content-Type",
-      "Access-Control-Allow-Origin",
-      "x-goog-meta-*",
-      "x-goog-content-length-range"
+      "Authorization",
+      "Content-Length",
+      "Content-Range",
+      "Range",
+      "x-goog-resumable",
+      "x-goog-content-length-range",
+      "x-goog-*"
     ],
     "maxAgeSeconds": 3600
   }

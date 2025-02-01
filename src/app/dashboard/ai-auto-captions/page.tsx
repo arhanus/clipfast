@@ -1,9 +1,5 @@
-import React from 'react'
+import AutoCaptions from "@/components/AutoCaptions";
 
-const page = () => {
-  return (
-    <div>page</div>
-  )
+export default function AutoCaptionsPage() {
+  return <AutoCaptions />;
 }
-
-export default page

@@ -14,7 +14,6 @@ interface GameplayState {
 }
 
 interface FontOption {
-  name: string;
   value: string;
 }
 
@@ -24,17 +23,64 @@ interface LoadingState {
   
 }
 
-
 interface FontState {
-  fontStyle: FontOption | null; // object yerine FontOption tipini kullanıyoruz
-  setFontStyle: (font: FontOption) => void;
+  fontFamily: string;
+  setFontFamily: (font: FontOption) => void;
   reset: () => void;
   noCaptions: boolean;
   setNoCaptions: (value: boolean) => void;
-  wordByWord: boolean;
-  setWordByWord: (value: boolean) => void;
+  oneWord: boolean;
+  setOneWord: (value: boolean) => void;
   isBold: boolean;
   setIsBold: (value: boolean) => void;
+  textPlacement: string;
+  setTextPlacement: (value: string) => void;
+  textOutline: boolean;
+  setTextOutline: (value: boolean) => void;
+  highlights: boolean;
+  setHighlights: (value: boolean) => void;
+  textShadow: boolean;
+  setTextShadow: (value: boolean) => void;
+  textGlow: boolean;
+  setTextGlow: (value:boolean) => void;
+  isUppercase: boolean;
+  setIsUppercase: (value: boolean) => void;
+  isLowercase: boolean;
+  setIsLowercase: (value: boolean) => void;
+  fontSettings: {
+    fontFamily: string;
+    noCaptions: boolean;
+    oneWord: boolean;
+    isBold: boolean;
+    textPlacement: string;
+    textOutline: boolean;
+    highlights: boolean;
+    isUppercase: boolean;
+    isLowercase: boolean;
+    textShadow: boolean;
+  };
+  setFontSettings: () => void;
+  dynamicHighlights: boolean;
+  setDynamicHighlights: (value: boolean) => void;
+  karaoke: boolean;
+  setKaraoke: (value: boolean) => void;
+}
+
+interface VideoState {
+  videoUrl: string | null;
+  videoFile: File | null;
+  setVideoUrl: (url: string | null) => void;
+  setVideoFile: (file: File | null) => void;
+  clearVideo: () => void;
+}
+
+interface VoiceState {
+  voiceId: string | null;
+  setVoiceId: (id: string) => void;
+  reset: () => void;
+  text: string;
+  setText: (text: string) => void;
+
 }
 
 export const useStep = create<StepState>((set) => ({
@@ -51,18 +97,142 @@ export const useGameplay = create<GameplayState>((set) => ({
 }))
 
 export const useFont = create<FontState>((set) => ({
-  fontStyle: { name: "Basic", value: "Arial" },
-  setFontStyle: (font: FontOption) => set(() => ({fontStyle: font})),
-  reset: () => set({fontStyle: { name: "Basic", value: "Arial" }}),
+  fontFamily: "Montserrat",
+  setFontFamily: (font: FontOption) => set(() => ({fontFamily: font.value})),
+  reset: () => set({fontFamily: "Montserrat"}),
   noCaptions: false,
-  setNoCaptions: (value: boolean) => set(() => ({noCaptions: value})),
-  wordByWord: false,
-  setWordByWord: (value: boolean) => set(() => ({wordByWord: value})),
-  isBold: false,
-  setIsBold: (value: boolean) => set(() => ({isBold: value}))
+  setNoCaptions: (value: boolean) => set(() => ({ noCaptions: value })),
+  oneWord: false,
+  setOneWord: (value: boolean) => set(() => ({oneWord: value})),
+  isBold: true,
+  setIsBold: (value: boolean) => set(() => ({isBold: value})),
+  textPlacement: 'center',
+  setTextPlacement: (value: string) => set(() => ({textPlacement: value})),
+  textOutline: false,
+  setTextOutline: (value: boolean) => set(() => { 
+    if(value === true){
+      return { 
+        textOutline: value, 
+        textShadow: false,
+        textGlow: false 
+      }
+    }
+    return { textOutline: value }
+  }),
+  textShadow: true,
+  setTextShadow: (value: boolean) => set(() => { 
+    if(value === true){
+      return { 
+        textShadow: value, 
+        textOutline: false,
+        textGlow: false 
+      }
+    }
+    return { textShadow: value }
+  }),
+  textGlow: false,
+  setTextGlow: (value: boolean) => set(() => {
+    if(value === true){
+      return { 
+        textGlow: value,
+        textOutline: false,
+        textShadow: false 
+      }
+    }
+    return { textGlow: value }
+  }),
+  highlights: true,
+  setHighlights: (value: boolean) => set(() => {
+    if(value === true){
+      return { 
+        highlights: value,
+        dynamicHighlights: false,
+        karaoke: false 
+      }
+    }
+    return { highlights: value }
+  }),
+  isUppercase: false,
+  setIsUppercase: (value: boolean) => set((state) => {
+    if (value && state.isLowercase) {
+      return { isUppercase: value, isLowercase: false };
+    }
+    return { isUppercase: value };
+  }),
+  isLowercase: false,
+  setIsLowercase: (value: boolean) => set((state) => {
+    if (value && state.isUppercase) {
+      return { isLowercase: value, isUppercase: false };
+    }
+    return { isLowercase: value };
+  }),
+  fontSettings: {
+    fontFamily: "Montserrat",
+    noCaptions: false,
+    oneWord: false,
+    isBold: true,
+    textPlacement: 'center',
+    textOutline: false,
+    textShadow: true,
+    highlights: true,
+    isUppercase: false,
+    isLowercase: false
+  },
+  setFontSettings: () => set(() => ({
+    fontSettings: {
+      fontFamily: useFont.getState().fontFamily,
+      noCaptions: useFont.getState().noCaptions,
+      oneWord: useFont.getState().oneWord,
+      isBold: useFont.getState().isBold,
+      textPlacement: useFont.getState().textPlacement,
+      textOutline: useFont.getState().textOutline,
+      textShadow: useFont.getState().textShadow,
+      highlights: useFont.getState().highlights,
+      isUppercase: useFont.getState().isUppercase,
+      isLowercase: useFont.getState().isLowercase
+    }
+  })),
+  dynamicHighlights: false,
+  setDynamicHighlights: (value: boolean) => set(() => {
+    if(value === true){
+      return { 
+        dynamicHighlights: value,
+        highlights: false,
+        karaoke: false 
+      }
+    }
+    return { dynamicHighlights: value }
+  }),
+  karaoke: false,
+  setKaraoke: (value: boolean) => set(() => {
+    if(value === true){
+      return { 
+        karaoke: value,
+        highlights: false,
+        dynamicHighlights: false 
+      }
+    }
+    return { karaoke: value }
+  }),
 }))
 
 export const useLoading = create<LoadingState>((set) => ({
   loading: false, // Başlangıç değeri olarak null kullanıyoruz
   setLoading: (value: boolean) => set(() => ({loading: value})),
 }))
+
+export const useVideo = create<VideoState>((set) => ({
+  videoUrl: null,
+  videoFile: null,
+  setVideoUrl: (url) => set({ videoUrl: url }),
+  setVideoFile: (file) => set({ videoFile: file }),
+  clearVideo: () => set({ videoUrl: null, videoFile: null }),
+}));
+
+export const useVoice = create<VoiceState>((set) => ({
+  voiceId: '9BWtsMINqrJLrRacOk9x',
+  setVoiceId: (id: string) => set({ voiceId: id }),
+  text: '',
+  setText: (text: string) => set({ text: text }),
+  reset: () => set({ voiceId: '9BWtsMINqrJLrRacOk9x', text: '' })
+}));
