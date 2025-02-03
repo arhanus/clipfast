@@ -31,10 +31,6 @@ import Link from "next/link";
 
 // This is sample data.
 const data = {
-  user: {
-    name: "Arhan",
-    email: "arhanus0@gmail.com",
-  },
   home: {
     title: "Home",
     url: "/dashboard",
@@ -108,7 +104,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavMore items={data.navMore}/>
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={data.user} />
+        <NavUser/>
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

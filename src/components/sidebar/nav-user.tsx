@@ -26,13 +26,44 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { useAuth } from "@/lib/auth-context"
+import { logoutUser } from "@/lib/auth-functions"
+import useSWR from 'swr'
+import { useRouter } from "next/navigation"
 
 export function NavUser() {
-  const { user, logout } = useAuth()
   const { isMobile } = useSidebar()
+  const router = useRouter()
+  const { data: userData, error } = useSWR('/api/get-user', () => 
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/get-user`, {
+      method: 'GET',
+      credentials: 'include',
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+      }
+    }).then(async (res) => {
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || 'Failed to fetch user');
+      }
+      const data = await res.json();
+      return data.user;
+    })
+  );
+  
+  if (error) {
+    console.error('User data error:', error);
+    return null;
+  }
 
-  if (!user) return null
+  if (!userData) {
+    return null; // Loading durumu
+  }
+
+  const handleLogout = async () => {
+    await logoutUser();
+    router.push('/login');
+  }
 
   return (
     <SidebarMenu>
@@ -44,13 +75,13 @@ export function NavUser() {
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
               <Avatar className="h-8 w-8 rounded-lg">
-                <AvatarFallback className="rounded-lg">
-                  {user.email?.[0].toUpperCase()}
+                <AvatarFallback className="rounded-lg bg-gradient-to-br from-lime-500 to-emerald-500">
+                  {userData.email?.[0].toUpperCase()}
                 </AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold">{user.email}</span>
-                <span className="truncate text-xs">{user.email}</span>
+                <span className="truncate font-semibold">{userData.email}</span>
+                <span className="truncate text-xs text-lime-300">Credits: {userData.credits}</span>
               </div>
               <ChevronsUpDown className="ml-auto size-4" />
             </SidebarMenuButton>
@@ -64,13 +95,13 @@ export function NavUser() {
             <DropdownMenuLabel className="p-0 font-normal">
               <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                 <Avatar className="h-8 w-8 rounded-lg">
-                  <AvatarFallback className="rounded-lg">
-                    {user.email?.[0].toUpperCase()}
+                  <AvatarFallback className="rounded-lg bg-gradient-to-br from-lime-500 to-emerald-500">
+                    {userData.email?.[0].toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">{user.email}</span>
-                  <span className="truncate text-xs">{user.email}</span>
+                  <span className="truncate font-semibold">{userData.email}</span>
+                  <span className="truncate text-xs text-lime-300">{userData.plan[0].toUpperCase() + userData.plan.slice(1)}</span>
                 </div>
               </div>
             </DropdownMenuLabel>
@@ -93,7 +124,7 @@ export function NavUser() {
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={logout}>
+            <DropdownMenuItem onClick={handleLogout}>
               <LogOut className="mr-2 h-4 w-4" />
               Log out
             </DropdownMenuItem>

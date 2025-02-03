@@ -6,7 +6,7 @@ import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { Voice } from "elevenlabs/api";
-import { fetchVoices } from "@/lib/functions";
+import { fetchVoices } from "@/lib/client-functions";
 import { useVoice } from "@/lib/store";
 import { Skeleton } from "./ui/skeleton";
 

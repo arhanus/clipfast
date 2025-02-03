@@ -194,24 +194,4 @@ export const fetchVoices = async (): Promise<Voice[]> => {
   return response.voices;
 }
 
-interface User {
-  id: string;
-  email: string;
-  name: string;
-  createdAt: Date;
-  // Kullanıcı modelinizdeki diğer alanları buraya ekleyin
-}
-
-export async function fetchUsers(): Promise<User[]> {
-  try {
-    const response = await fetch('http://localhost:3000/api/users');
-    if (!response.ok) {
-      throw new Error('Failed to fetch users');
-    }
-    const users = await response.json();
-    return users;
-  } catch (error) {
-    console.error('Error fetching users:', error);
-    return []; // Hata durumunda boş array dön
-  }
-}
+export const fetcher = (...args: Parameters<typeof fetch>) => fetch(...args).then(res => res.json())

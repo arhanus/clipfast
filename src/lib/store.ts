@@ -62,8 +62,8 @@ interface FontState {
   setFontSettings: () => void;
   dynamicHighlights: boolean;
   setDynamicHighlights: (value: boolean) => void;
-  karaoke: boolean;
-  setKaraoke: (value: boolean) => void;
+  textScale: boolean;
+  setTextScale: (value: boolean) => void;
 }
 
 interface VideoState {
@@ -81,6 +81,19 @@ interface VoiceState {
   text: string;
   setText: (text: string) => void;
 
+}
+
+interface User {
+  uid: string;
+  email: string;
+}
+
+interface AuthState {
+  user: User | null;
+  token: string | null;
+  setUser: (user: User | null) => void;
+  setToken: (token: string | null) => void;
+  logout: () => void;
 }
 
 export const useStep = create<StepState>((set) => ({
@@ -147,7 +160,6 @@ export const useFont = create<FontState>((set) => ({
       return { 
         highlights: value,
         dynamicHighlights: false,
-        karaoke: false 
       }
     }
     return { highlights: value }
@@ -198,22 +210,12 @@ export const useFont = create<FontState>((set) => ({
       return { 
         dynamicHighlights: value,
         highlights: false,
-        karaoke: false 
       }
     }
     return { dynamicHighlights: value }
   }),
-  karaoke: false,
-  setKaraoke: (value: boolean) => set(() => {
-    if(value === true){
-      return { 
-        karaoke: value,
-        highlights: false,
-        dynamicHighlights: false 
-      }
-    }
-    return { karaoke: value }
-  }),
+  textScale: false,
+  setTextScale: (value) => set({ textScale: value }),
 }))
 
 export const useLoading = create<LoadingState>((set) => ({
@@ -235,4 +237,12 @@ export const useVoice = create<VoiceState>((set) => ({
   text: '',
   setText: (text: string) => set({ text: text }),
   reset: () => set({ voiceId: '9BWtsMINqrJLrRacOk9x', text: '' })
+}));
+
+export const useAuth = create<AuthState>((set) => ({
+  user: null,
+  token: null,
+  setUser: (user) => set({ user }),
+  setToken: (token) => set({ token }),
+  logout: () => set({ user: null, token: null })
 }));

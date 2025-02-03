@@ -1,36 +1,43 @@
 // components/OutputVideo.tsx
 import { Button } from "./ui/button";
 import { Download } from "lucide-react";
-import { useEffect, useRef } from "react";
-import axios from "axios";
+
 
 interface OutputVideoProps {
   outputVideo: string | null;
 }
 
 export default function OutputVideo({ outputVideo }: OutputVideoProps) {
-  const isInitialMount = useRef(true);
+  const handleDownload = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    if (!outputVideo) return;
 
-  useEffect(() => {
-    if (isInitialMount.current) {
-      isInitialMount.current = false;
-      return;
+    try {
+      // Fetch video data as blob
+      const response = await fetch(outputVideo);
+      const blob = await response.blob();
+      
+      // Create object URL
+      const url = window.URL.createObjectURL(blob);
+      
+      // Create temporary link
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'video.mp4';
+      
+      // Trigger download
+      document.body.appendChild(link);
+      link.click();
+      
+      // Cleanup
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Download failed:', error);
     }
-
-    return () => {
-      if (outputVideo) {
-        const fileName = outputVideo.split('/').pop();
-        if (fileName) {
-          console.log("FİLENAME:", fileName);
-          axios.delete(`${process.env.NEXT_PUBLIC_API_URL}/api/delete-video`, {
-            data: { filePath: 'shorts/' + fileName }
-          }).catch(error => {
-            console.error('Error deleting video:', error);
-          });
-        }
-      }
-    };
-  }, [outputVideo]);
+  };
 
   if (!outputVideo) return null;
 
@@ -41,11 +48,13 @@ export default function OutputVideo({ outputVideo }: OutputVideoProps) {
         controls
         className="rounded-xl aspect-[9/16] w-80 border object-contain"
       />
-      <Button asChild>
-        <a href={outputVideo} download="merged-video.mp4" className="w-80">
-          <Download/>
-          Download Clip
-        </a>
+      <Button
+        onClick={handleDownload}
+        className="w-80 flex items-center justify-center gap-2"
+        type="button"
+      >
+        <Download className="h-4 w-4" />
+        <span>Download Clip</span>
       </Button>
     </div>
   );

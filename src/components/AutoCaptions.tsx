@@ -11,7 +11,9 @@ import { Loader2 } from "lucide-react";
 import Loading from "./Loading";
 import axios from "axios";
 import { v4 as uuidv4 } from 'uuid';
-import { generateCaptions, uploadVideo } from "@/lib/functions";
+import { generateCaptions, uploadVideo } from "@/lib/client-functions";
+import { toast } from "@/hooks/use-toast";
+import { Gem } from "lucide-react";
 
 const STEPS: Step[] = [
   {
@@ -55,6 +57,23 @@ export default function AutoCaptions() {
     
     setLoading(true);
     try {
+      // Önce kredi kontrolü yap
+      const creditCheck = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/update-credits`, {
+        amount: 10
+      }, {
+        withCredentials: true
+      });
+
+      if (!creditCheck.data.success) {
+        toast({
+          title: "Error",
+          description: "Insufficient credits. Please upgrade your plan.",
+          variant: "destructive"
+        });
+        return;
+      }
+
+      // Kredi yeterliyse devam et
       const currentFontSettings = {
         fontFamily: useFont.getState().fontFamily,
         isBold: useFont.getState().isBold,
@@ -66,7 +85,7 @@ export default function AutoCaptions() {
         isUppercase: useFont.getState().isUppercase,
         isLowercase: useFont.getState().isLowercase,
         dynamicHighlights: useFont.getState().dynamicHighlights,
-        karaoke: useFont.getState().karaoke
+        textScale: useFont.getState().textScale,
       };
 
       const fileName = `${uuidv4()}-${video.name}`;
@@ -86,6 +105,11 @@ export default function AutoCaptions() {
       }
     } catch (error) {
       console.error('Error generating video:', error);
+      toast({
+        title: "Error",
+        description: "An error occurred while processing your video.",
+        variant: "destructive"
+      });
     } finally {
       setLoading(false);
     }
@@ -130,7 +154,9 @@ export default function AutoCaptions() {
                     Processing...
                   </span>
                 ) : (
-                  "Generate Video"
+                  <span className="flex items-center">
+                    Generate Video <Gem className="ml-2" /> 10
+                  </span>
                 )}
               </Button>
             ) : null}

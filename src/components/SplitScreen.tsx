@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, Gem } from "lucide-react";
 import { Button } from "./ui/button";
 import { useFont, useGameplay, useLoading, useStep, useVideo } from "@/lib/store";
 import Loading from "./Loading";
@@ -11,8 +11,10 @@ import OutputVideo from "./Output";
 import { Step,  Caption } from "@/lib/types";
 import UploadClip from "./UploadClip";
 import { v4 as uuidv4 } from 'uuid';
-import { generateCaptions, uploadVideo } from "@/lib/functions";
+import { generateCaptions, uploadVideo } from "@/lib/client-functions";
 import axios from "axios";
+import { toast } from "@/hooks/use-toast";
+
 export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
   // State management
   const userVideo = useVideo((state) => state.videoFile);
@@ -64,6 +66,22 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
     setLoading(true);
     
     try {
+      // Kredi kontrolü
+      const creditCheck = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/update-credits`, {
+        amount: 10
+      }, {
+        withCredentials: true
+      });
+
+      if (!creditCheck.data.success) {
+        toast({
+          title: "Error",
+          description: "Insufficient credits. Please upgrade your plan.",
+          variant: "destructive"
+        });
+        return;
+      }
+
       const currentFontSettings = {
         fontFamily: useFont.getState().fontFamily,
         isBold: useFont.getState().isBold,
@@ -75,7 +93,7 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
         isUppercase: useFont.getState().isUppercase,
         isLowercase: useFont.getState().isLowercase,
         dynamicHighlights: useFont.getState().dynamicHighlights,
-        karaoke: useFont.getState().karaoke
+        textScale: useFont.getState().textScale,
       };
 
       //Create the captions
@@ -104,6 +122,11 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
 
     } catch (error) {
       console.error("Video merge error:", error);
+      toast({
+        title: "Error",
+        description: "An error occurred while processing your video.",
+        variant: "destructive"
+      });
       if (messageRef.current) {
         messageRef.current.innerHTML = error instanceof Error 
           ? error.message 
@@ -115,11 +138,11 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
   };
 
   return (
-    <div className="w-full p-4" suppressHydrationWarning>
+    <div className="w-full h-full p-4" suppressHydrationWarning>
       {loading ? (
         <Loading text={"Processing the clip..."}/>
       ) : (
-        <div>
+        <div className="h-full">
           {/* Step 1: Video Upload */}
           {currentStep === 1 && (
             <UploadClip maxGB={1024}/>
@@ -166,7 +189,9 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
                     Processing...
                   </span>
                 ) : (
-                  "Generate Clip"
+                  <span className="flex items-center">
+                    Generate Clip <Gem className="ml-2" /> 10
+                  </span>
                 )}
               </Button>
             ) : null}

@@ -2,7 +2,7 @@
 import { Button } from '@/components/ui/button'
 import { Controller, useForm } from 'react-hook-form'
 import axios from 'axios'
-import { generateVoiceover } from '@/lib/functions'
+import { generateVoiceover } from '@/lib/client-functions'
 import Loading from '@/components/Loading'
 import { Step } from '@/lib/types'
 import Stepper from '@/components/Stepper'
@@ -12,6 +12,9 @@ import { useStep, useLoading, useVoice, useFont, useVideo } from '@/lib/store'
 import Output from '@/components/Output'
 import { useEffect } from 'react'
 import { Textarea } from '@/components/ui/textarea'
+import { toast } from '@/hooks/use-toast'
+import { Gem } from 'lucide-react'
+
 
 const STEPS: Step[] = [
   {
@@ -81,6 +84,22 @@ const VoiceoverStory = () => {
     if (currentStep === 3) {
       try {
         setLoading(true);
+        // Kredi kontrolü
+        const creditCheck = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/update-credits`, {
+          amount: 15
+        }, {
+          withCredentials: true
+        });
+
+        if (!creditCheck.data.success) {
+          toast({
+            title: "Error",
+            description: "Insufficient credits. Please upgrade your plan.",
+            variant: "destructive"
+          });
+          return;
+        }
+
         const currentFontSettings = {
           fontFamily: useFont.getState().fontFamily,
           isBold: useFont.getState().isBold,
@@ -92,7 +111,7 @@ const VoiceoverStory = () => {
           isUppercase: useFont.getState().isUppercase,
           isLowercase: useFont.getState().isLowercase,
           dynamicHighlights: useFont.getState().dynamicHighlights,
-          karaoke: useFont.getState().karaoke
+          textScale: useFont.getState().textScale,
         };
         
         const scriptAndImage = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generate-script`, {
@@ -121,6 +140,11 @@ const VoiceoverStory = () => {
         setVideoUrl(response.data.videoUrl);
       } catch (error) {
         console.error('Error:', error);
+        toast({
+          title: "Error",
+          description: "An error occurred while processing your request.",
+          variant: "destructive"
+        });
       } finally {
         setLoading(false);
         nextStep();
@@ -190,7 +214,11 @@ const VoiceoverStory = () => {
                   (currentStep !== 1 && !storyInput)
                 }
               >
-                {currentStep === 3 ? "Generate" : "Next"}
+                {currentStep === 3 ? (
+                  <span className="flex items-center">
+                    Generate <Gem className="ml-2" /> 15
+                  </span>
+                ) : "Next"}
               </Button>
             )}
           </div>

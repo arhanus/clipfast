@@ -96,8 +96,8 @@ export default function ChooseFont() {
   const setTextGlow = useFont((state) => state.setTextGlow);
   const dynamicHighlights = useFont((state) => state.dynamicHighlights);
   const setDynamicHighlights = useFont((state) => state.setDynamicHighlights);
-  const karaoke = useFont((state) => state.karaoke);
-  const setKaraoke = useFont((state) => state.setKaraoke);
+  const textScale = useFont((state) => state.textScale);
+  const setTextScale = useFont((state) => state.setTextScale);
 
   const renderPreviewText = () => {
     if (noCaptions) return null;
@@ -131,7 +131,7 @@ export default function ChooseFont() {
 
   return (
     <div
-      className={`${Gabarito.variable} ${JosefinSans.variable} ${Roboto.variable} ${Poppins.variable} ${Montserrat.variable} ${Rubik.variable} h-full mb-16`}
+      className={`${Gabarito.variable} ${JosefinSans.variable} ${Roboto.variable} ${Poppins.variable} ${Montserrat.variable} ${Rubik.variable} h-full`}
     >
       <div className="flex flex-col lg:flex-row w-full max-w-7xl mx-auto gap-8">
         {/* Sol Taraf - Ayarlar */}
@@ -224,14 +224,6 @@ export default function ChooseFont() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Switch
-                    id="karaoke"
-                    checked={karaoke}
-                    onCheckedChange={setKaraoke}
-                  />
-                  <Label htmlFor="karaoke">Karaoke Mode</Label>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Switch
                     id="oneWord"
                     checked={oneWord}
                     onCheckedChange={() => setOneWord(!oneWord)}
@@ -263,7 +255,14 @@ export default function ChooseFont() {
                   />
                   <Label htmlFor="noCaptions">No Captions</Label>
                 </div>
-                
+                <div className="flex items-center gap-2">
+                  <Switch
+                    id="scale"
+                    checked={textScale}
+                    onCheckedChange={() => setTextScale(!textScale)}
+                  />
+                  <Label htmlFor="scale">Scale</Label>
+                </div>
               </div>
             </div>
 
@@ -295,27 +294,27 @@ export default function ChooseFont() {
 
         {/* Sağ Taraf - Preview */}
         <div
-          className="w-full lg:w-1/3 flex items-center justify-center"
-          style={{ height: "calc(100vh - 250px)" }}
+          className="w-full h-full lg:w-1/3 flex items-center justify-center"
         >
           <div className="w-full max-w-[350px]">
-            <div className="w-full aspect-[9/16] border-4 border-zinc-800 rounded-[3rem] relative overflow-hidden bg-zinc-100">
+            <div className="w-full aspect-[9/16] border-4 border-zinc-800 rounded-[3rem] relative overflow-hidden bg-zinc-500">
               {/* İnce Çerçeve */}
               <div className="absolute inset-0 border border-zinc-800 rounded-[2.75rem]" />
 
               {/* İçerik */}
-              <div className="absolute inset-0 flex flex-col bg-zinc-500">
+              <div className="absolute inset-0 flex flex-col">
                 <div
-                  className={`text-center text-xl p-4 ${
-                    textOutline ? "text-shadow-outline" : ""
-                  } ${textShadow ? "text-shadow" : ""}
-                  ${
-                    textPlacement === "top"
-                      ? "mt-12"
-                      : textPlacement === "bottom"
-                      ? "mt-auto mb-8"
-                      : "my-auto"
-                  }`}
+                  className={`text-center text-xl p-4 
+                    ${textOutline ? "text-shadow-outline" : ""} 
+                    ${textShadow ? "text-shadow" : ""}
+                    ${textScale ? "animate-scale" : ""}
+                    ${
+                      textPlacement === "top"
+                        ? "mt-12"
+                        : textPlacement === "bottom"
+                        ? "mt-auto mb-8"
+                        : "my-auto"
+                    }`}
                   style={{
                     fontFamily:
                       fontFamily === "Arial"

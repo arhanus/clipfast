@@ -1,14 +1,17 @@
 "use client";
 
-import { generateVoiceover } from '@/lib/functions'
+import { generateVoiceover } from '@/lib/client-functions'
 import { Button } from "@/components/ui/button"
-import { Download, ChevronDown } from "lucide-react"
+import { Download, ChevronDown, Loader2, Gem } from "lucide-react"
 import { useState } from 'react'
 import { useLoading } from '@/lib/store'
 import { useForm } from "react-hook-form"
 import Loading from '@/components/Loading';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import ChooseVoice from "@/components/ChooseVoice";
+import { toast } from "@/hooks/use-toast"
+import axios from "axios"
+
 
 interface FormValues {
   text: string;
@@ -30,13 +33,35 @@ const Page = () => {
 
   const onSubmit = async (data: FormValues) => {
     if (!data.voiceId || !data.text.trim()) return;
-    setAudioOutput(null)
+    setAudioOutput(null);
     setLoading(true);
+    
     try {
+      // Kredi kontrolü
+      const creditCheck = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/update-credits`, {
+        amount: 5
+      }, {
+        withCredentials: true
+      });
+
+      if (!creditCheck.data.success) {
+        toast({
+          title: "Error",
+          description: "Insufficient credits. Please upgrade your plan.",
+          variant: "destructive"
+        });
+        return;
+      }
+
       const voiceover = await handleGenerate(data.voiceId, data.text);
       setAudioOutput(URL.createObjectURL(voiceover));
     } catch (error) {
       console.error('Error generating voiceover:', error);
+      toast({
+        title: "Error",
+        description: "An error occurred while generating the voiceover.",
+        variant: "destructive"
+      });
     } finally {
       setLoading(false);
     }
@@ -91,7 +116,16 @@ const Page = () => {
           disabled={loading || !watch("voiceId") || !watch("text")}
           className="w-full"
         >
-          Generate Voiceover
+          {loading ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Generating...
+            </>
+          ) : (
+            <span className="flex items-center">
+              Generate Voiceover <Gem className="ml-2" /> 5
+            </span>
+          )}
         </Button>
       </form>
 
