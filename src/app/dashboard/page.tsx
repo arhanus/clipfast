@@ -2,15 +2,16 @@ import Link from "next/link";
 
 const features = [
   {
-    title: "Voiceover Story",
+    title: "Text to Video",
     description: "Convert your text into dynamic video content with AI",
-    url: "/dashboard/voiceover-story",
+    url: "/dashboard/text-to-video",
     icon: "📖"
+
   },
   {
-    title: "Video to Clip",
+    title: "Video to Clips",
     description: "Transform long videos into engaging short-form content automatically with AI",
-    url: "/dashboard/video-to-clip",
+    url: "/dashboard/video-to-clips",
     icon: "✂️"
   },
   {

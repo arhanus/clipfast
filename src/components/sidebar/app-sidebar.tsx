@@ -38,17 +38,18 @@ const data = {
   },
   navMain: [
     {
-      title: "Voiceover Story",
-      url: "voiceover-story",
+      title: "Text to Video",
+      url: "text-to-video",
       icon: BookOpen,
     },
+
     {
-      title: "Video to Clip",
-      url: "video-to-clip",
+      title: "Video to Clips",
+      url: "video-to-clips",
       icon: Scissors,
     },
     {
-      title: "Split-screen Video",
+      title: "Split Screen Video",
       url: "split-screen",
       icon: SquareSplitVertical,
     },

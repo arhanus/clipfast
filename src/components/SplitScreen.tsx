@@ -94,6 +94,7 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
         isLowercase: useFont.getState().isLowercase,
         dynamicHighlights: useFont.getState().dynamicHighlights,
         textScale: useFont.getState().textScale,
+        oneWord: useFont.getState().oneWord
       };
 
       //Create the captions

@@ -1,5 +1,13 @@
 import { Button } from "./ui/button";
 import { Download } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
+import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "./ui/dialog";
 
 interface Clip {
   videoUrl: string;
@@ -8,10 +16,35 @@ interface Clip {
 }
 
 const downloadVideo = async (videoUrl: string) => {
-  window.location.href = `http://localhost:8000/api/download-video?videoUrl=${encodeURIComponent(videoUrl)}`;
+  try {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/download-video?videoUrl=${encodeURIComponent(videoUrl)}`, {
+      credentials: 'include'
+    });
+    
+    if (!response.ok) throw new Error('Download failed');
+    
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'clip.mp4';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+  } catch (error) {
+    console.error('Download error:', error);
+    toast({
+      title: "Error",
+      description: "Failed to download video",
+      variant: "destructive"
+    });
+  }
 };
 
 const ChooseClips = ({clips}: {clips: Clip[]}) => {
+  const [selectedClip, setSelectedClip] = useState<string | null>(null);
+
   return (
     <div className="w-11/12 lg:w-10/12 mx-auto">
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -23,11 +56,13 @@ const ChooseClips = ({clips}: {clips: Clip[]}) => {
             {/* Video ve Açıklama Container */}
             <div className="flex gap-4 flex-1">
               {/* Video Preview */}
-              <div className="w-32 aspect-[9/16] bg-zinc-900 rounded-lg overflow-hidden flex-shrink-0">
+              <div 
+                className="w-32 aspect-[9/16] bg-zinc-900 rounded-lg overflow-hidden flex-shrink-0 cursor-pointer"
+                onClick={() => setSelectedClip(clip.videoUrl)}
+              >
                 <video
                   src={clip.videoUrl}
                   className="w-full h-full object-cover"
-                  controls={false}
                   muted
                   loop
                   onMouseEnter={(e) => e.currentTarget.play()}
@@ -62,6 +97,22 @@ const ChooseClips = ({clips}: {clips: Clip[]}) => {
           </div>
         ))}
       </div>
+
+      <Dialog open={!!selectedClip} onOpenChange={() => setSelectedClip(null)}>
+        <DialogContent className="max-w-[90vw] h-auto p-0">
+          <DialogHeader className="sr-only">
+            <DialogTitle>Video Preview</DialogTitle>
+          </DialogHeader>
+          <div className="relative w-full max-w-[500px] mx-auto overflow-hidden">
+            <video
+              src={selectedClip || ''}
+              className="w-full h-auto object-contain"
+              controls
+              autoPlay
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

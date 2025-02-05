@@ -99,6 +99,7 @@ export default function VideoToClip() {
         isLowercase: useFont.getState().isLowercase,
         dynamicHighlights: useFont.getState().dynamicHighlights,
         textScale: useFont.getState().textScale,
+        oneWord: useFont.getState().oneWord
       };
       const fileName = `${uuidv4()}-${file.name}`;
       const uploadResult = await uploadVideo(file, fileName, 'temp');

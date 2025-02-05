@@ -116,7 +116,15 @@ export const useFont = create<FontState>((set) => ({
   noCaptions: false,
   setNoCaptions: (value: boolean) => set(() => ({ noCaptions: value })),
   oneWord: false,
-  setOneWord: (value: boolean) => set(() => ({oneWord: value})),
+  setOneWord: (value: boolean) => set(() => {
+    if(value === true){
+      return { 
+        oneWord: value,
+        dynamicHighlights: false,
+      }
+    }
+    return { oneWord: value }
+  }),
   isBold: true,
   setIsBold: (value: boolean) => set(() => ({isBold: value})),
   textPlacement: 'center',
@@ -210,6 +218,7 @@ export const useFont = create<FontState>((set) => ({
       return { 
         dynamicHighlights: value,
         highlights: false,
+        oneWord: false
       }
     }
     return { dynamicHighlights: value }

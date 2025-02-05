@@ -112,6 +112,7 @@ const VoiceoverStory = () => {
           isLowercase: useFont.getState().isLowercase,
           dynamicHighlights: useFont.getState().dynamicHighlights,
           textScale: useFont.getState().textScale,
+          oneWord: useFont.getState().oneWord
         };
         
         const scriptAndImage = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generate-script`, {
@@ -128,15 +129,13 @@ const VoiceoverStory = () => {
           reader.readAsDataURL(voiceover);
         }); */
 
-        const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/create-video`, {
+        const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/text-to-video`, {
           script: scriptAndImage.data.script,
           imagePrompts: scriptAndImage.data.imagePrompts,
           /* audioBase64: base64Audio, */
           fontSettings: currentFontSettings
         });
-        console.log("RESPONSE:",response)
-        console.log("RESPONSE DATA:",response.data)
-        console.log("RESPONSE DATA VIDEO URL:",response.data.videoUrl)
+        
         setVideoUrl(response.data.videoUrl);
       } catch (error) {
         console.error('Error:', error);

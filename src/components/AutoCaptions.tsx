@@ -11,7 +11,7 @@ import { Loader2 } from "lucide-react";
 import Loading from "./Loading";
 import axios from "axios";
 import { v4 as uuidv4 } from 'uuid';
-import { generateCaptions, uploadVideo } from "@/lib/client-functions";
+import { uploadVideo } from "@/lib/client-functions";
 import { toast } from "@/hooks/use-toast";
 import { Gem } from "lucide-react";
 
@@ -86,17 +86,15 @@ export default function AutoCaptions() {
         isLowercase: useFont.getState().isLowercase,
         dynamicHighlights: useFont.getState().dynamicHighlights,
         textScale: useFont.getState().textScale,
+        oneWord: useFont.getState().oneWord
       };
 
       const fileName = `${uuidv4()}-${video.name}`;
       const { url } = await uploadVideo(video, fileName, 'temp');
       
-      const captions = await generateCaptions(video);
-
       const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/auto-captions`, {
         videoUrl: url,
         fontSettings: currentFontSettings,
-        captions: captions
       });
 
       if (response.data && response.data.videoUrl) {
