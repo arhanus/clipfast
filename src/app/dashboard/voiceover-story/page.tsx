@@ -2,7 +2,6 @@
 import { Button } from '@/components/ui/button'
 import { Controller, useForm } from 'react-hook-form'
 import axios from 'axios'
-import { generateVoiceover } from '@/lib/client-functions'
 import Loading from '@/components/Loading'
 import { Step } from '@/lib/types'
 import Stepper from '@/components/Stepper'
@@ -84,22 +83,6 @@ const VoiceoverStory = () => {
     if (currentStep === 3) {
       try {
         setLoading(true);
-        // Kredi kontrolü
-        const creditCheck = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/update-credits`, {
-          amount: 15
-        }, {
-          withCredentials: true
-        });
-
-        if (!creditCheck.data.success) {
-          toast({
-            title: "Error",
-            description: "Insufficient credits. Please upgrade your plan.",
-            variant: "destructive"
-          });
-          return;
-        }
-
         const currentFontSettings = {
           fontFamily: useFont.getState().fontFamily,
           isBold: useFont.getState().isBold,
@@ -112,30 +95,22 @@ const VoiceoverStory = () => {
           isLowercase: useFont.getState().isLowercase,
           dynamicHighlights: useFont.getState().dynamicHighlights,
           textScale: useFont.getState().textScale,
-          oneWord: useFont.getState().oneWord
+          oneWord: useFont.getState().oneWord,
+          noCaptions: useFont.getState().noCaptions
         };
-        
-        const scriptAndImage = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generate-script`, {
-          input: storyInput
-        });
-        /* const voiceover = await generateVoiceover(scriptAndImage.data.script, voiceId!);
-        
-        const base64Audio = await new Promise<string>((resolve) => {
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            const base64 = reader.result as string;
-            resolve(base64.split(',')[1]);
-          };
-          reader.readAsDataURL(voiceover);
-        }); */
 
-        const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/text-to-video`, {
-          script: scriptAndImage.data.script,
-          imagePrompts: scriptAndImage.data.imagePrompts,
-          /* audioBase64: base64Audio, */
-          fontSettings: currentFontSettings
-        });
-        
+        const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/voiceover-story`, {
+          storyIdea: storyInput,
+          fontSettings: currentFontSettings,
+          voiceId: voiceId
+        },
+        {
+          withCredentials: true
+        }
+      );
+
+
+        console.log("response.data:", response.data)
         setVideoUrl(response.data.videoUrl);
       } catch (error) {
         console.error('Error:', error);

@@ -57,23 +57,6 @@ export default function AutoCaptions() {
     
     setLoading(true);
     try {
-      // Önce kredi kontrolü yap
-      const creditCheck = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/update-credits`, {
-        amount: 10
-      }, {
-        withCredentials: true
-      });
-
-      if (!creditCheck.data.success) {
-        toast({
-          title: "Error",
-          description: "Insufficient credits. Please upgrade your plan.",
-          variant: "destructive"
-        });
-        return;
-      }
-
-      // Kredi yeterliyse devam et
       const currentFontSettings = {
         fontFamily: useFont.getState().fontFamily,
         isBold: useFont.getState().isBold,
@@ -86,7 +69,8 @@ export default function AutoCaptions() {
         isLowercase: useFont.getState().isLowercase,
         dynamicHighlights: useFont.getState().dynamicHighlights,
         textScale: useFont.getState().textScale,
-        oneWord: useFont.getState().oneWord
+        oneWord: useFont.getState().oneWord,
+        noCaptions: useFont.getState().noCaptions
       };
 
       const fileName = `${uuidv4()}-${video.name}`;
@@ -95,7 +79,11 @@ export default function AutoCaptions() {
       const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/auto-captions`, {
         videoUrl: url,
         fontSettings: currentFontSettings,
-      });
+      },
+      {
+        withCredentials: true
+      }
+    );
 
       if (response.data && response.data.videoUrl) {
         setOutputVideo(response.data.videoUrl);
@@ -121,7 +109,7 @@ export default function AutoCaptions() {
         <Loading text="Processing your video..." />
       ) : (
         <div className="mt-8">
-          {currentStep === 1 && <UploadClip maxGB={2} />}
+          {currentStep === 1 && <UploadClip maxGB={4096} maxDuration={180} />}
           {currentStep === 2 && <ChooseFont />}
           {currentStep === 3 && <OutputVideo outputVideo={outputVideo} />}
 

@@ -46,7 +46,7 @@ const ChooseClips = ({clips}: {clips: Clip[]}) => {
   const [selectedClip, setSelectedClip] = useState<string | null>(null);
 
   return (
-    <div className="w-11/12 lg:w-10/12 mx-auto">
+    <div className="w-11/12 lg:w-10/12 max-w-7xl mx-auto">
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
         {clips?.map((clip, index) => (
           <div 

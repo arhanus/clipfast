@@ -1,6 +1,5 @@
 "use client";
 
-import { generateVoiceover } from '@/lib/client-functions'
 import { Button } from "@/components/ui/button"
 import { Download, ChevronDown, Loader2, Gem } from "lucide-react"
 import { useState } from 'react'
@@ -10,7 +9,7 @@ import Loading from '@/components/Loading';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import ChooseVoice from "@/components/ChooseVoice";
 import { toast } from "@/hooks/use-toast"
-import axios from "axios"
+import axios from "axios";
 
 
 interface FormValues {
@@ -18,10 +17,24 @@ interface FormValues {
   voiceId: string;
 }
 
-const handleGenerate = async (voiceId: string, text: string) => {
-  const voiceover = await generateVoiceover(text, voiceId)
-  return voiceover
-}
+const generateVoiceover = async (text: string, voiceId: string): Promise<string> => {
+  try {
+    const response = await axios.post(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/generate-voiceover`,
+
+
+      { text, voiceId },
+      {
+        withCredentials: true
+      }
+    );
+    console.log("RESPONSE:", response)
+    return response.data.url;
+  } catch (error) {
+    console.error('Error generating voiceover:', error);
+    throw error;
+  }
+};
 
 const Page = () => {
   const { register, handleSubmit, setValue, watch } = useForm<FormValues>()
@@ -37,25 +50,12 @@ const Page = () => {
     setLoading(true);
     
     try {
-      // Kredi kontrolü
-      const creditCheck = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/update-credits`, {
-        amount: 5
-      }, {
-        withCredentials: true
-      });
+      const voiceoverUrl = await generateVoiceover(data.text, data.voiceId);
+      console.log("VOICEOVER URL:", voiceoverUrl)
+      setAudioOutput(voiceoverUrl);
 
-      if (!creditCheck.data.success) {
-        toast({
-          title: "Error",
-          description: "Insufficient credits. Please upgrade your plan.",
-          variant: "destructive"
-        });
-        return;
-      }
-
-      const voiceover = await handleGenerate(data.voiceId, data.text);
-      setAudioOutput(URL.createObjectURL(voiceover));
     } catch (error) {
+
       console.error('Error generating voiceover:', error);
       toast({
         title: "Error",
@@ -136,8 +136,9 @@ const Page = () => {
               controls 
               className="w-full h-10 [&::-webkit-media-controls-enclosure]:bg-background [&::-webkit-media-controls-panel]:bg-background [&::-webkit-media-controls-current-time-display]:hidden [&::-webkit-media-controls-time-remaining-display]:hidden [&::-webkit-media-controls-timeline]:mx-2 [&::-webkit-media-controls-volume-slider]:hidden [&::-webkit-media-controls-mute-button]:hidden [&::-webkit-media-controls-toggle-closed-captions-button]:hidden [&::-webkit-media-controls-fullscreen-button]:hidden" 
               controlsList="noplaybackrate nodownload"
+              key={audioOutput}
+              src={audioOutput}
             >
-              <source src={audioOutput} type="audio/mpeg" />
               Your browser does not support the audio element.
             </audio>
             <div>

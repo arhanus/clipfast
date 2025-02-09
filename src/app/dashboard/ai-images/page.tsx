@@ -8,7 +8,7 @@ import { useForm } from "react-hook-form";
 import axios from "axios";
 import Loading from "@/components/Loading";
 import { toast } from "@/hooks/use-toast";
-
+import Image from "next/image";
 interface FormValues {
   prompt: string;
 }
@@ -28,25 +28,13 @@ export default function Page() {
     
     setIsGenerating(true);
     try {
-      // Kredi kontrolü
-      const creditCheck = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/update-credits`, {
-        amount: 3
-      }, {
-        withCredentials: true
-      });
-
-      if (!creditCheck.data.success) {
-        toast({
-          title: "Error",
-          description: "Insufficient credits. Please upgrade your plan.",
-          variant: "destructive"
-        });
-        return;
-      }
-
       const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generate-image`, {
         prompt: data.prompt,
-      });
+      },
+      {
+        withCredentials: true
+      }
+    );
 
       if (response.data.success && response.data.imageUrl) {
         setImageUrl(response.data.imageUrl);
@@ -104,7 +92,7 @@ export default function Page() {
       {imageUrl && (
         <div className="space-y-4 py-8">
           <div className="relative aspect-[9/16] w-full max-w-80 mx-auto overflow-hidden rounded-lg border">
-            <img
+            <Image
               src={imageUrl}
               alt="Generated image"
               className="w-full h-full object-cover"

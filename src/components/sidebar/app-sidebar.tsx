@@ -10,10 +10,8 @@ import {
   Scissors,
   LetterText,
   Home,
+  LucideSidebar,
 } from "lucide-react";
-
-import { NavMain } from "@/components/sidebar/nav-main";
-import { NavUser } from "@/components/sidebar/nav-user";
 import {
   Sidebar,
   SidebarContent,
@@ -23,11 +21,15 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
-  SidebarSeparator
+  SidebarSeparator,
+  useSidebar
 } from "@/components/ui/sidebar";
-import { NavTools } from "./nav-tools";
 import { NavMore } from "./nav-more";
+import { NavTools } from "./nav-tools";
+import { NavMain } from "./nav-main";
+
 import Link from "next/link";
+import { NavUser } from "./nav-user";
 
 // This is sample data.
 const data = {
@@ -38,11 +40,10 @@ const data = {
   },
   navMain: [
     {
-      title: "Text to Video",
-      url: "text-to-video",
+      title: "Voiceover Story",
+      url: "voiceover-story",
       icon: BookOpen,
     },
-
     {
       title: "Video to Clips",
       url: "video-to-clips",
@@ -82,18 +83,26 @@ const data = {
 };
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const { setOpen, open } = useSidebar();
+
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         <SidebarMenu>
+          <SidebarMenuItem className="hidden md:block">
+            <SidebarMenuButton className="bg-primary/90 hover:bg-primary/80 active:bg-primary/80" tooltip={'Toggle Sidebar'} onClick={() => setOpen(!open)}>
+              <LucideSidebar className="h-4 w-4" />
+              <span>Toggle Sidebar</span>
+          </SidebarMenuButton>
+          </SidebarMenuItem>
           <SidebarMenuItem>
-          <SidebarMenuButton tooltip={'Home'} asChild>
-        <Link href="/dashboard" prefetch={true}>
-          <Home />
-          <span>Home</span>
-        </Link>
-        </SidebarMenuButton>
-        </SidebarMenuItem>
+            <SidebarMenuButton tooltip={'Home'} asChild>
+              <Link href="/dashboard" prefetch={true}>
+                <Home />
+                <span>Home</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>

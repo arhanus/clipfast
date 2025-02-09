@@ -72,21 +72,15 @@ export default function Login() {
     try {
       setIsLoading(true);
       window.location.href = `${process.env.NEXT_PUBLIC_API_URL}/api/login/google?callback=${window.location.origin}/dashboard`;
-      toast({
-        title: "Success!",
-        description: "You have successfully signed in.",
-        className: "bg-green-500 text-zinc-800 border-green-600"
-      });
     } catch (error) {
       setError(getReadableErrorMessage(error as AuthError));
-    } finally {
       setIsLoading(false);
     }
   };
 
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
-      <LoginForm 
+      <LoginForm
         onEmailSubmit={handleEmailSignIn}
         onRegisterSubmit={handleRegister}
         onGoogleClick={handleGoogleSignIn}

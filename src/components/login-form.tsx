@@ -89,7 +89,7 @@ export function LoginForm({
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
         <CardHeader className="text-center">
-          <CardTitle className="text-xl">Welcome to ShortsFast</CardTitle>
+          <CardTitle className="text-xl">Welcome to ClipFast.AI</CardTitle>
           <CardDescription>
             Sign in to your account to continue
           </CardDescription>

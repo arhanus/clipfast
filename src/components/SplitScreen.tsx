@@ -8,10 +8,10 @@ import Loading from "./Loading";
 import ChooseGameplay from "./ChooseGameplay";
 import ChooseFont from "./ChooseFont";
 import OutputVideo from "./Output";
-import { Step,  Caption } from "@/lib/types";
+import { Step } from "@/lib/types";
 import UploadClip from "./UploadClip";
 import { v4 as uuidv4 } from 'uuid';
-import { generateCaptions, uploadVideo } from "@/lib/client-functions";
+import { uploadVideo } from "@/lib/client-functions";
 import axios from "axios";
 import { toast } from "@/hooks/use-toast";
 
@@ -19,9 +19,7 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
   // State management
   const userVideo = useVideo((state) => state.videoFile);
   const [outputVideo, setOutputVideo] = useState<string | null>(null);
-  const noCaptions = useFont((state) => state.noCaptions);
 
-  // Refs
   const messageRef = useRef<HTMLParagraphElement | null>(null);
 
   // Global state from store
@@ -66,22 +64,6 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
     setLoading(true);
     
     try {
-      // Kredi kontrolü
-      const creditCheck = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/update-credits`, {
-        amount: 10
-      }, {
-        withCredentials: true
-      });
-
-      if (!creditCheck.data.success) {
-        toast({
-          title: "Error",
-          description: "Insufficient credits. Please upgrade your plan.",
-          variant: "destructive"
-        });
-        return;
-      }
-
       const currentFontSettings = {
         fontFamily: useFont.getState().fontFamily,
         isBold: useFont.getState().isBold,
@@ -94,25 +76,22 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
         isLowercase: useFont.getState().isLowercase,
         dynamicHighlights: useFont.getState().dynamicHighlights,
         textScale: useFont.getState().textScale,
-        oneWord: useFont.getState().oneWord
+        oneWord: useFont.getState().oneWord,
+        noCaptions: useFont.getState().noCaptions
       };
 
-      //Create the captions
-      let captions: Caption[] = [];
-      if(!noCaptions){
-        captions = await generateCaptions(userVideo);
-      }
-
-      //Upload video to storage
       const fileName = `${uuidv4()}-${userVideo.name}`;
       const { url } = await uploadVideo(userVideo, fileName, 'temp');
 
       const response = await axios.post(`${API_URL}/api/split-screen`, {
         userVideoUrl: url,
         gameplayUrl: selectedGameplay,
-        captions: captions,
         fontSettings: currentFontSettings
-      });
+      },
+      {
+        withCredentials: true
+      }
+    );
 
       if (response.data && response.data.videoUrl) {
         setOutputVideo(response.data.videoUrl);
@@ -146,7 +125,7 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
         <div className="h-full">
           {/* Step 1: Video Upload */}
           {currentStep === 1 && (
-            <UploadClip maxGB={1024}/>
+            <UploadClip maxGB={2048} maxDuration={180}/>
           )}
 
           {/* Step 2: Gameplay Selection */}

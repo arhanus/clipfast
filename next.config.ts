@@ -1,14 +1,21 @@
-import type { NextConfig } from "next";
-
-const nextConfig: NextConfig = {
-  async rewrites() {
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  images: {
+    domains: ['storage.googleapis.com'],
+  },
+  async headers() {
     return [
       {
-        source: '/api/:path*',
-        destination: 'http://localhost:8000/api/:path*',
+        source: '/gameplays/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
       },
     ];
   },
-};
+}
 
-export default nextConfig;
+module.exports = nextConfig

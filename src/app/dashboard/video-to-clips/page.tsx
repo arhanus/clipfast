@@ -71,22 +71,6 @@ export default function VideoToClip() {
   async function videoToClips(file: File) {
     try {
       setLoading(true);
-      // Kredi kontrolü
-      const creditCheck = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/update-credits`, {
-        amount: 20
-      }, {
-        withCredentials: true
-      });
-
-      if (!creditCheck.data.success) {
-        toast({
-          title: "Error",
-          description: "Insufficient credits. Please upgrade your plan.",
-          variant: "destructive"
-        });
-        return;
-      }
-
       const currentFontSettings = {
         fontFamily: useFont.getState().fontFamily,
         isBold: useFont.getState().isBold,
@@ -99,7 +83,8 @@ export default function VideoToClip() {
         isLowercase: useFont.getState().isLowercase,
         dynamicHighlights: useFont.getState().dynamicHighlights,
         textScale: useFont.getState().textScale,
-        oneWord: useFont.getState().oneWord
+        oneWord: useFont.getState().oneWord,
+        noCaptions: useFont.getState().noCaptions
       };
       const fileName = `${uuidv4()}-${file.name}`;
       const uploadResult = await uploadVideo(file, fileName, 'temp');
@@ -109,7 +94,11 @@ export default function VideoToClip() {
       const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/video-to-clips`, {
         videoUrl: `https://storage.googleapis.com/clipfast/temp/${fileName}`,
         fontSettings: currentFontSettings,
-      });
+      },
+      {
+        withCredentials: true
+      }
+    );
 
       const generatedClips = response.data.clips;
      
@@ -159,7 +148,7 @@ export default function VideoToClip() {
         <div className="mt-8 w-full">
           <div className="flex flex-col justify-center w-full">
           {currentStep === 1 && (
-            <UploadClip maxGB={2}/>
+            <UploadClip maxGB={4096} maxDuration={180}/>
           )}
           
           {currentStep === 2 && (

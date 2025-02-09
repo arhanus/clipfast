@@ -4,7 +4,12 @@ import { Button } from "./ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useRef } from "react";
 
-export default function UploadClip({maxGB}: {maxGB: number}) {
+interface UploadClipProps {
+  maxGB: number;
+  maxDuration?: number; // Dakika cinsinden
+}
+
+const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
   const { toast } = useToast();
   const video = useVideo((state) => state.videoFile);
   const videoUrl = useVideo((state) => state.videoUrl);
@@ -15,24 +20,61 @@ export default function UploadClip({maxGB}: {maxGB: number}) {
   
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const handleVideoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if(isUploading) return;
     setIsUploading(true);
 
     const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > maxGB * 1024 * 1024 * 1024) {
+    if (!file) return;
+
+    // Dosya boyutu kontrolü
+    if (file.size > maxGB * 1024 * 1024) {
+      toast({
+        title: "Error",
+        description: `File size must be less than ${maxGB}MB`,
+        variant: "destructive"
+      });
+      setIsUploading(false);
+      return;
+    }
+
+    // Video süre kontrolü
+    try {
+      const video = document.createElement('video');
+      video.preload = 'metadata';
+
+      await new Promise((resolve, reject) => {
+        video.onloadedmetadata = resolve;
+        video.onerror = reject;
+        video.src = URL.createObjectURL(file);
+      });
+
+      const duration = video.duration / 60; // Dakikaya çevir
+      URL.revokeObjectURL(video.src);
+
+      if (duration > maxDuration) {
         toast({
           title: "Error",
-          description: `File size must be less than ${maxGB}GB`,
-          variant: "destructive",
+          description: `Video duration must be less than ${maxDuration} minutes`,
+          variant: "destructive"
         });
+        setIsUploading(false);
         return;
       }
-      setVideo(file);
-      const url = URL.createObjectURL(file);
-      useVideo.getState().setVideoUrl(url);
+    } catch (error) {
+      console.error('Error checking video duration:', error);
+      toast({
+        title: "Error",
+        description: "Could not verify video duration",
+        variant: "destructive"
+      });
+      setIsUploading(false);
+      return;
     }
+
+    setVideo(file);
+    const url = URL.createObjectURL(file);
+    useVideo.getState().setVideoUrl(url);
     setIsUploading(false);
   };
 
@@ -79,7 +121,7 @@ export default function UploadClip({maxGB}: {maxGB: number}) {
                 Drag and drop your video here, or click to browse
               </p>
               <p className="text-zinc-500 text-sm mt-1">
-                MP4, MOV, or WebM (max {maxGB}GB)
+                MP4, MOV, or WebM (max {maxGB/1024}GB)
               </p>
             </div>
           </div>
@@ -89,10 +131,12 @@ export default function UploadClip({maxGB}: {maxGB: number}) {
           id="video-upload"
           type="file"
           accept="video/*"
-          onChange={handleVideoUpload}
+          onChange={handleFileChange}
           className="hidden"
         />
       </label>
     </div>
   );
-} 
+}
+
+export default UploadClip; 

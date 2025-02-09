@@ -6,9 +6,9 @@ import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { Voice } from "elevenlabs/api";
-import { fetchVoices } from "@/lib/client-functions";
 import { useVoice } from "@/lib/store";
 import { Skeleton } from "./ui/skeleton";
+import axios from "axios";
 
 interface ChooseVoiceProps {
   onVoiceSelect?: (id: string, name: string) => void;
@@ -32,11 +32,11 @@ export default function ChooseVoice({ onVoiceSelect }: ChooseVoiceProps) {
     const fetchAndCacheVoices = async () => {
       try {
         setLoading(true);
-        const fetchedVoices = await fetchVoices();
-        setVoices(fetchedVoices);
+        const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/get-voices`);
+        setVoices(res.data.voices);
         
         // Cache the voices and timestamp
-        localStorage.setItem('cached_voices', JSON.stringify(fetchedVoices));
+        localStorage.setItem('cached_voices', JSON.stringify(res.data.voices));
         localStorage.setItem('voices_cache_timestamp', Date.now().toString());
       } finally {
         setLoading(false);
@@ -154,7 +154,7 @@ export default function ChooseVoice({ onVoiceSelect }: ChooseVoiceProps) {
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="shrink-0"
+                  className="shrink-0 border"
                   onClick={(e) => handlePlayPreview(e, voice.preview_url, voice.voice_id)}
                 >
                   {playingId === voice.voice_id ? (
@@ -168,18 +168,20 @@ export default function ChooseVoice({ onVoiceSelect }: ChooseVoiceProps) {
               </div>
 
               <p className="text-sm text-muted-foreground line-clamp-2 mb-2">
-                {voice.labels?.description}
+                {voice.labels?.description 
+                  ? voice.labels.description.charAt(0).toUpperCase() + voice.labels.description.slice(1)
+                  : ''}
               </p>
 
               <div className="flex flex-wrap gap-1 mt-auto">
                 {voice.labels?.accent && (
-                  <Badge className="bg-primary/50 hover:bg-primary/75">{voice.labels.accent}</Badge>
+                  <Badge className="bg-primary/90 hover:bg-primary/80">{voice.labels.accent.charAt(0).toUpperCase() + voice.labels.accent.slice(1)}</Badge>
                 )}
                 {voice.labels?.age && (
-                  <Badge className="bg-indigo-500/50 hover:bg-indigo-500/75">{voice.labels.age}</Badge>
+                  <Badge className="bg-indigo-500/90 hover:bg-indigo-500/80">{voice.labels.age.charAt(0).toUpperCase() + voice.labels.age.slice(1)}</Badge>
                 )}
                 {voice.labels?.gender && (
-                  <Badge className={`${voice.labels.gender === 'male' ? 'bg-blue-500/50 hover:bg-blue-500/75' : 'bg-pink-500/50 hover:bg-pink-500/75'}`}>{voice.labels.gender}</Badge>
+                  <Badge className={`${voice.labels.gender === 'male' ? 'bg-blue-500/90 hover:bg-blue-500/80' : 'bg-pink-500/90 hover:bg-pink-500/80'}`}>{voice.labels.gender.charAt(0).toUpperCase() + voice.labels.gender.slice(1)}</Badge>
                 )}
               </div>
             </div>
