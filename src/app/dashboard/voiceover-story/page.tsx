@@ -12,29 +12,31 @@ import Output from '@/components/Output'
 import { useEffect } from 'react'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/hooks/use-toast'
-import { Gem } from 'lucide-react'
+import { Lightbulb, CaseSensitive, Share, AudioLines } from 'lucide-react'
+import Coins from '@/components/Coins'
+import { io } from 'socket.io-client'
 
 
 const STEPS: Step[] = [
   {
     number: 1,
     title: "Story Idea",
-    icon: "📝",
+    icon: <Lightbulb size={20} />,
   },
   {
     number: 2,
     title: "Choose Voice",
-    icon: "🎙️",
+    icon: <AudioLines size={20} />,
   },
   {
     number: 3,
     title: "Choose Font",
-    icon: "💬",
+    icon: <CaseSensitive size={20} />,
   },
   {
     number: 4,
-    title: "Output",
-    icon: "✨",
+    title: "Share & Download",
+    icon: <Share size={18} />,
   },
 ];
 
@@ -56,7 +58,10 @@ const VoiceoverStory = () => {
   const resetStep = useStep((state) => state.reset);
   const resetFont = useFont((state) => state.reset);
   const resetVoice = useVoice((state) => state.reset);
-
+  const setProgress = useLoading((state) => state.setProgress);
+  const setStatus = useLoading((state) => state.setStatus);
+  const progress = useLoading((state) => state.progress);
+  const status = useLoading((state) => state.status);
 
 
   useEffect(() => {
@@ -82,7 +87,11 @@ const VoiceoverStory = () => {
     
     if (currentStep === 3) {
       try {
+        // Loading state'i başlat
         setLoading(true);
+        setProgress(0);
+        setStatus('Preparing...');
+        
         const currentFontSettings = {
           fontFamily: useFont.getState().fontFamily,
           isBold: useFont.getState().isBold,
@@ -96,43 +105,113 @@ const VoiceoverStory = () => {
           dynamicHighlights: useFont.getState().dynamicHighlights,
           textScale: useFont.getState().textScale,
           oneWord: useFont.getState().oneWord,
-          noCaptions: useFont.getState().noCaptions
+          noCaptions: useFont.getState().noCaptions,
+          fontSize: useFont.getState().fontSize,
+          textColor: useFont.getState().textColor,
+          outlineColor: useFont.getState().outlineColor,
+          shadowColor: useFont.getState().shadowColor,
+          glowColor: useFont.getState().glowColor,
+          highlightColor: useFont.getState().highlightColor, 
         };
-
+  
+        // Socket.IO bağlantısını API isteğinden ÖNCE kur
+        console.log("Connecting to Socket.IO server...");
+        const socket = io(process.env.NEXT_PUBLIC_API_URL, {
+          withCredentials: true,
+          transports: ['websocket', 'polling']
+        });
+        
+        socket.on('connect', () => {
+          console.log('Socket connected:', socket.id);
+        });
+        
+        socket.on('connect_error', (error) => {
+          console.error('Socket connection error:', error);
+        });
+        
+        // API isteği
+        console.log("Sending API request...");
         const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/voiceover-story`, {
           storyIdea: storyInput,
           fontSettings: currentFontSettings,
           voiceId: voiceId
-        },
-        {
+        }, {
           withCredentials: true
+        });
+  
+        console.log("API response:", response.data);
+        const { processId } = response.data;
+        
+        if (!processId) {
+          throw new Error("No process ID returned from API");
         }
-      );
-
-
-        console.log("response.data:", response.data)
-        setVideoUrl(response.data.videoUrl);
+        
+        console.log("Listening for progress events on:", `progress-${processId}`);
+        
+        // İlerleme olayını dinle
+        socket.on(`progress-${processId}`, (data) => {
+          console.log(`Received progress for ${processId}:`, data);
+          
+          if (typeof data.progress === 'number') {
+            setProgress(data.progress);
+          }
+          
+          if (data && data.status) {
+            setStatus(data.status);
+          }
+          
+          if (data.progress === 100 && data.videoUrl) {
+            console.log("Process completed, video URL:", data.videoUrl);
+            setVideoUrl(data.videoUrl);
+            setLoading(false);
+            nextStep();
+            socket.disconnect();
+          }
+          
+          if (data.status === 'Error') {
+            console.error("Process error:", data.error);
+            setLoading(false);
+            toast({
+              title: "Error",
+              description: data.error || "An error occurred during processing",
+              variant: "destructive"
+            });
+            socket.disconnect();
+          }
+        });
+        
+        // API yanıtında videoUrl varsa (senkron işlem durumunda)
+        if (response.data.videoUrl) {
+          console.log("Video URL from API response:", response.data.videoUrl);
+          setVideoUrl(response.data.videoUrl);
+          setLoading(false);
+          nextStep();
+          socket.disconnect();
+        }
+        
+        // Asenkron işlem durumunda, burada loading'i kapatma ve nextStep() çağırma
+        // İşlem Socket.IO üzerinden takip edilecek
+        
       } catch (error) {
         console.error('Error:', error);
+        setLoading(false);
         toast({
           title: "Error",
-          description: "An error occurred while processing your request.",
+          description: error instanceof Error ? error.message : "An error occurred while processing your request.",
           variant: "destructive"
         });
-      } finally {
-        setLoading(false);
-        nextStep();
-        return;
       }
+      return; // Bu return'ü ekleyin, böylece aşağıdaki nextStep() çalışmaz
     }
+    
     nextStep();
   };
 
   return (
-    <div className='w-full p-4'>
+    <div className='w-full p-4 min-h-[calc(100vh-70px)]'>
       <Stepper currentStep={currentStep} STEPS={STEPS} />
       
-      {loading && <Loading text="Please wait..." />}
+      {loading && <Loading progress={progress} status={status}/>}
       
       <div className="w-full max-w-7xl mx-auto p-4">
         {currentStep === 1 && (
@@ -174,14 +253,14 @@ const VoiceoverStory = () => {
         <form onSubmit={handleSubmit(handleNext)} className="mt-4">
           <div className="flex justify-between">
             {currentStep > 1 && (
-              <Button type="button" onClick={prevStep} variant="outline" className="w-32">
+              <Button type="button" onClick={prevStep} variant="outline" className="w-40">
                 Back
               </Button>
             )}
             {currentStep < 4 && (
               <Button 
                 type="submit" 
-                className='ml-auto w-32' 
+                className='ml-auto w-40' 
                 disabled={
                   loading || 
                   (currentStep === 1 && !inputValue?.trim()) ||
@@ -189,8 +268,8 @@ const VoiceoverStory = () => {
                 }
               >
                 {currentStep === 3 ? (
-                  <span className="flex items-center">
-                    Generate <Gem className="ml-2" /> 15
+                  <span className="flex items-center gap-4">
+                    Generate <span className='flex items-center gap-1'><Coins size={20} />15</span>
                   </span>
                 ) : "Next"}
               </Button>

@@ -2,13 +2,19 @@ import { useFont } from "@/lib/store";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "./ui/label";
 import localFont from "next/font/local";
+import { useState, useEffect } from "react";
+import { Slider } from "@/components/ui/slider";
+import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
 
 interface FontOption {
   value: string;
 }
 
 const FONT_OPTIONS: FontOption[] = [
-  { value: "Arial" },
+  { value: "LuckiestGuy" },
+  { value: "Anton" },
   { value: "Montserrat" },
   { value: "Gabarito" },
   { value: "Poppins" },
@@ -42,7 +48,7 @@ const JosefinSans = localFont({
 const Roboto = localFont({
   src: [
     { path: "../../fonts/Roboto-Regular.ttf", weight: "400" },
-    { path: "../../fonts/Roboto-Bold.ttf", weight: "700" },
+    { path: "../../fonts/Roboto-Black.ttf", weight: "900" },
   ],
   variable: "--font-Roboto",
 });
@@ -50,7 +56,7 @@ const Roboto = localFont({
 const Poppins = localFont({
   src: [
     { path: "../../fonts/Poppins-Regular.ttf", weight: "400" },
-    { path: "../../fonts/Poppins-Bold.ttf", weight: "700" },
+    { path: "../../fonts/Poppins-Black.ttf", weight: "900" },
   ],
   variable: "--font-Poppins",
 });
@@ -58,7 +64,7 @@ const Poppins = localFont({
 const Montserrat = localFont({
   src: [
     { path: "../../fonts/Montserrat-Regular.ttf", weight: "400" },
-    { path: "../../fonts/Montserrat-Bold.ttf", weight: "700" },
+    { path: "../../fonts/Montserrat-Black.ttf", weight: "900" },
   ],
   variable: "--font-Montserrat",
 });
@@ -69,6 +75,20 @@ const Rubik = localFont({
     { path: "../../fonts/Rubik-Bold.ttf", weight: "700" },
   ],
   variable: "--font-Rubik",
+});
+
+const LuckiestGuy = localFont({
+  src: [
+    { path: "../../fonts/LuckiestGuy-Regular.ttf", weight: "900" },
+  ],
+  variable: "--font-LuckiestGuy",
+});
+
+const Anton = localFont({
+  src: [
+    { path: "../../fonts/Anton-Regular.ttf", weight: "900" },
+  ],
+  variable: "--font-Anton",
 });
 
 export default function ChooseFont() {
@@ -98,44 +118,141 @@ export default function ChooseFont() {
   const setDynamicHighlights = useFont((state) => state.setDynamicHighlights);
   const textScale = useFont((state) => state.textScale);
   const setTextScale = useFont((state) => state.setTextScale);
+  const fontSize = useFont((state) => state.fontSize);
+  const setFontSize = useFont((state) => state.setFontSize);
+  const textColor = useFont((state) => state.textColor);
+  const setTextColor = useFont((state) => state.setTextColor);
+  const highlightColor = useFont((state) => state.highlightColor);
+  const setHighlightColor = useFont((state) => state.setHighlightColor);
+  const shadowColor = useFont((state) => state.shadowColor);
+  const setShadowColor = useFont((state) => state.setShadowColor);
+  const outlineColor = useFont((state) => state.outlineColor);
+  const setOutlineColor = useFont((state) => state.setOutlineColor);
+  const glowColor = useFont((state) => state.glowColor);
+  const setGlowColor = useFont((state) => state.setGlowColor);
+
+  const [currentText, setCurrentText] = useState(0);
+  const [highlightIndex, setHighlightIndex] = useState(0);
+  
+  useEffect(() => {
+    // Dinamik CSS sınıfları oluştur
+    const styleElement = document.createElement('style');
+    styleElement.innerHTML = `
+      .custom-text-shadow {
+        text-shadow: 0 1px 10px ${shadowColor};
+      }
+      .custom-text-outline {
+        text-shadow: -1.5px -1.5px 0 ${outlineColor}, 
+                     1.5px -1.5px 0 ${outlineColor}, 
+                     -1.5px 1.5px 0 ${outlineColor}, 
+                     1.5px 1.5px 0 ${outlineColor};
+      }
+      .custom-text-glow {
+        text-shadow: 0 0 15px ${glowColor}, 
+                     0 0 30px ${glowColor}, 
+                     0 0 45px ${glowColor}, 
+                     0 0 60px ${glowColor};
+      }
+    `;
+    document.head.appendChild(styleElement);
+    
+    return () => {
+      document.head.removeChild(styleElement);
+    };
+  }, [shadowColor, outlineColor, glowColor]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentText(prev => prev === 0 ? 1 : 0);
+    }, 1500);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    if (dynamicHighlights) {
+      const interval = setInterval(() => {
+        setHighlightIndex(prev => (prev + 1) % 4);
+      }, 300);
+
+      return () => clearInterval(interval);
+    }
+  }, [dynamicHighlights]);
 
   const renderPreviewText = () => {
     if (noCaptions) return null;
-    const text = oneWord ? (
-      "Sample"
-    ) : (
-      <>
-        Sample Text{" "}
-        <span className={`${highlights ? "text-yellow-500" : "text-white"} `}>
-          Preview
-        </span>
-      </>
-    );
+
+    const texts = oneWord ? 
+      ["The", "Quick", "Brown", "Fox", "Jumps", "Over", "The", "Lazy", "Dog"] : // Tek kelimelik metinler
+      [
+        <>
+          <div>
+            The{" "}
+            <span className={`${(highlights || (dynamicHighlights && highlightIndex === 0)) ? "" : ""}`}
+                 style={{color: (highlights || (dynamicHighlights && highlightIndex === 0)) ? highlightColor : textColor}}>
+              quick
+            </span>{" "}
+            <span className={`${dynamicHighlights && highlightIndex === 1 ? "" : ""}`}
+                 style={{color: dynamicHighlights && highlightIndex === 1 ? highlightColor : textColor}}>
+              brown
+            </span>{" "}
+            <span className={`${dynamicHighlights && highlightIndex === 2 ? "" : ""}`}
+                 style={{color: dynamicHighlights && highlightIndex === 2 ? highlightColor : textColor}}>
+              fox
+            </span>
+          </div>
+        </>,
+        <>
+          <div>
+            <span className={`${dynamicHighlights && highlightIndex === 0 ? "" : ""}`}
+                 style={{color: dynamicHighlights && highlightIndex === 0 ? highlightColor : textColor}}>
+              jumps
+            </span>{" "}
+            <span className={`${dynamicHighlights && highlightIndex === 1 ? "" : ""}`}
+                 style={{color: dynamicHighlights && highlightIndex === 1 ? highlightColor : textColor}}>
+              over
+            </span>{" "}
+            <span className={`${dynamicHighlights && highlightIndex === 2 ? "" : ""}`}
+                 style={{color: dynamicHighlights && highlightIndex === 2 ? highlightColor : textColor}}>
+              the
+            </span>{" "}
+            <span className={`${(highlights || (dynamicHighlights && highlightIndex === 3)) ? "" : ""}`}
+                 style={{color: (highlights || (dynamicHighlights && highlightIndex === 3)) ? highlightColor : textColor}}>
+              lazy
+            </span>{" "}
+            <span className={`${dynamicHighlights && highlightIndex === 4 ? "" : ""}`}
+                 style={{color: dynamicHighlights && highlightIndex === 4 ? highlightColor : textColor}}>
+              dog
+            </span>
+          </div>
+        </>
+      ];
 
     if (isUppercase) {
-      return typeof text === "string" ? (
-        text.toUpperCase()
+      return typeof texts[currentText] === "string" ? (
+        (texts[currentText] as string).toUpperCase()
       ) : (
-        <span style={{ textTransform: "uppercase" }}>{text}</span>
+        <span style={{ textTransform: "uppercase" }}>{texts[currentText]}</span>
       );
     }
     if (isLowercase) {
-      return typeof text === "string" ? (
-        text.toLowerCase()
+      return typeof texts[currentText] === "string" ? (
+        (texts[currentText] as string).toLowerCase()
       ) : (
-        <span style={{ textTransform: "lowercase" }}>{text}</span>
+        <span style={{ textTransform: "lowercase" }}>{texts[currentText]}</span>
       );
     }
-    return text;
+  
+    return texts[currentText];
   };
 
   return (
     <div
-      className={`${Gabarito.variable} ${JosefinSans.variable} ${Roboto.variable} ${Poppins.variable} ${Montserrat.variable} ${Rubik.variable} h-full`}
+      className={`${LuckiestGuy.variable} ${Anton.variable} ${Gabarito.variable} ${JosefinSans.variable} ${Roboto.variable} ${Poppins.variable} ${Montserrat.variable} ${Rubik.variable} h-full`}
     >
       <div className="flex flex-col lg:flex-row w-full max-w-7xl mx-auto gap-8">
         {/* Sol Taraf - Ayarlar */}
-        <div className="w-full lg:w-2/3">
+        <div className="w-full max-h-[60vh] overflow-y-auto">
           <div className="space-y-6 pr-4">
             {/* Font Family */}
             <div className="w-full">
@@ -153,19 +270,268 @@ export default function ChooseFont() {
                   >
                     <div
                       style={{
-                        fontFamily:
-                          font.value === "Arial"
-                            ? "Arial"
-                            : `var(--font-${font.value})`,
+                        fontFamily: `var(--font-${font.value})`,
+                        fontWeight: ["LuckiestGuy", "Anton"].includes(font.value) ? "400" : "700"
                       }}
                     >
-                      {font.value.charAt(0).toUpperCase() + font.value.slice(1)}
+                      {font.value}
                     </div>
                   </button>
                 ))}
               </div>
             </div>
+            <hr className="w-full" />
 
+            {/* Text Appearance */}
+            <div className="w-full">
+              <h3 className="font-semibold text-primary mb-4">Text Appearance</h3>
+              <div className="flex flex-col gap-4">
+                {/* Font Size Slider */}
+                <div className="space-y-2 w-full">
+                  <Label htmlFor="font-size">Font Size: {fontSize}px</Label>
+                  <Slider
+                    id="font-size"
+                    min={12}
+                    max={36}
+                    step={1}
+                    value={[fontSize]}
+                    onValueChange={(value) => setFontSize(value[0])}
+                  />
+                </div>
+                
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 w-full gap-4">
+                  {/* Text Color Picker */}
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button variant="outline" className="w-10 h-10 p-0">
+                            <div 
+                              className="w-full h-full rounded" 
+                              style={{ backgroundColor: textColor }}
+                            />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-64">
+                          <div className="space-y-2">
+                            <div className="grid grid-cols-5 gap-2">
+                              {["#FFFFFF", "#000000", "#FF0000", "#00FF00", "#0000FF", 
+                                "#FFFF00", "#FF00FF", "#00FFFF", "#FFA500", "#800080"].map((color) => (
+                                <Button
+                                  key={color}
+                                  variant="outline"
+                                  className="w-8 h-8 p-0"
+                                  onClick={() => setTextColor(color)}
+                                >
+                                  <div 
+                                    className="w-full h-full rounded" 
+                                    style={{ backgroundColor: color }}
+                                  />
+                                </Button>
+                              ))}
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Input
+                                id="text-color-input"
+                                value={textColor}
+                                onChange={(e) => setTextColor(e.target.value)}
+                                className="h-8"
+                              />
+                              <Label htmlFor="text-color-input">HEX</Label>
+                            </div>
+                          </div>
+                        </PopoverContent>
+                      </Popover>
+                      <Label>Text Color</Label>
+                    </div>
+                  </div>
+                  
+                  {/* Highlight Color Picker */}
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button variant="outline" className="w-10 h-10 p-0">
+                            <div 
+                              className="w-full h-full rounded" 
+                              style={{ backgroundColor: highlightColor }}
+                            />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-64">
+                          <div className="space-y-2">
+                            <div className="grid grid-cols-5 gap-2">
+                              {["#FFCC00", "#FF6600", "#FF3366", "#33CC33", "#3366FF", 
+                                "#CC33FF", "#00CCFF", "#CCFF00", "#FF9900", "#66FFCC"].map((color) => (
+                                <Button
+                                  key={color}
+                                  variant="outline"
+                                  className="w-8 h-8 p-0"
+                                  onClick={() => setHighlightColor(color)}
+                                >
+                                  <div 
+                                    className="w-full h-full rounded" 
+                                    style={{ backgroundColor: color }}
+                                  />
+                                </Button>
+                              ))}
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Input
+                                id="highlight-color-input"
+                                value={highlightColor}
+                                onChange={(e) => setHighlightColor(e.target.value)}
+                                className="h-8"
+                              />
+                              <Label htmlFor="highlight-color-input">HEX</Label>
+                            </div>
+                          </div>
+                        </PopoverContent>
+                      </Popover>
+                      <Label>Highlight Color</Label>
+                    </div>
+                  </div>
+                
+                  {/* Shadow Color Picker */}
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button variant="outline" className="w-10 h-10 p-0">
+                            <div 
+                              className="w-full h-full rounded" 
+                              style={{ backgroundColor: shadowColor }}
+                            />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-64">
+                          <div className="space-y-2">
+                            <div className="grid grid-cols-5 gap-2">
+                              {["#000000", "#333333", "#555555", "#777777", "#999999", 
+                                "#0000FF", "#FF0000", "#00FF00", "#800080", "#FFA500"].map((color) => (
+                                <Button
+                                  key={color}
+                                  variant="outline"
+                                  className="w-8 h-8 p-0"
+                                  onClick={() => setShadowColor(color)}
+                                >
+                                  <div 
+                                    className="w-full h-full rounded" 
+                                    style={{ backgroundColor: color }}
+                                  />
+                                </Button>
+                              ))}
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Input
+                                id="shadow-color-input"
+                                value={shadowColor}
+                                onChange={(e) => setShadowColor(e.target.value)}
+                                className="h-8"
+                              />
+                              <Label htmlFor="shadow-color-input">HEX</Label>
+                            </div>
+                          </div>
+                        </PopoverContent>
+                      </Popover>
+                      <Label>Shadow Color</Label>
+                    </div>
+                  </div>
+                  
+                  {/* Outline Color Picker */}
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button variant="outline" className="w-10 h-10 p-0">
+                            <div 
+                              className="w-full h-full rounded" 
+                              style={{ backgroundColor: outlineColor }}
+                            />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-64">
+                          <div className="space-y-2">
+                            <div className="grid grid-cols-5 gap-2">
+                              {["#000000", "#333333", "#555555", "#777777", "#999999", 
+                                "#0000FF", "#FF0000", "#00FF00", "#800080", "#FFA500"].map((color) => (
+                                <Button
+                                  key={color}
+                                  variant="outline"
+                                  className="w-8 h-8 p-0"
+                                  onClick={() => setOutlineColor(color)}
+                                >
+                                  <div 
+                                    className="w-full h-full rounded" 
+                                    style={{ backgroundColor: color }}
+                                  />
+                                </Button>
+                              ))}
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Input
+                                id="outline-color-input"
+                                value={outlineColor}
+                                onChange={(e) => setOutlineColor(e.target.value)}
+                                className="h-8"
+                              />
+                              <Label htmlFor="outline-color-input">HEX</Label>
+                            </div>
+                          </div>
+                        </PopoverContent>
+                      </Popover>
+                      <Label>Outline Color</Label>
+                    </div>
+                  </div>
+                
+                  {/* Glow Color Picker */}
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button variant="outline" className="w-10 h-10 p-0">
+                            <div 
+                              className="w-full h-full rounded" 
+                              style={{ backgroundColor: glowColor }}
+                            />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-64">
+                          <div className="space-y-2">
+                            <div className="grid grid-cols-5 gap-2">
+                              {["#FFFFFF", "#00FFFF", "#FF00FF", "#FFFF00", "#FFA500", 
+                                "#FF0000", "#00FF00", "#0000FF", "#FF6600", "#66FFCC"].map((color) => (
+                                <Button
+                                  key={color}
+                                  variant="outline"
+                                  className="w-8 h-8 p-0"
+                                  onClick={() => setGlowColor(color)}
+                                >
+                                  <div 
+                                    className="w-full h-full rounded" 
+                                    style={{ backgroundColor: color }}
+                                  />
+                                </Button>
+                              ))}
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Input
+                                id="glow-color-input"
+                                value={glowColor}
+                                onChange={(e) => setGlowColor(e.target.value)}
+                                className="h-8"
+                              />
+                              <Label htmlFor="glow-color-input">HEX</Label>
+                            </div>
+                          </div>
+                        </PopoverContent>
+                      </Popover>
+                      <Label>Glow Color</Label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
             <hr className="w-full" />
 
             {/* Text Decoration */}
@@ -173,63 +539,17 @@ export default function ChooseFont() {
               <h3 className="font-semibold text-primary mb-4">
                 Text Decoration
               </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
                 <div className="flex items-center gap-2">
                   <Switch
                     id="bold"
                     checked={isBold}
                     onCheckedChange={() => setIsBold(!isBold)}
+                    disabled={fontFamily === "LuckiestGuy" || fontFamily === "Anton"}
                   />
                   <Label htmlFor="bold">Bold</Label>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Switch
-                    id="outline"
-                    checked={textOutline}
-                    onCheckedChange={() => setTextOutline(!textOutline)}
-                  />
-                  <Label htmlFor="outline">Outline</Label>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Switch
-                    id="shadow"
-                    checked={textShadow}
-                    onCheckedChange={() => setTextShadow(!textShadow)}
-                  />
-                  <Label htmlFor="shadow">Shadow</Label>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Switch
-                    id="glow"
-                    checked={textGlow}
-                    onCheckedChange={() => setTextGlow(!textGlow)}
-                  />
-                  <Label htmlFor="glow">Glow</Label>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Switch
-                    id="highlights"
-                    checked={highlights}
-                    onCheckedChange={() => setHighlights(!highlights)}
-                  />
-                  <Label htmlFor="highlights">Highlights</Label>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Switch
-                    id="dynamic-highlights"
-                    checked={dynamicHighlights}
-                    onCheckedChange={setDynamicHighlights} 
-                  />
-                  <Label htmlFor="dynamic-highlights">Dynamic Highlights</Label>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Switch
-                    id="oneWord"
-                    checked={oneWord}
-                    onCheckedChange={() => setOneWord(!oneWord)}
-                  />
-                  <Label htmlFor="oneWord">One Word at a Time</Label>
-                </div>
+               
 
                 <div className="flex items-center gap-2">
                   <Switch
@@ -247,6 +567,16 @@ export default function ChooseFont() {
                   />
                   <Label htmlFor="lowercase">Lowercase</Label>
                 </div>
+                 
+                <div className="flex items-center gap-2">
+                  <Switch
+                    id="oneWord"
+                    checked={oneWord}
+                    onCheckedChange={() => setOneWord(!oneWord)}
+                  />
+                  <Label htmlFor="oneWord">One Word at a Time</Label>
+                </div>
+                
                 <div className="flex items-center gap-2">
                   <Switch
                     id="noCaptions"
@@ -255,6 +585,67 @@ export default function ChooseFont() {
                   />
                   <Label htmlFor="noCaptions">No Captions</Label>
                 </div>
+              </div>
+            </div>
+
+            
+            <hr className="w-full" />
+            
+            {/* Text Effects - Taşınan özelliklerle birlikte */}
+            <div className="w-full">
+              <h3 className="font-semibold text-primary mb-4">Text Effects</h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                {/* Shadow */}
+                <div className="flex items-center gap-2">
+                  <Switch
+                    id="shadow"
+                    checked={textShadow}
+                    onCheckedChange={() => setTextShadow(!textShadow)}
+                  />
+                  <Label htmlFor="shadow">Shadow</Label>
+                </div>
+                
+                {/* Outline */}
+                <div className="flex items-center gap-2">
+                  <Switch
+                    id="outline"
+                    checked={textOutline}
+                    onCheckedChange={() => setTextOutline(!textOutline)}
+                  />
+                  <Label htmlFor="outline">Outline</Label>
+                </div>
+                
+                {/* Glow */}
+                <div className="flex items-center gap-2">
+                  <Switch
+                    id="glow"
+                    checked={textGlow}
+                    onCheckedChange={() => setTextGlow(!textGlow)}
+                  />
+                  <Label htmlFor="glow">Glow</Label>
+                </div>
+                
+                {/* Highlights - Text Decoration'dan taşındı */}
+                <div className="flex items-center gap-2">
+                  <Switch
+                    id="highlights"
+                    checked={highlights}
+                    onCheckedChange={() => setHighlights(!highlights)}
+                  />
+                  <Label htmlFor="highlights">Highlights</Label>
+                </div>
+                
+                {/* Dynamic Highlights - Text Decoration'dan taşındı */}
+                <div className="flex items-center gap-2">
+                  <Switch
+                    id="dynamic-highlights"
+                    checked={dynamicHighlights}
+                    onCheckedChange={() => setDynamicHighlights(!dynamicHighlights)}
+                  />
+                  <Label htmlFor="dynamic-highlights">Dynamic Highlights</Label>
+                </div>
+                
+                {/* Scale - Text Decoration'dan taşındı */}
                 <div className="flex items-center gap-2">
                   <Switch
                     id="scale"
@@ -265,7 +656,6 @@ export default function ChooseFont() {
                 </div>
               </div>
             </div>
-
             <hr className="w-full" />
 
             {/* Text Placement */}
@@ -294,19 +684,36 @@ export default function ChooseFont() {
 
         {/* Sağ Taraf - Preview */}
         <div
-          className="w-full h-full lg:w-1/3 flex items-center justify-center"
+          className="w-full h-full lg:w-1/3 flex flex-col items-center justify-center"
         >
-          <div className="w-full max-w-[350px]">
-            <div className="w-full aspect-[9/16] border-4 border-zinc-800 rounded-[3rem] relative overflow-hidden bg-zinc-500">
+          <h1 className="text-lg font-bold text-center mb-4 text-primary">Preview</h1>
+          <div className="w-full max-w-[300px]">
+            <div className="w-full aspect-[9/16] border-4 border-zinc-800 rounded-[1.75rem] relative overflow-hidden">
               {/* İnce Çerçeve */}
-              <div className="absolute inset-0 border border-zinc-800 rounded-[2.75rem]" />
+              <div className="absolute inset-0 border border-zinc-800 rounded-[1.5rem]" />
 
               {/* İçerik */}
               <div className="absolute inset-0 flex flex-col">
+                {/* Video arka planda */}
+                <video
+                  autoPlay
+                  loop
+                  playsInline
+                  className="rounded-[1.5rem] w-full h-full object-cover absolute top-0 left-0 z-10"
+                >
+                  <source 
+                    src="https://storage.googleapis.com/clipfast/gameplays/previews/output.mp4" 
+                    type="video/mp4" 
+                  />
+                  Your browser does not support the video tag.
+                </video>
+
+                {/* Text önde */}
                 <div
-                  className={`text-center text-xl p-4 
-                    ${textOutline ? "text-shadow-outline" : ""} 
-                    ${textShadow ? "text-shadow" : ""}
+                  className={`relative z-10 text-center text-lg p-4 
+                    ${textOutline ? "custom-text-outline" : ""} 
+                    ${textShadow ? "custom-text-shadow" : ""}
+                    ${textGlow ? "custom-text-glow" : ""}
                     ${textScale ? "animate-scale" : ""}
                     ${
                       textPlacement === "top"
@@ -316,12 +723,10 @@ export default function ChooseFont() {
                         : "my-auto"
                     }`}
                   style={{
-                    fontFamily:
-                      fontFamily === "Arial"
-                        ? "Arial"
-                        : `var(--font-${fontFamily})`,
+                    fontFamily: `var(--font-${fontFamily})`,
                     fontWeight: isBold ? "bold" : "normal",
-                    color: "white",
+                    color: textColor,
+                    fontSize: `${fontSize}px`
                   }}
                 >
                   {renderPreviewText()}

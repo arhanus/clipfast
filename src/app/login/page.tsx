@@ -45,10 +45,10 @@ export default function Login() {
     }
   };
 
-  const handleRegister = async (email: string, password: string) => {
+  const handleRegister = async (email: string, password: string, name: string) => {
     try {
       setIsLoading(true);
-      const response = await registerUser(email, password);
+      const response = await registerUser(email, password, name);
       
       setUser(response.user);
       setToken(response.token);
@@ -79,7 +79,7 @@ export default function Login() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
+    <div className="flex min-h-[calc(100vh-70px)] items-center justify-center p-4">
       <LoginForm
         onEmailSubmit={handleEmailSignIn}
         onRegisterSubmit={handleRegister}

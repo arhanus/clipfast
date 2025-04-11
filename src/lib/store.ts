@@ -20,7 +20,10 @@ interface FontOption {
 interface LoadingState {
   loading: boolean;
   setLoading: (value: boolean) => void;
-  
+  progress: number;
+  setProgress: (value: number) => void;
+  status: string;
+  setStatus: (value: string) => void;
 }
 
 interface FontState {
@@ -47,23 +50,22 @@ interface FontState {
   setIsUppercase: (value: boolean) => void;
   isLowercase: boolean;
   setIsLowercase: (value: boolean) => void;
-  fontSettings: {
-    fontFamily: string;
-    noCaptions: boolean;
-    oneWord: boolean;
-    isBold: boolean;
-    textPlacement: string;
-    textOutline: boolean;
-    highlights: boolean;
-    isUppercase: boolean;
-    isLowercase: boolean;
-    textShadow: boolean;
-  };
-  setFontSettings: () => void;
   dynamicHighlights: boolean;
   setDynamicHighlights: (value: boolean) => void;
   textScale: boolean;
   setTextScale: (value: boolean) => void;
+  fontSize: number;
+  setFontSize: (value: number) => void;
+  textColor: string;
+  setTextColor: (value: string) => void;
+  highlightColor: string;
+  setHighlightColor: (value: string) => void;
+  shadowColor: string;
+  setShadowColor: (value: string) => void;
+  outlineColor: string;
+  setOutlineColor: (value: string) => void;
+  glowColor: string;
+  setGlowColor: (value: string) => void;
 }
 
 interface VideoState {
@@ -72,6 +74,10 @@ interface VideoState {
   setVideoUrl: (url: string | null) => void;
   setVideoFile: (file: File | null) => void;
   clearVideo: () => void;
+  youtubeVideoUrl: string | null;
+  setYoutubeVideoUrl: (url: string | null) => void;
+  videoDuration: {startTime: number, endTime: number} | null;
+  setVideoDuration: (startTime: number, endTime: number) => void;
 }
 
 interface VoiceState {
@@ -84,8 +90,10 @@ interface VoiceState {
 }
 
 interface User {
-  uid: string;
   email: string;
+  name: string;
+  credits: number;
+  plan: string;
 }
 
 interface AuthState {
@@ -110,9 +118,22 @@ export const useGameplay = create<GameplayState>((set) => ({
 }))
 
 export const useFont = create<FontState>((set) => ({
-  fontFamily: "Montserrat",
-  setFontFamily: (font: FontOption) => set(() => ({fontFamily: font.value})),
-  reset: () => set({fontFamily: "Montserrat"}),
+  fontFamily: "LuckiestGuy",
+  setFontFamily: (font: FontOption) => set(() => {
+    if(font.value === "Anton" || font.value === "LuckiestGuy"){
+      return { fontFamily: font.value, isBold: false }
+    }
+    return { fontFamily: font.value }
+  }),
+  reset: () => set({
+    fontFamily: "LuckiestGuy",
+    fontSize: 16,
+    textColor: "#FFFFFF",
+    highlightColor: "#FFCC00",
+    shadowColor: "#000000",
+    outlineColor: "#000000",
+    glowColor: "#FFFFFF"
+  }),
   noCaptions: false,
   setNoCaptions: (value: boolean) => set(() => ({ noCaptions: value })),
   oneWord: false,
@@ -125,7 +146,7 @@ export const useFont = create<FontState>((set) => ({
     }
     return { oneWord: value }
   }),
-  isBold: true,
+  isBold: false,
   setIsBold: (value: boolean) => set(() => ({isBold: value})),
   textPlacement: 'center',
   setTextPlacement: (value: string) => set(() => ({textPlacement: value})),
@@ -186,32 +207,6 @@ export const useFont = create<FontState>((set) => ({
     }
     return { isLowercase: value };
   }),
-  fontSettings: {
-    fontFamily: "Montserrat",
-    noCaptions: false,
-    oneWord: false,
-    isBold: true,
-    textPlacement: 'center',
-    textOutline: false,
-    textShadow: true,
-    highlights: true,
-    isUppercase: false,
-    isLowercase: false
-  },
-  setFontSettings: () => set(() => ({
-    fontSettings: {
-      fontFamily: useFont.getState().fontFamily,
-      noCaptions: useFont.getState().noCaptions,
-      oneWord: useFont.getState().oneWord,
-      isBold: useFont.getState().isBold,
-      textPlacement: useFont.getState().textPlacement,
-      textOutline: useFont.getState().textOutline,
-      textShadow: useFont.getState().textShadow,
-      highlights: useFont.getState().highlights,
-      isUppercase: useFont.getState().isUppercase,
-      isLowercase: useFont.getState().isLowercase
-    }
-  })),
   dynamicHighlights: false,
   setDynamicHighlights: (value: boolean) => set(() => {
     if(value === true){
@@ -225,19 +220,39 @@ export const useFont = create<FontState>((set) => ({
   }),
   textScale: false,
   setTextScale: (value) => set({ textScale: value }),
+  fontSize: 16,
+  setFontSize: (value: number) => set({ fontSize: value }),
+  textColor: "#FFFFFF",
+  setTextColor: (value: string) => set({ textColor: value }),
+  highlightColor: "#FFCC00",
+  setHighlightColor: (value: string) => set({ highlightColor: value }),
+  shadowColor: "#000000",
+  setShadowColor: (value: string) => set({ shadowColor: value }),
+  outlineColor: "#000000",
+  setOutlineColor: (value: string) => set({ outlineColor: value }),
+  glowColor: "#FFFFFF",
+  setGlowColor: (value: string) => set({ glowColor: value }),
 }))
 
 export const useLoading = create<LoadingState>((set) => ({
   loading: false, // Başlangıç değeri olarak null kullanıyoruz
   setLoading: (value: boolean) => set(() => ({loading: value})),
+  progress: 0,
+  setProgress: (value: number) => set(() => ({progress: value})),
+  status: '',
+  setStatus: (value: string) => set(() => ({status: value})),
 }))
 
 export const useVideo = create<VideoState>((set) => ({
-  videoUrl: null,
-  videoFile: null,
+  videoUrl: null, // UPLOAD INPUTU ILE YUKLENMIS VIDEO URL (ÖNİZLEME İÇİN)
+  videoFile: null, // UPLOAD INPUTU ILE YUKLENMIS VIDEO FILE (GCS'YE YÜKLEMEK İÇİN)
+  youtubeVideoUrl: null, // YOUTUBE URL (DİREKT BACKENDE GÖNDERİLEBİLİR)
+  setYoutubeVideoUrl: (url: string | null) => set({ youtubeVideoUrl: url }),  
   setVideoUrl: (url) => set({ videoUrl: url }),
-  setVideoFile: (file) => set({ videoFile: file }),
-  clearVideo: () => set({ videoUrl: null, videoFile: null }),
+  setVideoFile: (file) => set({ videoFile: file }), 
+  clearVideo: () => set({ videoUrl: null, videoFile: null, videoDuration: null }),
+  videoDuration: null,
+  setVideoDuration: (startTime: number, endTime: number) => set({ videoDuration: {startTime, endTime}}),
 }));
 
 export const useVoice = create<VoiceState>((set) => ({
@@ -251,6 +266,9 @@ export const useVoice = create<VoiceState>((set) => ({
 export const useAuth = create<AuthState>((set) => ({
   user: null,
   token: null,
+  name: null,
+  credits: 0,
+  plan: null,
   setUser: (user) => set({ user }),
   setToken: (token) => set({ token }),
   logout: () => set({ user: null, token: null })

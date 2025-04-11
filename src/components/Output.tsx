@@ -42,7 +42,7 @@ export default function OutputVideo({ outputVideo }: OutputVideoProps) {
   if (!outputVideo) return null;
 
   return (
-    <div className="mt-6 space-y-4 flex flex-col items-center justify-center">
+    <div className="space-y-4 flex flex-col items-center justify-center">
       <video
         src={outputVideo}
         controls

@@ -1,15 +1,23 @@
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
+import Image from "next/image";
+import { ModeToggle } from "@/components/ToggleTheme";
 
 const Navbar = () => {
   return (
-    <div className="py-3 border-b">
-      <div className="flex items-center justify-between md:w-4/6 px-4 md:px-0 mx-auto">
-        <span className="text-primary font-bold text-xl">ClipFast.ai</span>
+    <div className="py-4 px-3 fixed top-0 left-0 right-0 z-50 bg-background/70 lg:w-8/12 mx-auto backdrop-blur-sm rounded-b-xl">
+      <div className="flex items-center justify-between mx-auto">
+        <Link href="/">
+          <Image src="/logo.png" alt="ClipFast.ai" width={150} height={150} />
+        </Link>
         <div className="flex gap-3 items-center justify-center">
+          <Link href={"/pricing"} className={`${buttonVariants({variant: "ghost"})} font-semibold hidden sm:flex `}>
+            Pricing
+          </Link>
           <Link href={"/dashboard"} className={`${buttonVariants()} font-semibold`}>
               Get started
           </Link>
+          <ModeToggle size={1.2} />
         </div>
       </div>
     </div>

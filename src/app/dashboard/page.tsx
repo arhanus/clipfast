@@ -1,78 +1,69 @@
 import Link from "next/link";
+import { ImageIcon, SplitSquareVertical, AudioLines, LetterText, BookOpen, Scissors } from "lucide-react";
+import Projects from "@/components/Projects";
+import WelcomeBack from "@/components/WelcomeBack";
 
 const features = [
   {
     title: "Voiceover Story",
-    description: "Convert your text into dynamic video content with AI",
+    description: "Convert your text into dynamic video content",
     url: "/dashboard/voiceover-story",
-    icon: "📖"
+    icon: <BookOpen className="w-8 h-8" />
   },
   {
     title: "Video to Clips",
-    description: "Transform long videos into engaging short-form content automatically with AI",
+    description: "Transform long videos into short-form content",
     url: "/dashboard/video-to-clips",
-    icon: "✂️"
+    icon: <Scissors className="w-8 h-8" />
   },
   {
-    title: "Split Screen Video",
-    description: "Create dual-view videos perfect for reaction content and gameplay",
+    title: "Split Screen",
+    description: "Create dual-view videos for reactions",
     url: "/dashboard/split-screen",
-    icon: "🎮"
+    icon: <SplitSquareVertical className="w-8 h-8" />
   },
   {
-    title: "AI Images",
-    description: "Generate custom images and thumbnails with AI",
-    url: "/dashboard/ai-images",
-    icon: "🖼️"
+    title: "Auto Captions",
+    description: "Add accurate captions automatically",
+    url: "/dashboard/ai-auto-captions",
+    icon: <LetterText className="w-8 h-8" />
   },
   {
     title: "AI Voiceover",
-    description: "Add professional voiceovers to your videos using AI",
+    description: "Add professional voiceovers using AI",
     url: "/dashboard/ai-voiceover",
-    icon: "🗣️"
+    icon: <AudioLines className="w-8 h-8" />
   },
   {
-    title: "AI Auto Captions",
-    description: "Add accurate captions to your videos automatically",
-    url: "/dashboard/ai-auto-captions",
-    icon: "💬"
-  }
+    title: "AI Images",
+    description: "Generate custom images and thumbnails",
+    url: "/dashboard/ai-images",
+    icon: <ImageIcon className="w-8 h-8" />
+  },
 ];
 
-export default async function Dashboard() {
+export default function Dashboard() {
+
   return (
-    <div className="p-4">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 min-h-full gap-4 items-center justify-center">
+    <div className="p-10 min-h-[calc(100vh-70px)] w-full lg:w-4/6 mx-auto flex flex-col">
+      <WelcomeBack />
+      {/* Features Grid */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4 mb-8">
         {features.map((feature) => (
           <Link
             key={feature.url}
             href={feature.url}
-            prefetch={true}
-            className="bg-sidebar min-h-96 hover:bg-sidebar/50 p-4 sm:p-6 rounded-xl flex flex-col items-center justify-center text-center group transition-all duration-300 hover:scale-[0.98] border"
+            className="flex flex-col gap-2 transition-colors group"
           >
-            <span className="text-3xl sm:text-4xl mb-2 sm:mb-4">{feature.icon}</span>
-            <h2 className="text-lg sm:text-xl font-semibold mb-1 sm:mb-2">{feature.title}</h2>
-            <p className="text-xs sm:text-sm text-muted-foreground">
-              {feature.description}
-            </p>
-            <div className="mt-2 sm:mt-4 text-primary opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-              Try Now →
+            <div className="flex items-center justify-center bg-sidebar aspect-square border group-hover:bg-sidebar/80 duration-150 p-6 rounded-xl w-full">
+            <span className="text-primary">{feature.icon}</span>
             </div>
+            <h3 className="mx-auto text-sm">{feature.title}</h3>
           </Link>
         ))}
-        
-        <Link
-          href="/dashboard/settings"
-          prefetch={true}
-          className="border bg-sidebar hover:bg-sidebar/50 h-12 sm:h-16 rounded-xl px-4 sm:px-6 flex items-center justify-center text-center group transition-all duration-300 hover:scale-[0.98] col-span-full"
-        >
-          <span className="text-xl sm:text-2xl mr-2 sm:mr-4">⚙️</span>
-          <h2 className="text-base sm:text-lg font-semibold">Settings</h2>
-          <div className="ml-2 sm:ml-4 text-primary opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-            Configure →
-          </div>
-        </Link>
       </div>
+
+     <Projects/>
     </div>
   );
 }

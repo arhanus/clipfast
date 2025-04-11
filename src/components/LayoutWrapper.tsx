@@ -6,33 +6,38 @@ import { AppSidebar } from "./sidebar/app-sidebar";
 import { SidebarProvider, SidebarTrigger } from "./ui/sidebar";
 import { Toaster } from "@/components/ui/toaster"
 import Footer from "./Footer";
-
+import Link from "next/link";
+import Image from "next/image";
 export default function LayoutWrapper({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const isHomePage = pathname === "/";
-  const isLoginPage = pathname === "/login";
+  const isDashboardPage = pathname.startsWith("/dashboard");
   return (
     <>
-      {isHomePage ? (
+      {!isDashboardPage ? (
         <>
           <Navbar />
-          <main className="mx-auto md:w-4/6 md:px-0 px-4 min-h-screen">
+          <main className="mx-auto lg:px-0 px-4 min-h-screen">
             {children}
           </main>
           <Footer/>
         </>
       ) : (
         <SidebarProvider>
-          {!isLoginPage &&
           <AppSidebar/>
-          }
-          <main className="w-full min-h-screen mx-auto bg-sidebar p-3 box-border">
-          <SidebarTrigger className="fixed bg-zinc-950 p-4 opacity-80 z-20 rounded-xl md:hidden"/>
-            <div className="rounded-xl bg-background h-full relative">
+          <main className="w-full mx-auto min-h-screen">
+            <div className="fixed p-3 w-full bg-sidebar border-b flex items-center z-50">
+              
+                <SidebarTrigger className="bg-secondary/50 p-4 rounded-xl"/>
+                <Link href="/dashboard" className="text-primary text-2xl font-bold mx-auto">
+                  <Image src="/logo.png" alt="ClipFast.ai" width={150} height={150} />
+                </Link>
+   
+            </div>
+            <div className="rounded-xl bg-background flex-1 mt-16">
               {children}
             </div>
           </main>

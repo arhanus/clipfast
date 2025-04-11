@@ -1,5 +1,6 @@
 import type { Config } from "tailwindcss";
 import { fontFamily } from "tailwindcss/defaultTheme";
+import animate from "tailwindcss-animate"
 
 const config = {
   darkMode: ["class"],
@@ -69,6 +70,12 @@ const config = {
   			md: 'calc(var(--radius) - 2px)',
   			sm: 'calc(var(--radius) - 4px)'
   		},
+		  textShadow: {
+			DEFAULT: '0 2px 15px #000',
+			'white': '0 0 15px #fff, 0 0 30px #fff, 0 0 45px #fff, 0 0 60px #fff',
+			'outline': '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000',
+			'outline-2': '-2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000',
+		},
   		fontFamily: {
   			sans: [
   				'var(--font-sans)',
@@ -135,6 +142,26 @@ const config = {
   				'100%': {
   					transform: 'translateY(0)'
   				}
+  			},
+  			'accordion-down': {
+  				from: {
+  					height: '0'
+  				},
+  				to: {
+  					height: 'var(--radix-accordion-content-height)'
+  				}
+  			},
+  			'accordion-up': {
+  				from: {
+  					height: 'var(--radix-accordion-content-height)'
+  				},
+  				to: {
+  					height: '0'
+  				}
+  			},
+  			'scroll': {
+  				'0%': { transform: 'translateX(0)' },
+  				'100%': { transform: 'translateX(-50%)' }
   			}
   		},
   		animation: {
@@ -143,10 +170,23 @@ const config = {
   			'slide-down-out': 'slide-down-out 0.2s ease-in-out',
   			'slide-down-in': 'slide-down-in 0.2s ease-in-out',
   			'slide-out': 'slide-out 0.2s ease-in forwards',
-  			'slide-in': 'slide-in 0.2s ease-in forwards'
+  			'slide-in': 'slide-in 0.2s ease-in forwards',
+  			'accordion-down': 'accordion-down 0.2s ease-out',
+  			'accordion-up': 'accordion-up 0.2s ease-out',
+  			'scroll': 'scroll 15s linear infinite'
   		}
   	}
   },
+  plugins: [
+    animate,
+    function({ addUtilities }: { addUtilities: (utilities: Record<string, { [key: string]: string }>) => void }) {
+      addUtilities({
+        '.pause-animation': {
+          'animation-play-state': 'paused'
+        }
+      })
+    }
+  ]
 } satisfies Config;
 
 export default config;

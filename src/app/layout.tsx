@@ -5,6 +5,7 @@ import "./globals.css";
 import { ReactNode } from "react";
 import LayoutWrapper from "@/components/LayoutWrapper";
 import { SWRConfig } from 'swr';
+import { siteConfig } from '@/lib/metadata'
 
 const fetcher = async (url: string) => {
   'use server';
@@ -15,13 +16,53 @@ const fetcher = async (url: string) => {
 };
 
 const rubik = Rubik({
-  weight: "400",
+  weight: ["400", "500", "600", "700", "800"],
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "ClipFast",
-  description: "Create Viral Shorts, Reels or Tiktok Videos in Minutes",
+  title: {
+    default: siteConfig.name,
+    template: `%s | ${siteConfig.name}`,
+  },
+  description: siteConfig.description,
+  keywords: siteConfig.keywords,
+  authors: [
+    {
+      name: "Your Name",
+      url: siteConfig.url,
+    },
+  ],
+  creator: "Your Name",
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: siteConfig.url,
+    title: siteConfig.name,
+    description: siteConfig.description,
+    siteName: siteConfig.name,
+    images: [
+      {
+        url: siteConfig.ogImage,
+        width: 1200,
+        height: 630,
+        alt: siteConfig.name,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteConfig.name,
+    description: siteConfig.description,
+    images: [siteConfig.ogImage],
+    creator: "@your_handle",
+  },
+  icons: {
+    icon: "/favicon.ico",
+    shortcut: "/favicon-16x16.png",
+    apple: "/apple-touch-icon.png",
+  },
+  manifest: `${siteConfig.url}/site.webmanifest`,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -31,7 +72,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <SWRConfig value={{ fetcher }}>
           <ThemeProvider
             attribute="class"
-            defaultTheme="dark"
+            defaultTheme="system"
             enableSystem
             disableTransitionOnChange
           >

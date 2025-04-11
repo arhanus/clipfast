@@ -1,17 +1,29 @@
-const Loading = ({ text }: { text: string }) => {
+import { Progress } from "@/components/ui/progress";
+
+interface LoadingProps {
+  progress: number;
+  status: string;
+}
+
+export default function Loading({ progress, status }: LoadingProps) {
+
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="p-16 bg-zinc-900 rounded-xl border border-zinc-800">
-        <div className="flex flex-col items-center">
-          <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-          <h3 className="mt-4 text-lg font-bold text-zinc-400">
-            {text}
-          </h3>
-          <p className="text-sm text-zinc-400">This may take few minutes</p>
+    <div className="fixed inset-0 flex items-center justify-center bg-background/70 backdrop-blur-sm z-50">
+      <div className="bg-background border border-primary p-8 rounded-lg shadow-lg max-w-md w-full">
+        <div className="flex flex-col items-center justify-center space-y-4">
+          <div className="w-full">
+          <p className="text-center text-muted-foreground">
+            {status}
+          </p>
+          </div>
+          <div className="w-full mt-4">
+            <Progress value={progress} className="h-2" />
+            <p className="mt-2 text-sm text-center text-muted-foreground">
+              {progress}%
+            </p>
+          </div>
         </div>
       </div>
     </div>
   );
-};
-
-export default Loading;
+}

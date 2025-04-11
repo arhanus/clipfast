@@ -5,12 +5,10 @@ import {
   BookOpen,
   SquareSplitVertical,
   AudioLines,
-  Settings2,
   Image,
   Scissors,
   LetterText,
-  Home,
-  LucideSidebar,
+  LayoutDashboard,
 } from "lucide-react";
 import {
   Sidebar,
@@ -21,10 +19,8 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
-  SidebarSeparator,
-  useSidebar
+  SidebarSeparator
 } from "@/components/ui/sidebar";
-import { NavMore } from "./nav-more";
 import { NavTools } from "./nav-tools";
 import { NavMain } from "./nav-main";
 
@@ -34,9 +30,9 @@ import { NavUser } from "./nav-user";
 // This is sample data.
 const data = {
   home: {
-    title: "Home",
+    title: "Dashboard",
     url: "/dashboard",
-    icon: Home,
+    icon: LayoutDashboard,
   },
   navMain: [
     {
@@ -57,9 +53,9 @@ const data = {
   ],
   navTools: [
     {
-      title: "AI Images",
-      url: "ai-images",
-      icon: Image,
+      title: "AI Auto Captions",
+      url: "ai-auto-captions",
+      icon: LetterText,
     },
     {
       title: "AI Voiceover",
@@ -67,39 +63,23 @@ const data = {
       icon: AudioLines,
     },
     {
-      title: "AI Auto Captions",
-      url: "ai-auto-captions",
-      icon: LetterText,
+      title: "AI Images",
+      url: "ai-images",
+      icon: Image,
     },
-  ],
-  navMore: [
-    {
-      title: "Settings",
-      url: "settings",
-      icon: Settings2,
-    },
-    
   ],
 };
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  const { setOpen, open } = useSidebar();
-
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         <SidebarMenu>
-          <SidebarMenuItem className="hidden md:block">
-            <SidebarMenuButton className="bg-primary/90 hover:bg-primary/80 active:bg-primary/80" tooltip={'Toggle Sidebar'} onClick={() => setOpen(!open)}>
-              <LucideSidebar className="h-4 w-4" />
-              <span>Toggle Sidebar</span>
-          </SidebarMenuButton>
-          </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton tooltip={'Home'} asChild>
+            <SidebarMenuButton tooltip={'Dashboard'} asChild>
               <Link href="/dashboard" prefetch={true}>
-                <Home />
-                <span>Home</span>
+                <LayoutDashboard />
+                <span>Dashboard</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -110,8 +90,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavMain items={data.navMain}/>
         <SidebarSeparator/>
         <NavTools items={data.navTools} />
-        <SidebarSeparator/>
-        <NavMore items={data.navMore}/>
       </SidebarContent>
       <SidebarFooter>
         <NavUser/>

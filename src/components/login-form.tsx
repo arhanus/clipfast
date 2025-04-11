@@ -16,7 +16,7 @@ import { Loader2 } from "lucide-react"
 
 interface LoginFormProps extends React.ComponentPropsWithoutRef<"div"> {
   onEmailSubmit: (email: string, password: string) => Promise<void>;
-  onRegisterSubmit: (email: string, password: string) => Promise<void>;
+  onRegisterSubmit: (email: string, password: string, username: string) => Promise<void>;
   onGoogleClick: () => Promise<void>;
   error?: string;
   isLoading?: boolean;
@@ -33,6 +33,7 @@ export function LoginForm({
 }: LoginFormProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordError, setPasswordError] = useState("");
 
@@ -48,7 +49,7 @@ export function LoginForm({
     if (isLogin) {
       await onEmailSubmit(email, password);
     } else {
-      await onRegisterSubmit(email, password);
+      await onRegisterSubmit(email, password, name);
     }
   };
 
@@ -148,6 +149,17 @@ export function LoginForm({
                 <Divider />
                 <form onSubmit={(e) => handleSubmit(e, false)}>
                   <div className="grid gap-4">
+                    <div className="grid gap-2">
+                      <Label htmlFor="name">Name</Label>
+                      <Input
+                        id="name"
+                        type="text"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="johndoe"
+                        required
+                      />
+                    </div>
                     <div className="grid gap-2">
                       <Label htmlFor="register-email">Email</Label>
                       <Input

@@ -4,6 +4,9 @@ interface AuthResponse {
   user: {
     uid: string;
     email: string;
+    name: string;
+    credits: number;
+    plan: string;
   };
 }
 
@@ -34,7 +37,7 @@ export async function loginUser(email: string, password: string): Promise<AuthRe
   }
 }
 
-export async function registerUser(email: string, password: string): Promise<AuthResponse> {
+export async function registerUser(email: string, password: string, name: string): Promise<AuthResponse> {
   try {
     const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/register`, {
       method: 'POST',
@@ -42,8 +45,8 @@ export async function registerUser(email: string, password: string): Promise<Aut
         'Content-Type': 'application/json',
         'Accept': 'application/json'
       },
-      credentials: 'include', // Cookie'lerin gönderilmesi için eklendi
-      body: JSON.stringify({ email, password }),
+      credentials: 'include',
+      body: JSON.stringify({ email, password, name }),
       cache: 'no-store'
     });
 
@@ -116,6 +119,7 @@ export async function getUser() {
     }
 
     return {
+      name: data.user.name,
       email: data.user.email,
       credits: data.user.credits,
       plan: data.user.plan

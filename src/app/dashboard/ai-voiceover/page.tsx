@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button"
-import { Download, ChevronDown, Loader2, Gem } from "lucide-react"
+import { Download, ChevronDown, Loader2 } from "lucide-react"
 import { useState } from 'react'
 import { useLoading } from '@/lib/store'
 import { useForm } from "react-hook-form"
@@ -10,6 +10,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import ChooseVoice from "@/components/ChooseVoice";
 import { toast } from "@/hooks/use-toast"
 import axios from "axios";
+import Coins from "@/components/Coins";
+import { io } from "socket.io-client";
 
 
 interface FormValues {
@@ -17,22 +19,32 @@ interface FormValues {
   voiceId: string;
 }
 
-const generateVoiceover = async (text: string, voiceId: string): Promise<string> => {
+const downloadAudio = async (url: string) => {
   try {
-    const response = await axios.post(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/generate-voiceover`,
-
-
-      { text, voiceId },
-      {
-        withCredentials: true
-      }
-    );
-    console.log("RESPONSE:", response)
-    return response.data.url;
+    const response = await fetch(url);
+    const blob = await response.blob();
+    
+    // Dosya adını URL'den çıkar veya varsayılan ad kullan
+    const fileName = 'voiceover.mp3';
+    
+    // Tarayıcıda indirme dialogu başlat
+    const downloadUrl = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = downloadUrl;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    
+    // URL'i temizle
+    window.URL.revokeObjectURL(downloadUrl);
   } catch (error) {
-    console.error('Error generating voiceover:', error);
-    throw error;
+    console.error('Download error:', error);
+    toast({
+      title: "Error",
+      description: "Failed to download the audio file.",
+      variant: "destructive"
+    });
   }
 };
 
@@ -43,17 +55,64 @@ const Page = () => {
   const [audioOutput, setAudioOutput] = useState<string | null>(null)
   const [voiceDialogOpen, setVoiceDialogOpen] = useState(false);
   const [selectedVoiceName, setSelectedVoiceName] = useState<string>("");
-
+  const progress = useLoading((state) => state.progress)
+  const status = useLoading((state) => state.status)
+  const setProgress = useLoading((state) => state.setProgress)
+  const setStatus = useLoading((state) => state.setStatus)
   const onSubmit = async (data: FormValues) => {
     if (!data.voiceId || !data.text.trim()) return;
     setAudioOutput(null);
     setLoading(true);
-    
-    try {
-      const voiceoverUrl = await generateVoiceover(data.text, data.voiceId);
-      console.log("VOICEOVER URL:", voiceoverUrl)
-      setAudioOutput(voiceoverUrl);
+    setProgress(0);
+    setStatus("Starting process...");
 
+    const socket = io(process.env.NEXT_PUBLIC_API_URL, {
+      withCredentials: true,
+      transports: ['websocket', 'polling']
+    });
+    
+    socket.on('connect', () => {
+      console.log('Socket connected:', socket.id);
+    });
+    
+    socket.on('connect_error', (error) => {
+      console.error('Socket connection error:', error);
+    }); 
+
+    try {      
+      const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generate-voiceover`, {
+        text: data.text,
+        voiceId: data.voiceId
+      }, {
+        withCredentials: true
+      });
+      
+      const { processId } = response.data;
+      
+      socket.on(`progress-${processId}`, (data) => {
+        console.log(`Received progress for ${processId}:`, data);
+        
+        if (typeof data.progress === 'number') {
+          setProgress(data.progress);
+        } 
+
+        if (data.progress === 100 && data.audioUrl) {
+          setAudioOutput(data.audioUrl);
+          setLoading(false);
+          socket.disconnect();
+        }
+
+        if (data.status === 'Error') {
+          console.error("Process error:", data.error);
+          setLoading(false);
+          toast({
+            title: "Error",
+            description: data.error || "An error occurred during processing",
+            variant: "destructive"
+          });
+          socket.disconnect();
+        }
+      });        
     } catch (error) {
 
       console.error('Error generating voiceover:', error);
@@ -62,15 +121,13 @@ const Page = () => {
         description: "An error occurred while generating the voiceover.",
         variant: "destructive"
       });
-    } finally {
-      setLoading(false);
     }
   };
 
   return (
-    <div className='flex flex-col gap-4 mx-auto'>
-      {loading && <Loading text="please wait"/>}
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 w-full max-w-7xl mx-auto p-4">
+    <div className='flex flex-col gap-4 mx-auto min-h-[calc(100vh-70px)]'>
+      {loading && <Loading progress={progress} status={status}/>}
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 w-full max-w-7xl mx-auto p-4 mt-24">
         <div className='space-y-2'>
           <h2 className='text-lg font-semibold'>Choose Voice</h2>
           <Button
@@ -103,10 +160,13 @@ const Page = () => {
               placeholder="Enter text for voiceover..."
               maxLength={10000}
               className="w-full min-h-[300px] resize-none py-2 px-3 rounded-md border border-input bg-background text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              {...register("text", { required: true })}
+              {...register("text", { required: true , maxLength: {
+                value: 2000,
+                message: "Text cannot exceed 2000 characters"
+              }})}
             />
             <span className="absolute bottom-2 right-2 text-xs text-muted-foreground">
-              {watch("text")?.length || 0}/10000
+              {watch("text")?.length || 0}/2000
             </span>
           </div>
         </div>
@@ -122,8 +182,8 @@ const Page = () => {
               Generating...
             </>
           ) : (
-            <span className="flex items-center">
-              Generate Voiceover <Gem className="ml-2" /> 5
+            <span className="flex items-center gap-4">
+              Generate Voiceover <span className='flex items-center gap-1'><Coins size={20} />{Math.ceil(watch("text")?.length * 0.036) || 0}</span>
             </span>
           )}
         </Button>
@@ -142,15 +202,12 @@ const Page = () => {
               Your browser does not support the audio element.
             </audio>
             <div>
-              <Button asChild className='relative right-10 rounded-l-none rounded-r-full h-10 border-none'>
-                <a 
-                  href={audioOutput} 
-                  download="voiceover.mp3"
-                  className="flex items-center gap-2"
-                >
-                  <Download className="h-4 w-4" />
-                  <span className="hidden sm:inline">Download Audio</span>
-                </a>
+              <Button 
+                onClick={() => downloadAudio(audioOutput)}
+                className='relative right-10 rounded-l-none rounded-r-full h-10 border-none'
+              >
+                <Download className="h-4 w-4" />
+                <span className="hidden sm:inline ml-2">Download Audio</span>
               </Button>
             </div>
           </div>

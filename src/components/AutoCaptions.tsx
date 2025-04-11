@@ -7,29 +7,29 @@ import ChooseFont from "./ChooseFont";
 import OutputVideo from "./Output";
 import { Step } from "@/lib/types";
 import { Button } from "./ui/button";
-import { Loader2 } from "lucide-react";
+import { CaseSensitive, FileVideo, Loader2, Share } from "lucide-react";
 import Loading from "./Loading";
 import axios from "axios";
-import { v4 as uuidv4 } from 'uuid';
 import { uploadVideo } from "@/lib/client-functions";
 import { toast } from "@/hooks/use-toast";
-import { Gem } from "lucide-react";
+import Coins from "./Coins";
+import { io } from "socket.io-client";
 
 const STEPS: Step[] = [
   {
     number: 1,
     title: "Upload Video",
-    icon: "📤",
+    icon: <FileVideo size={20} />
   },
   {
     number: 2,
     title: "Choose Font",
-    icon: "💬",
+    icon: <CaseSensitive size={20} />
   },
   {
     number: 3,
-    title: "Output",
-    icon: "✨",
+    title: "Share & Download",
+    icon: <Share size={18} />
   },
 ];
 
@@ -42,7 +42,12 @@ export default function AutoCaptions() {
   const loading = useLoading((state) => state.loading);
   const setLoading = useLoading((state) => state.setLoading);
   const video = useVideo((state) => state.videoFile);
+  const youtubeVideoUrl = useVideo((state) => state.youtubeVideoUrl);
   const clearVideo = useVideo((state) => state.clearVideo);
+  const setProgress = useLoading((state) => state.setProgress);
+  const setStatus = useLoading((state) => state.setStatus);
+  const progress = useLoading((state) => state.progress);
+  const status = useLoading((state) => state.status);
 
   useEffect(() => {
     resetStep();
@@ -53,10 +58,16 @@ export default function AutoCaptions() {
   }, []);
 
   const handleGenerateVideo = async () => {
-    if (!video) return;
-    
+    if (!video && !youtubeVideoUrl) return;
+    setStatus("Starting process...");
+    setProgress(0);
     setLoading(true);
     try {
+      const socket = io(process.env.NEXT_PUBLIC_API_URL, {
+        withCredentials: true,
+        transports: ['websocket', 'polling']
+      });
+
       const currentFontSettings = {
         fontFamily: useFont.getState().fontFamily,
         isBold: useFont.getState().isBold,
@@ -70,11 +81,23 @@ export default function AutoCaptions() {
         dynamicHighlights: useFont.getState().dynamicHighlights,
         textScale: useFont.getState().textScale,
         oneWord: useFont.getState().oneWord,
-        noCaptions: useFont.getState().noCaptions
+        noCaptions: useFont.getState().noCaptions,
+        fontSize: useFont.getState().fontSize,
+        textColor: useFont.getState().textColor,
+        outlineColor: useFont.getState().outlineColor,
+        shadowColor: useFont.getState().shadowColor,
+        glowColor: useFont.getState().glowColor,
+        highlightColor: useFont.getState().highlightColor,        
       };
 
-      const fileName = `${uuidv4()}-${video.name}`;
-      const { url } = await uploadVideo(video, fileName, 'temp');
+      let url;
+      
+      if (video) {
+        const uploadResult = await uploadVideo(video, 'temp');
+        url = uploadResult.url;
+      } else if (youtubeVideoUrl) {
+        url = youtubeVideoUrl;
+      }
       
       const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/auto-captions`, {
         videoUrl: url,
@@ -82,12 +105,48 @@ export default function AutoCaptions() {
       },
       {
         withCredentials: true
-      }
-    );
+      });
 
-      if (response.data && response.data.videoUrl) {
+      const { processId } = response.data;
+          
+      socket.on(`progress-${processId}`, (data) => {
+        console.log(`Received progress for ${processId}:`, data);
+        
+        if (data && typeof data.progress === 'number') {
+          setProgress(data.progress);
+        }
+        
+        if (data && data.status) {
+          setStatus(data.status);
+        }
+        
+        if (data && data.progress === 100 && data.videoUrl) {
+          console.log("Process completed, video URL:", data.videoUrl);
+          setOutputVideo(data.videoUrl);
+          setLoading(false);
+          nextStep();
+          socket.disconnect();
+        }
+        
+        if (data && data.status === 'error') {
+          console.error("Process error:", data.error);
+          setLoading(false);
+          toast({
+            title: "Error",
+            description: data.error || "An error occurred during processing",
+            variant: "destructive"
+          });
+          socket.disconnect();
+        }
+      });
+      
+      // API yanıtında videoUrl varsa (senkron işlem durumunda)
+      if (response.data.videoUrl) {
+        console.log("Video URL from API response:", response.data.videoUrl);
         setOutputVideo(response.data.videoUrl);
+        setLoading(false);
         nextStep();
+        socket.disconnect();
       }
     } catch (error) {
       console.error('Error generating video:', error);
@@ -96,26 +155,25 @@ export default function AutoCaptions() {
         description: "An error occurred while processing your video.",
         variant: "destructive"
       });
-    } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="w-full p-4">
+    <div className="w-full p-4 min-h-[calc(100vh-70px)]">
       <Stepper currentStep={currentStep} STEPS={STEPS} />
       
       {loading ? (
-        <Loading text="Processing your video..." />
+        <Loading progress={progress} status={status} />
       ) : (
         <div className="mt-8">
-          {currentStep === 1 && <UploadClip maxGB={4096} maxDuration={180} />}
+          {currentStep === 1 && <UploadClip maxGB={1024} maxDuration={180} />}
           {currentStep === 2 && <ChooseFont />}
           {currentStep === 3 && <OutputVideo outputVideo={outputVideo} />}
 
           <div className="flex justify-between mt-4 w-full max-w-7xl mx-auto">
             {currentStep > 1 && (
-              <Button onClick={prevStep} variant="outline">
+              <Button onClick={prevStep} variant="outline" className="w-40">
                 Back
               </Button>
             )}
@@ -123,16 +181,16 @@ export default function AutoCaptions() {
             {currentStep < STEPS.length - 1 ? (
               <Button
                 onClick={nextStep}
-                disabled={currentStep === 1 && !video}
-                className="ml-auto"
+                disabled={currentStep === 1 && !video && !youtubeVideoUrl}
+                className="ml-auto w-40"
               >
                 Next
               </Button>
             ) : currentStep === 2 ? (
               <Button
                 onClick={handleGenerateVideo}
-                disabled={loading || !video}
-                className="ml-auto"
+                disabled={loading || (!video && !youtubeVideoUrl)}
+                className="ml-auto w-40"
               >
                 {loading ? (
                   <span className="flex items-center">
@@ -140,8 +198,8 @@ export default function AutoCaptions() {
                     Processing...
                   </span>
                 ) : (
-                  <span className="flex items-center">
-                    Generate Video <Gem className="ml-2" /> 10
+                  <span className="flex items-center gap-4">
+                    Generate <span className='flex items-center gap-1'><Coins size={20} />15</span>
                   </span>
                 )}
               </Button>

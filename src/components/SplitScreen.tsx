@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Loader2, Gem } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Button } from "./ui/button";
 import { useFont, useGameplay, useLoading, useStep, useVideo } from "@/lib/store";
 import Loading from "./Loading";
@@ -10,14 +10,15 @@ import ChooseFont from "./ChooseFont";
 import OutputVideo from "./Output";
 import { Step } from "@/lib/types";
 import UploadClip from "./UploadClip";
-import { v4 as uuidv4 } from 'uuid';
 import { uploadVideo } from "@/lib/client-functions";
 import axios from "axios";
 import { toast } from "@/hooks/use-toast";
+import Coins from "./Coins";
+import { io } from "socket.io-client";
 
 export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
-  // State management
   const userVideo = useVideo((state) => state.videoFile);
+  const youtubeVideoUrl = useVideo((state) => state.youtubeVideoUrl);
   const [outputVideo, setOutputVideo] = useState<string | null>(null);
 
   const messageRef = useRef<HTMLParagraphElement | null>(null);
@@ -32,13 +33,20 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
   const resetStep = useStep((state) => state.reset);
   const resetGameplay = useGameplay((state) => state.reset);
   const clearVideo = useVideo((state) => state.clearVideo);
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+  const setVideoUrl = useVideo((state) => state.setVideoUrl);
+  const setYoutubeVideoUrl = useVideo((state) => state.setYoutubeVideoUrl);
+  const setProgress = useLoading((state) => state.setProgress);
+  const setStatus = useLoading((state) => state.setStatus);
+  const progress = useLoading((state) => state.progress);
+  const status = useLoading((state) => state.status);
 
   useEffect(() => {
     setOutputVideo(null);
     resetStep();
     resetGameplay();
     clearVideo();
+    setVideoUrl(null);
+    setYoutubeVideoUrl(null);
   }, []);
 
   
@@ -56,11 +64,13 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
     }
   };
   const mergeVideosWithCaptions = async () => {
-    if (!userVideo || !selectedGameplay) {
+    if (!userVideo && !youtubeVideoUrl || !selectedGameplay) {
       alert("Please complete all selections");
       return;
     }
 
+    setStatus("Starting process...");
+    setProgress(0);
     setLoading(true);
     
     try {
@@ -77,34 +87,97 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
         dynamicHighlights: useFont.getState().dynamicHighlights,
         textScale: useFont.getState().textScale,
         oneWord: useFont.getState().oneWord,
-        noCaptions: useFont.getState().noCaptions
+        noCaptions: useFont.getState().noCaptions,
+        fontSize: useFont.getState().fontSize,
+        textColor: useFont.getState().textColor,
+        outlineColor: useFont.getState().outlineColor,
+        shadowColor: useFont.getState().shadowColor,
+        glowColor: useFont.getState().glowColor,
+        highlightColor: useFont.getState().highlightColor, 
       };
+      
+      let videoUrlToUse = youtubeVideoUrl;
 
-      const fileName = `${uuidv4()}-${userVideo.name}`;
-      const { url } = await uploadVideo(userVideo, fileName, 'temp');
-
-      const response = await axios.post(`${API_URL}/api/split-screen`, {
-        userVideoUrl: url,
-        gameplayUrl: selectedGameplay,
-        fontSettings: currentFontSettings
-      },
-      {
-        withCredentials: true
+      if(videoUrlToUse === null && userVideo !== null){
+        const { url } = await uploadVideo(userVideo, 'temp');
+        videoUrlToUse = url;
       }
-    );
+      
+      const socket = io(process.env.NEXT_PUBLIC_API_URL, {
+        withCredentials: true,
+        transports: ['websocket', 'polling']
+      });
 
-      if (response.data && response.data.videoUrl) {
+      socket.on('connect', () => {
+        console.log('Socket connected:', socket.id);
+      });
+      
+      socket.on('connect_error', (error) => {
+        console.error('Socket connection error:', error);
+      });
+
+      const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/split-screen`, {
+        userVideoUrl: videoUrlToUse,
+        gameplayUrl: selectedGameplay,
+        fontSettings: currentFontSettings,
+      }, {
+        withCredentials: true
+      });
+
+      console.log("API response:", response.data);
+      const { processId } = response.data;
+      
+      if (!processId) {
+        throw new Error("No process ID returned from API");
+      }
+
+      console.log("Listening for progress events on:", `progress-${processId}`);
+
+      socket.on(`progress-${processId}`, (data) => {
+        console.log(`Received progress for ${processId}:`, data);
+        
+        if (data && typeof data.progress === 'number') {
+          setProgress(data.progress);
+        }
+        
+        if (data && data.status) {
+          setStatus(data.status);
+        }
+        
+        if (data.progress === 100 && data.videoUrl) {
+          console.log("Process completed, video URL:", data.videoUrl);
+          setOutputVideo(data.videoUrl);
+          setLoading(false);
+          nextStep();
+          socket.disconnect();
+        }
+        
+        if (data.status === 'error') {
+          console.error("Process error:", data.error);
+          setLoading(false);
+          toast({
+            title: "Error",
+            description: data.error || "An error occurred during processing",
+            variant: "destructive"
+          });
+          socket.disconnect();
+        }
+      });
+      
+      // API yanıtında videoUrl varsa (senkron işlem durumunda)
+      if (response.data.videoUrl) {
+        console.log("Video URL from API response:", response.data.videoUrl);
         setOutputVideo(response.data.videoUrl);
+        setLoading(false);
         nextStep();
-      } else {
-        throw new Error('Invalid response from server');
+        socket.disconnect();
       }
 
     } catch (error) {
       console.error("Video merge error:", error);
       toast({
         title: "Error",
-        description: "An error occurred while processing your video.",
+        description: "An error occurred while processing your video. We refunded your credits.",
         variant: "destructive"
       });
       if (messageRef.current) {
@@ -112,20 +185,20 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
           ? error.message 
           : "Error processing video";
       }
-    } finally {
       setLoading(false);
     }
+    
   };
 
   return (
     <div className="w-full h-full p-4" suppressHydrationWarning>
       {loading ? (
-        <Loading text={"Processing the clip..."}/>
+        <Loading progress={progress} status={status}/>
       ) : (
         <div className="h-full">
           {/* Step 1: Video Upload */}
           {currentStep === 1 && (
-            <UploadClip maxGB={2048} maxDuration={180}/>
+            <UploadClip maxGB={1024} maxDuration={180}/>
           )}
 
           {/* Step 2: Gameplay Selection */}
@@ -140,7 +213,7 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
           {/* Navigation Buttons */}
           <div className="flex justify-between mt-4 w-full max-w-7xl mx-auto">
             {currentStep > 1 && (
-              <Button onClick={goPrevStep} variant={"outline"}>
+              <Button className="w-40" onClick={goPrevStep} variant={"outline"}>
                 Back
               </Button>
             )}
@@ -148,10 +221,10 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
               <Button
                 onClick={goNextStep}
                 disabled={
-                  (currentStep === 1 && !userVideo) ||
+                  (currentStep === 1 && !userVideo && !youtubeVideoUrl) ||
                   (currentStep === 2 && !selectedGameplay)
                 }
-                className="ml-auto"
+                className="ml-auto w-40"
               >
                 Next
               </Button>
@@ -159,9 +232,9 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
               <Button
                 onClick={mergeVideosWithCaptions}
                 disabled={
-                  loading || !userVideo || !selectedGameplay
+                  loading || !userVideo && !youtubeVideoUrl || !selectedGameplay
                 }
-                className="ml-auto"
+                className="ml-auto w-40"
               >
                 {loading ? (
                   <span className="flex items-center">
@@ -169,8 +242,8 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
                     Processing...
                   </span>
                 ) : (
-                  <span className="flex items-center">
-                    Generate Clip <Gem className="ml-2" /> 10
+                  <span className="flex items-center gap-4">
+                    Generate <span className='flex items-center gap-1'><Coins size={20} />15</span>
                   </span>
                 )}
               </Button>
