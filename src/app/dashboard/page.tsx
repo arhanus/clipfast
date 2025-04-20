@@ -45,7 +45,7 @@ const features = [
 export default function Dashboard() {
 
   return (
-    <div className="p-10 min-h-[calc(100vh-70px)] w-full lg:w-4/6 mx-auto flex flex-col">
+    <div className="p-4 sm:px-10 sm:py-5 min-h-[calc(100vh-70px)] w-full 2xl:w-4/6 mx-auto flex flex-col">
       <WelcomeBack />
       {/* Features Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4 mb-8">

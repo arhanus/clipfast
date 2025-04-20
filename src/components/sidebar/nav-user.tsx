@@ -31,15 +31,14 @@ import useSWR from 'swr'
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import Coins from "@/components/Coins"
-import { useAuth } from "@/lib/store"
 import { ModeToggle } from "../ToggleTheme"
 import { Skeleton } from "@/components/ui/skeleton"
-
+import { useAuth } from "@/lib/store";
 export function NavUser() {
-  const { isMobile } = useSidebar()
   const { setUser } = useAuth();
+  const { isMobile } = useSidebar()
   const router = useRouter()
-  const { data: userData, error, isLoading } = useSWR('/api/get-user', () => 
+  const { data, error, isLoading } = useSWR('/api/get-user', () => 
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/get-user`, {
       method: 'GET',
       credentials: 'include',
@@ -52,15 +51,10 @@ export function NavUser() {
         router.push('/login');
       }
       const data = await res.json();
-      setUser({
-        name: data.user.name,
-        email: data.user.email,
-        credits: data.user.credits,
-        plan: data.user.plan,
-      });
-      return data.user;
+      setUser(data.user);
+      return data;
     })
-  );
+  );  
   
   if (error) {
     console.error('User data error:', error);
@@ -83,7 +77,7 @@ export function NavUser() {
     )
   }
 
-  if (!userData) {
+  if (!data?.user) {
     return null;
   }
 
@@ -102,13 +96,13 @@ export function NavUser() {
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
               <Avatar className="h-8 w-8 rounded-lg">
-                <AvatarFallback className="font-bold flex items-center justify-center rounded-lg bg-gradient-to-br from-lime-600 to-primary text-shadow">
-                  {userData.name[0].toUpperCase()}
+                <AvatarFallback className="font-bold flex items-center justify-center rounded-lg bg-gradient-to-br from-lime-600 to-primary">
+                  {data.user.name[0].toUpperCase()}
                 </AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold custom-text-shadow">{userData.name}</span>
-                <span className="flex items-center truncate text-[13px] text-primary gap-1 font-semibold"><Coins size={14}/>{userData.credits}</span>
+                <span className="truncate font-semibold">{data.user.name}</span>
+                <span className="flex items-center truncate text-[13px] text-primary gap-1 font-semibold"><Coins size={14}/>{data.user.credits}</span>
               </div>
               <ChevronsUpDown className="ml-auto size-4" />
             </SidebarMenuButton>
@@ -123,12 +117,12 @@ export function NavUser() {
               <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                 <Avatar className="h-8 w-8 rounded-lg">
                   <AvatarFallback className="flex items-center justify-center rounded-lg bg-gradient-to-br from-lime-600 to-primary font-bold">
-                    {userData.name[0].toUpperCase()}
+                    {data.user.name[0].toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">{userData.name}</span>
-                  <span className="truncate text-xs text-primary">{userData.plan[0].toUpperCase() + userData.plan.slice(1)}</span>
+                  <span className="truncate font-semibold">{data.user.name}</span>
+                  <span className="truncate text-xs text-primary">{data.user.plan.planType.charAt(0).toUpperCase() + data.user.plan.planType.slice(1)}</span>
                 </div>
                 <span className="ml-auto">
                   <ModeToggle size={0.5} />
@@ -140,20 +134,24 @@ export function NavUser() {
             <DropdownMenuGroup>
               <DropdownMenuItem>
                 <Sparkles/>
-                Upgrade to Pro
+                Upgrade Plan
               </DropdownMenuItem>
             </DropdownMenuGroup>
             </Link>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
+              <Link href="/dashboard/account">
               <DropdownMenuItem>
                 <BadgeCheck />
                 Account
               </DropdownMenuItem>
+              </Link>
+              <Link href="/dashboard/billing">
               <DropdownMenuItem>
                 <CreditCard />
                 Billing
               </DropdownMenuItem>
+              </Link>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout}>

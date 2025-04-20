@@ -6,10 +6,10 @@ const Footer = () => {
   const currentYear = new Date().getFullYear()
 
   return (
-    <footer className="mt-32 border-t w-full lg:w-8/12 mx-auto bg-background">
-      <div className="mx-auto px-4 py-8 md:py-12">
+    <footer className="mt-32 border-t w-full mx-auto 2xl:w-8/12 bg-background">
+      <div className="px-6 py-8 md:py-12">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-          <div className="flex-col gap-4 mx-auto hidden md:flex">
+          <div className="flex-col gap-4 mr-auto hidden md:flex">
             <Image src="/logo.png" alt="ClipFast.AI" width={130} height={130} />
             <p className="text-sm max-w-48">Your all-in-one AI tool for creating faceless short-form content.</p>
           </div>
@@ -27,7 +27,7 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
-                <Link href="/features" className="text-sm hover:text-primary transition-colors">
+                <Link href="#features" className="text-sm hover:text-primary transition-colors">
                   Features
                 </Link>
               </li>
@@ -48,9 +48,9 @@ const Footer = () => {
               </li>
             </ul>
           </div>
-          <div className="mx-auto">
+          <div className="ml-auto">
             <h4 className="font-semibold mb-4 text-primary">Follow Us</h4>
-            <div className="flex space-x-4">
+            <div className="flex space-x-4 mr-auto">
               <Link href="#" className="hover:text-primary transition-colors">
                 <FaTiktok size={18} />
               </Link>
@@ -63,9 +63,9 @@ const Footer = () => {
             </div>
           </div>
         </div>
-        <div className="mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
-          <p className="text-sm">© {currentYear} ShortsFast.AI. All rights reserved.</p>
-          <div className="mt-4 md:mt-0">
+        <div className="mt-8 pt-8 flex flex-col md:flex-row items-center justify-between">
+          <p className="text-sm">© {currentYear} ClipFast.AI. All rights reserved.</p>
+          <div className="mt-4 md:mt-0 flex-col">
             <Link href="/terms" className="text-sm hover:text-primary transition-colors mr-4">
               Terms of Service
             </Link>

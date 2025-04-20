@@ -1,91 +1,68 @@
 import { useState } from "react";
-import io from 'socket.io-client';
 import { Button } from "./ui/button";
 import axios from "axios";
+import { cn } from "@/lib/utils";
+import { useRouter } from "next/navigation";
 
-export const PaymentButton = ({ planType }: { planType: string }) => {
-  const [loading, setLoading] = useState(false);
+export const PaymentButton = ({ 
+  planType, 
+  loading,
+  onPaymentStart,
+  isCurrentPlan = false,
+  currentPlan
+}: { 
+  planType: string;
+  loading: boolean;
+  onPaymentStart: () => void;
+  isCurrentPlan?: boolean;
+  currentPlan: string | null;
+}) => {
   const [error, setError] = useState<string | null>(null);
-  const [progress, setProgress] = useState<number>(0);
-
+  const router = useRouter();
   const handlePayment = async () => {
     try {
-      setLoading(true);
+      if(currentPlan === null) {
+        router.push('/login');
+        return;
+      }
+      onPaymentStart();
       setError(null);
-      setProgress(0);
 
-      console.log('Sending payment request...'); // Debug log
+      console.log('Plan type being sent:', planType);
+      const lookup_key = planType;
       
       const response = await axios.post(
         `${process.env.NEXT_PUBLIC_API_URL}/api/payments/create-checkout-session`,
         {
-          lookup_key: planType,
+          lookup_key,
         },
         {
           withCredentials: true,
+          headers: {
+            'Content-Type': 'application/json',
+          },
         }
       );
 
-      console.log('Payment response:', response.data); // Debug log
+      console.log('Payment response:', response.data);
       
-      const { processId, sessionUrl } = response.data;
-
+      const { sessionUrl } = response.data;
+      
       if (sessionUrl) {
-        // Doğrudan Stripe Checkout sayfasına yönlendir
         window.location.href = sessionUrl;
-        return;
       }
-
-      // WebSocket bağlantısı
-      const socket = io(process.env.NEXT_PUBLIC_API_URL, {
-        withCredentials: true,
-        transports: ['websocket', 'polling']
-      });
-      
-      socket.on('connect', () => {
-        console.log('WebSocket connected'); // Debug log
-      });
-
-      socket.on('connect_error', (error) => {
-        console.error('WebSocket connection error:', error);
-        setError('Connection error');
-        setLoading(false);
-      });
-      
-      socket.on(`progress-${processId}`, (progressData) => {
-        console.log('Progress update:', progressData); // Debug log
-        
-        if (progressData.error) {
-          setError(progressData.status);
-          setLoading(false);
-          socket.disconnect();
-          return;
-        }
-
-        setProgress(progressData.progress);
-        
-        if (progressData.url) {
-          window.location.href = progressData.url;
-        }
-      });
-
-      return () => {
-        socket.disconnect();
-      };
-
     } catch (err) {
       if (axios.isAxiosError(err)) {
-        console.error('Axios error:', err.response?.data); // Debug log
+        console.error('Axios error:', err.response?.data);
         if (err.response?.data.redirectUrl) {
           window.location.href = err.response.data.redirectUrl;
           return;
         }
         setError(err.response?.data.error || 'Payment failed');
       } else {
-        console.error('Unknown error:', err); // Debug log
+        console.error('Unknown error:', err);
         setError('An unexpected error occurred');
       }
-      setLoading(false);
     }
   };
 
@@ -93,10 +70,12 @@ export const PaymentButton = ({ planType }: { planType: string }) => {
     <div className="space-y-2">
       <Button 
         onClick={handlePayment}
-        disabled={loading}
-        className="w-full"
+        disabled={loading || isCurrentPlan}
+        className={cn(
+          "w-full",
+        )}
       >
-        {loading ? `Processing (${progress}%)` : 'Subscribe Now'}
+        {isCurrentPlan ? "Current Plan" : "Subscribe"}
       </Button>
       {error && (
         <div className="text-red-500 text-sm">

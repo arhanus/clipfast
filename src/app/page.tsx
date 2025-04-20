@@ -16,7 +16,7 @@ export default function Home() {
   ]
 
   return (
-    <main className="flex flex-col items-center w-full lg:w-4/6 mx-auto">
+    <main className="flex flex-col items-center w-full 2xl:w-4/6 mx-auto">
       
       <div className="flex flex-col lg:flex-row items-center justify-between w-full gap-8 px-6 py-16 mt-24 overflow-hidden">
       <div className="fixed min-h-screen w-full overflow-hidden -z-10">
@@ -69,7 +69,7 @@ export default function Home() {
 
       
 
-      <div className="w-full mt-36">
+      <div className="w-full mt-36 ">
         {/* Marquee kısmı */}
         <h1 className="text-3xl sm:text-4xl font-bold text-center mb-8">Videos Generated With ClipFast.AI</h1>
         <div className="overflow-hidden mb-16">
@@ -93,7 +93,7 @@ export default function Home() {
         </div>
       </div>
 
-        <section className="w-full mt-36">
+        <section className="w-10/12 mt-36" id="features">
         {/* Grid Cards kısmı */}
         <h2 className="text-3xl sm:text-4xl font-bold text-center mb-8">Features</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mx-auto bg-background">
@@ -111,7 +111,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="w-full mt-36">
+      <section className="w-10/12 mt-36">
         <h2 className="text-3xl sm:text-4xl font-bold text-center mb-8">How to use?</h2>
         <div className="relative w-full aspect-video rounded-lg overflow-hidden shadow-lg bg-gradient-to-tr from-secondary to-primary">
           <Image 
@@ -131,9 +131,9 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="w-full mt-36 bg-background">
+      <section className="w-10/12 mt-36 bg-background">
         <h2 className="text-3xl sm:text-4xl font-bold text-center mb-8">Frequently Asked Questions</h2>
-        <Accordion type="single" collapsible className="w-full max-w-3xl mx-auto">
+        <Accordion type="single" collapsible className="w-full mx-auto">
           {faqs.map((faq, index) => (
             <AccordionItem key={index} value={`item-${index}`}>
               <AccordionTrigger className="text-left">{faq.question}</AccordionTrigger>

@@ -29,7 +29,7 @@ export default function LayoutWrapper({
         <SidebarProvider>
           <AppSidebar/>
           <main className="w-full mx-auto min-h-screen">
-            <div className="fixed p-3 w-full bg-sidebar border-b flex items-center z-50">
+            <div className="fixed p-2 w-full bg-sidebar border-b flex items-center z-50">
               
                 <SidebarTrigger className="bg-secondary/50 p-4 rounded-xl"/>
                 <Link href="/dashboard" className="text-primary text-2xl font-bold mx-auto">

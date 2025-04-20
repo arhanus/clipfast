@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Check } from "lucide-react";
 import { cn } from '@/lib/utils';
 import { PaymentButton } from '@/components/PaymentButton';
+import axios from 'axios';
 
 const plans = [
   {
@@ -82,6 +83,40 @@ const getDisplayPrice = (plan: typeof plans[0], interval: 'monthly' | 'yearly') 
 
 const PricingPage = () => {
   const [interval, setInterval] = useState<'monthly' | 'yearly'>('monthly');
+  const [loading, setLoading] = useState(false);
+  const [currentPlan, setCurrentPlan] = useState<string | null>(null);
+  console.log(currentPlan)
+  console.log(currentPlan);
+  useEffect(() => {
+    const fetchCurrentPlan = async () => {
+      try {
+        const response = await axios.get(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/get-user`,
+          { 
+            withCredentials: true,
+            validateStatus: (status) => status < 500 // 500'den küçük tüm status kodlarını kabul et
+          }
+        );
+        
+        // Eğer kullanıcı giriş yapmamışsa veya plan bilgisi yoksa sessizce devam et
+        if (response.status === 401 || !response.data?.user?.plan?.planLookupKey) {
+          setCurrentPlan(null);
+          return;
+        }
+
+        setCurrentPlan(response.data.user.plan.planLookupKey);
+      } catch {
+        // Hata durumunda sessizce devam et
+        setCurrentPlan(null);
+      }
+    };
+
+    fetchCurrentPlan();
+  }, []);
+
+  const handlePaymentStart = () => {
+    setLoading(true);
+  };
 
   return (
     <div className="pt-36 px-4 w-full xl:w-4/6 mx-auto">
@@ -119,60 +154,69 @@ const PricingPage = () => {
 
         {/* Pricing Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {plans.map((plan) => (
-            <div 
-              key={plan.name}
-              className={cn(
-                "relative rounded-xl border bg-card p-6",
-                plan.popular && "border-primary shadow-lg"
-              )}
-            >
-              {plan.popular && (
-                <div className="absolute -top-3 left-0 right-0 mx-auto w-32 rounded-full bg-primary px-3 py-1 text-center text-sm text-primary-foreground">
-                  Most Popular
-                </div>
-              )}
+          {plans.map((plan) => {
+            const planId = interval === 'monthly' ? plan.priceId.monthly : plan.priceId.yearly;
+            const isCurrentPlan = currentPlan === planId;
 
-              <div className="mb-4">
-                <h3 className="text-xl font-semibold">{plan.name}</h3>
-                <p className="text-sm text-muted-foreground mt-1">{plan.description}</p>
-              </div>
-
-              <div className="mb-4">
-                <span className="text-4xl font-bold">
-                  ${getDisplayPrice(plan, interval)}
-                </span>
-                <span className="text-muted-foreground">
-                  /mo
-                </span>
-                {interval === 'yearly' && (
-                  <div className="text-sm text-muted-foreground mt-1">
-                    Billed ${plan.yearlyPrice} yearly
+            return (
+              <div 
+                key={plan.name}
+                className={cn(
+                  "relative rounded-xl border bg-card p-6",
+                  plan.popular && "border-primary shadow-lg"
+                )}
+              >
+                {plan.popular && (
+                  <div className="absolute -top-3 left-0 right-0 mx-auto w-32 rounded-full bg-primary px-3 py-1 text-center text-sm text-primary-foreground">
+                    Most Popular
                   </div>
                 )}
-              </div>
 
-              <div className="space-y-3 mb-8">
-                {plan.features.map((feature, index) => (
-                  <div key={feature} className="flex items-center gap-2">
-                    {index === 0 ? (
-                    <span className="flex items-center text-primary bg-primary/10 px-2 py-1 rounded-full text-sm gap-1">{feature} credits per month</span>
-                    )
-                    :
-                    (
-                    <>
-                    <Check className="h-4 w-4 text-primary" />
-                    <span className="text-sm">~{feature}</span>
-                    </>)}
-                  </div>
-                ))}
-              </div>
+                <div className="mb-4">
+                  <h3 className="text-xl font-semibold">{plan.name}</h3>
+                  <p className="text-sm text-muted-foreground mt-1">{plan.description}</p>
+                </div>
 
-              <PaymentButton 
-                planType={interval === 'monthly' ? plan.priceId.monthly : plan.priceId.yearly} 
-              />
-            </div>
-          ))}
+                <div className="mb-4">
+                  <span className="text-4xl font-bold">
+                    ${getDisplayPrice(plan, interval)}
+                  </span>
+                  <span className="text-muted-foreground">
+                    /mo
+                  </span>
+                  {interval === 'yearly' && (
+                    <div className="text-sm text-muted-foreground mt-1">
+                      Billed ${plan.yearlyPrice} yearly
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-3 mb-8">
+                  {plan.features.map((feature, index) => (
+                    <div key={feature} className="flex items-center gap-2">
+                      {index === 0 ? (
+                      <span className="flex items-center text-primary bg-primary/10 px-2 py-1 rounded-full text-sm gap-1">{feature} credits per month</span>
+                      )
+                      :
+                      (
+                      <>
+                      <Check className="h-4 w-4 text-primary" />
+                      <span className="text-sm">~{feature}</span>
+                      </>)}
+                    </div>
+                  ))}
+                </div>
+
+                <PaymentButton 
+                  planType={planId}
+                  loading={loading}
+                  onPaymentStart={handlePaymentStart}
+                  isCurrentPlan={isCurrentPlan}
+                  currentPlan={currentPlan}
+                />
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

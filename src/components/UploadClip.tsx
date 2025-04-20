@@ -1,11 +1,12 @@
-import { FileVideo, X } from "lucide-react";
+import { FileVideo, X, Check } from "lucide-react";
 import { useLoading, useVideo } from "@/lib/store";
 import { Button } from "./ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Input } from "./ui/input";
 import { Controller } from "react-hook-form";
 import { useForm } from "react-hook-form";
+import { cn } from "@/lib/utils";
 
 interface UploadClipProps {
   maxGB: number;
@@ -14,6 +15,7 @@ interface UploadClipProps {
 
 const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
   const { toast } = useToast();
+  const [showCheck, setShowCheck] = useState(false);
   const video = useVideo((state) => state.videoFile);
   const setVideo = useVideo((state) => state.setVideoFile);
   const clearVideo = useVideo((state) => state.clearVideo);
@@ -40,10 +42,8 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
       return;
     }
     setYoutubeVideoUrl(data.url);
-    toast({
-      title: "Video imported",
-      description: "Video imported successfully",
-    });
+    setShowCheck(true);
+    setTimeout(() => setShowCheck(false), 2000);
   }
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -397,7 +397,28 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
           }}>
           Reset
         </Button>
-        <Button type="submit" disabled={videoUrl !== null}>Import</Button>
+        <Button 
+          type="submit" 
+          disabled={videoUrl !== null}
+          className={cn(
+            "relative overflow-hidden",
+            showCheck && "bg-green-500 hover:bg-green-600"
+          )}
+        >
+          <span className={cn(
+            "transition-transform duration-300",
+            showCheck && "-translate-y-7"
+          )}>
+            Import
+          </span>
+          <Check 
+            className={cn(
+              "absolute left-1/2 -translate-x-1/2 transition-transform duration-300",
+              showCheck ? "translate-y-0" : "translate-y-6"
+            )}
+            size={20}
+          />
+        </Button>
         </div>
         </div>
         </form>
