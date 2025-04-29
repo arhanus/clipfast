@@ -191,7 +191,7 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
   };
 
   return (
-    <div className="w-full h-full p-4" suppressHydrationWarning>
+    <div className="w-full h-full" suppressHydrationWarning>
       {loading ? (
         <Loading progress={progress} status={status}/>
       ) : (
@@ -211,7 +211,7 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
           {currentStep === 4 && <OutputVideo outputVideo={outputVideo} />}
 
           {/* Navigation Buttons */}
-          <div className="flex justify-between mt-4 w-full max-w-7xl mx-auto">
+          <div className="flex justify-between mt-10 w-full max-w-7xl mx-auto">
             {currentStep > 1 && (
               <Button className="w-40" onClick={goPrevStep} variant={"outline"}>
                 Back

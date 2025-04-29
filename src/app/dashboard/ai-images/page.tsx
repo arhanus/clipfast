@@ -1,10 +1,10 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { Download, ImageIcon, Loader2, Sparkles, Zap } from "lucide-react"
+import { Download, Loader2, Sparkles, Zap } from "lucide-react"
 import { useForm } from "react-hook-form"
 import axios from "axios"
 import { toast } from "@/hooks/use-toast"
@@ -13,14 +13,16 @@ import { useLoading } from "@/lib/store"
 import { io } from "socket.io-client"
 import { Progress } from "@/components/ui/progress"
 import { cn } from "@/lib/utils"
+import useSWR from "swr"
+import { Skeleton } from "@/components/ui/skeleton"
 
 interface FormValues {
   prompt: string
 }
 
 export default function Page() {
-  const [imageUrl, setImageUrl] = useState<string | null>(null)
   const [isGenerating, setIsGenerating] = useState(false)
+  const [imagesArray, setImagesArray] = useState<string[]>([])
   const {
     register,
     handleSubmit,
@@ -32,6 +34,18 @@ export default function Page() {
   const progress = useLoading((state) => state.progress)
   const status = useLoading((state) => state.status)
 
+  const { data: userImages, isLoading: isLoadingImages } = useSWR('/api/user-images', () =>
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/user-images`, {
+      credentials: 'include'
+    }).then(res => res.json())
+  )
+
+  useEffect(() => {
+    if (userImages) {
+      setImagesArray(userImages.images.map((image: { imageUrl: string }) => image.imageUrl))
+    }
+  }, [userImages])
+
   const onSubmit = async (data: FormValues) => {
     if (!data.prompt.trim()) return
 
@@ -41,6 +55,8 @@ export default function Page() {
     })
 
     setIsGenerating(true)
+    // Add a placeholder for the new image
+    setImagesArray(prev => ["loading", ...prev])
 
     try {
       setProgress(0)
@@ -58,6 +74,8 @@ export default function Page() {
           variant: "destructive",
         })
         setIsGenerating(false)
+        // Remove the loading placeholder
+        setImagesArray(prev => prev.filter(url => url !== "loading"))
       })
 
       const response = await axios.post(
@@ -78,8 +96,9 @@ export default function Page() {
         }
 
         if (data.progress === 100 && data.imageUrl) {
-          setImageUrl(data.imageUrl)
           setIsGenerating(false)
+          // Replace the loading placeholder with the new image
+          setImagesArray(prev => [data.imageUrl, ...prev.filter(url => url !== "loading")])
           toast({
             title: "Success!",
             description: "Your image has been generated successfully.",
@@ -89,6 +108,8 @@ export default function Page() {
 
         if (data.status === "Error") {
           setIsGenerating(false)
+          // Remove the loading placeholder
+          setImagesArray(prev => prev.filter(url => url !== "loading"))
           toast({
             title: "Error",
             description: data.error || "An error occurred during processing",
@@ -106,15 +127,17 @@ export default function Page() {
       })
       socket.disconnect()
       setIsGenerating(false)
+      // Remove the loading placeholder
+      setImagesArray(prev => prev.filter(url => url !== "loading"))
     }
   }
 
   const promptLength = watch("prompt")?.length || 0
 
   return (
-    <div className="w-full max-w-7xl mx-auto p-4 min-h-[calc(100vh-70px)] flex flex-col items-center">
-      <div className="w-full max-w-3xl">
-        <Card className="mb-8 border-2 shadow-lg">
+    <div className="w-full max-w-7xl mx-auto px-4 min-h-[calc(100vh-70px)] flex flex-col items-center pb-6">
+      <div className="w-full">
+        <Card className="mb-8 border shadow-none bg-sidebar rounded-md">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-primary" />
@@ -191,61 +214,89 @@ export default function Page() {
             </Button>
           </CardFooter>
         </Card>
+          
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {/* Loading skeletons */}
+          {isLoadingImages && (
+            <>
+              {[1, 2, 3, 4].map((index) => (
+                <div key={`skeleton-${index}`} className="border rounded-lg overflow-hidden shadow-lg relative">
+                  <div className="relative aspect-[9/16] w-full overflow-hidden">
+                    <div className="relative w-full h-full">
+                      <Skeleton className="w-full h-full absolute inset-0" />
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <div className="bg-background/80 backdrop-blur-sm rounded-full p-4">
+                          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </>
+          )}
 
-        {imageUrl && (
-          <Card className="border-2 shadow-lg overflow-hidden">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <ImageIcon className="h-5 w-5 text-primary" />
-                Your Generated Image
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="flex justify-center p-0">
-              <div className="relative aspect-[9/16] w-full max-w-md overflow-hidden">
-                <img
-                  src={imageUrl || "/placeholder.svg"}
-                  alt="Generated image"
-                  className="w-full h-full object-cover"
-                />
+          {/* Generated images */}
+          {!isLoadingImages && imagesArray.map((imageUrl: string, index: number) => (
+            <div key={index} className="border rounded-lg overflow-hidden shadow-lg group relative">
+              <div className="relative aspect-[9/16] w-full overflow-hidden">
+                {imageUrl === "loading" ? (
+                  <div className="relative w-full h-full">
+                    <Skeleton className="w-full h-full absolute inset-0" />
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="bg-background/80 backdrop-blur-sm rounded-full p-4">
+                        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <img
+                      src={imageUrl}
+                      alt={`Generated image ${index + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute bottom-0 left-0 right-0 translate-y-full opacity-0 transition-all duration-75 group-hover:duration-300 group-hover:translate-y-0 group-hover:opacity-100 ease-out bg-background/90 p-3">
+                      <Button
+                        onClick={async () => {
+                          try {
+                            const response = await fetch(imageUrl)
+                            const blob = await response.blob()
+                            const url = window.URL.createObjectURL(blob)
+                            const link = document.createElement("a")
+                            link.href = url
+                            link.download = `image-${index + 1}.png`
+                            document.body.appendChild(link)
+                            link.click()
+                            document.body.removeChild(link)
+                            window.URL.revokeObjectURL(url)
+
+                            toast({
+                              title: "Download Started",
+                              description: "Your image is being downloaded.",
+                            })
+                          } catch (error) {
+                            console.error("Download error:", error)
+                            toast({
+                              title: "Download Failed",
+                              description: "Failed to download image. Please try again.",
+                              variant: "destructive",
+                            })
+                          }
+                        }}
+                        variant="outline"
+                        className="w-full flex items-center justify-center gap-2"
+                      >
+                        <Download className="h-4 w-4" />
+                        Download
+                      </Button>
+                    </div>
+                  </>
+                )}
               </div>
-            </CardContent>
-            <CardFooter className="justify-center p-4">
-              <Button
-                onClick={async () => {
-                  try {
-                    const response = await fetch(imageUrl)
-                    const blob = await response.blob()
-                    const url = window.URL.createObjectURL(blob)
-                    const link = document.createElement("a")
-                    link.href = url
-                    link.download = "leonardo-ai-image.png"
-                    document.body.appendChild(link)
-                    link.click()
-                    document.body.removeChild(link)
-                    window.URL.revokeObjectURL(url)
-
-                    toast({
-                      title: "Download Started",
-                      description: "Your image is being downloaded.",
-                    })
-                  } catch (error) {
-                    console.error("Download error:", error)
-                    toast({
-                      title: "Download Failed",
-                      description: "Failed to download image. Please try again.",
-                      variant: "destructive",
-                    })
-                  }
-                }}
-                variant="outline"
-                className="flex items-center gap-2"
-              >
-                <Download className="h-4 w-4" />
-                Download Image
-              </Button>
-            </CardFooter>
-          </Card>
-        )}
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   )

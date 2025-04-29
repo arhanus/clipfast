@@ -127,7 +127,7 @@ const Page = () => {
   return (
     <div className='flex flex-col gap-4 mx-auto min-h-[calc(100vh-70px)]'>
       {loading && <Loading progress={progress} status={status}/>}
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 w-full max-w-7xl mx-auto p-4 mt-24">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 w-full max-w-7xl mx-auto p-4">
         <div className='space-y-2'>
           <h2 className='text-lg font-semibold'>Choose Voice</h2>
           <Button

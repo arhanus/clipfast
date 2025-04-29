@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/sidebar";
 import { NavTools } from "./nav-tools";
 import { NavMain } from "./nav-main";
-
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { NavUser } from "./nav-user";
 
@@ -71,12 +71,18 @@ const data = {
 };
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const pathname = usePathname();
+  const isDashboardActive = pathname === "/dashboard";
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton tooltip={'Dashboard'} asChild>
+            <SidebarMenuButton 
+              tooltip={'Dashboard'} 
+              asChild
+              className={isDashboardActive ? "dark:bg-zinc-800 bg-zinc-200 hover:bg-zinc-300 dark:hover:bg-zinc-700 transition-colors duration-50" : "transition-colors duration-50"}
+            >
               <Link href="/dashboard" prefetch={true}>
                 <LayoutDashboard />
                 <span>Dashboard</span>

@@ -6,6 +6,7 @@ import { ReactNode } from "react";
 import LayoutWrapper from "@/components/LayoutWrapper";
 import { SWRConfig } from 'swr';
 import { siteConfig } from '@/lib/metadata'
+import { Toaster } from "@/components/ui/toaster";
 
 const fetcher = async (url: string) => {
   'use server';
@@ -79,6 +80,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <LayoutWrapper>{children}</LayoutWrapper>
           </ThemeProvider>
         </SWRConfig>
+        <Toaster />
       </body>
     </html>
   );

@@ -44,18 +44,21 @@ export default function AutoCaptions() {
   const video = useVideo((state) => state.videoFile);
   const youtubeVideoUrl = useVideo((state) => state.youtubeVideoUrl);
   const clearVideo = useVideo((state) => state.clearVideo);
+  const setVideoUrl = useVideo((state) => state.setVideoUrl);
+  const setYoutubeVideoUrl = useVideo((state) => state.setYoutubeVideoUrl);
   const setProgress = useLoading((state) => state.setProgress);
   const setStatus = useLoading((state) => state.setStatus);
   const progress = useLoading((state) => state.progress);
   const status = useLoading((state) => state.status);
 
   useEffect(() => {
+    setOutputVideo(null);
     resetStep();
     clearVideo();
-    return () => {
-      clearVideo();
-    };
+    setVideoUrl(null);
+    setYoutubeVideoUrl(null);
   }, []);
+
 
   const handleGenerateVideo = async () => {
     if (!video && !youtubeVideoUrl) return;
@@ -171,7 +174,7 @@ export default function AutoCaptions() {
           {currentStep === 2 && <ChooseFont />}
           {currentStep === 3 && <OutputVideo outputVideo={outputVideo} />}
 
-          <div className="flex justify-between mt-4 w-full max-w-7xl mx-auto">
+          <div className="flex justify-between mt-10 w-full max-w-7xl mx-auto">
             {currentStep > 1 && (
               <Button onClick={prevStep} variant="outline" className="w-40">
                 Back

@@ -85,7 +85,6 @@ const PricingPage = () => {
   const [interval, setInterval] = useState<'monthly' | 'yearly'>('monthly');
   const [loading, setLoading] = useState(false);
   const [currentPlan, setCurrentPlan] = useState<string | null>(null);
-  console.log(currentPlan)
   console.log(currentPlan);
   useEffect(() => {
     const fetchCurrentPlan = async () => {
@@ -119,7 +118,7 @@ const PricingPage = () => {
   };
 
   return (
-    <div className="pt-36 px-4 w-full xl:w-4/6 mx-auto">
+    <div className="pt-24 px-4 w-full xl:w-4/6 mx-auto">
       <div>
         <h1 className="text-3xl font-extrabold text-center mb-12"><span className="text-primary">AUTOMATE</span> YOUR CONTENT AND START <span className="text-primary">EARNING $$$</span></h1>
         <div className="flex justify-center gap-2 mb-8">

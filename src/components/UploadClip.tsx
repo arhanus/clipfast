@@ -32,6 +32,7 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
     }
   });
 
+  
   const handleImport = async (data: { url: string }) => {
     // Eğer URL boş ise validasyon yapmadan çık
     if (!data.url.trim()) {
@@ -429,7 +430,7 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
         <label
           htmlFor="video-upload"
           className={`relative ${youtubeVideoUrl ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} group h-full w-full flex flex-col items-center justify-center rounded-lg border-2 border-dashed transition-all duration-300 
-          ${video ? "border-none bg-muted overflow-hidden" : "border-zinc-600 hover:border-zinc-500 bg-muted/30 hover:bg-zinc-200 dark:hover:bg-muted/50"}`}
+          ${video ? "border-none bg-muted overflow-hidden" : "border-zinc-300 dark:border-zinc-700 hover:border-zinc-400 bg-muted/30 hover:bg-zinc-200 dark:hover:bg-muted/50"}`}
         >
           {video ? (
             <>
@@ -449,18 +450,18 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
             </>
           ) : (
             <div className="flex flex-col items-center gap-4 px-4 py-8">
-              <FileVideo className="w-12 h-12 text-zinc-600" />
+              <FileVideo className="w-12 h-12 text-zinc-400" />
               <div className="text-center">
-                <p className="text-zinc-600 font-medium">
+                <p className="text-zinc-400 font-medium">
                   {youtubeVideoUrl ? 
                     "Cannot upload video while URL is set" :
                     "Drag and drop your video here, or click to browse"
                   }
                 </p>
-                <p className="text-zinc-500 text-sm mt-1">
+                <p className="text-zinc-400 text-sm mt-1">
                   MP4, MOV, or WebM (max {maxGB / 1024}GB)
                 </p>
-                <p className="text-zinc-500 text-sm mt-1">
+                <p className="text-zinc-400 text-sm mt-1">
                   Max duration: {maxDuration / 60} minutes
                 </p>
               </div>

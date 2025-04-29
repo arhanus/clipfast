@@ -213,7 +213,7 @@ const VoiceoverStory = () => {
       
       {loading && <Loading progress={progress} status={status}/>}
       
-      <div className="w-full max-w-7xl mx-auto p-4">
+      <div className="w-full max-w-7xl mx-auto">
         {currentStep === 1 && (
           <div className="mt-8">
             <h2 className="text-2xl font-bold">Enter Your Story Idea</h2>

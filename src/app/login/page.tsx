@@ -86,6 +86,7 @@ export default function Login() {
         onGoogleClick={handleGoogleSignIn}
         error={error}
         isLoading={isLoading}
+        setError={setError}
       />
     </div>
   );

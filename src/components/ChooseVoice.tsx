@@ -112,7 +112,7 @@ export default function ChooseVoice({ onVoiceSelect }: ChooseVoiceProps) {
   };
 
   return (
-    <div className="w-full mx-auto">
+    <div className="w-full mx-auto ">
       <div className="relative mb-4">
         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
         <Input
@@ -123,7 +123,7 @@ export default function ChooseVoice({ onVoiceSelect }: ChooseVoiceProps) {
         />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 max-h-[500px] overflow-y-auto pr-2">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 max-h-[400px] overflow-y-auto pr-2">
         {loading ? (
           Array(12).fill(0).map((_, i) => (
             <div key={i} className="flex flex-col p-4 bg-card rounded-lg border">
@@ -145,7 +145,7 @@ export default function ChooseVoice({ onVoiceSelect }: ChooseVoiceProps) {
             <div
               key={voice.voice_id}
               className={`flex flex-col p-4 bg-card rounded-lg border transition-colors cursor-pointer ${
-                voiceId === voice.voice_id ? 'border-primary bg-primary/10' : 'hover:border-zinc-700'
+                voiceId === voice.voice_id ? 'border-primary bg-primary/20' : 'hover:border-zinc-700'
               }`}
               onClick={() => handleSelect(voice.voice_id, voice.name || 'Unnamed Voice')}
             >

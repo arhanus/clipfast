@@ -81,7 +81,6 @@ export default function VideoToClip() {
   const currentStep = useStep((state) => state.step);
   const nextStep = useStep((state) => state.nextStep);
   const prevStep = useStep((state) => state.prevStep);
-  const resetFont = useFont((state) => state.reset);
   const loading = useLoading((state) => state.loading);
   const setLoading = useLoading((state) => state.setLoading);
   const resetStep = useStep((state) => state.reset);
@@ -89,6 +88,8 @@ export default function VideoToClip() {
   const video = useVideo((state) => state.videoFile);
   const youtubeVideoUrl = useVideo((state) => state.youtubeVideoUrl);
   const clearVideo = useVideo((state) => state.clearVideo);
+  const setVideoUrl = useVideo((state) => state.setVideoUrl);
+  const setYoutubeVideoUrl = useVideo((state) => state.setYoutubeVideoUrl);
   const isUploading = useLoading((state) => state.loading);
   const progress = useLoading((state) => state.progress);
   const status = useLoading((state) => state.status);
@@ -101,9 +102,11 @@ export default function VideoToClip() {
 
   useEffect(() => {
     resetStep();
-    resetFont();
     clearVideo();
+    setVideoUrl(null);
+    setYoutubeVideoUrl(null);
   }, []);
+
 
   useEffect(() => {
     if (youtubeVideoUrl) {
@@ -290,7 +293,7 @@ export default function VideoToClip() {
             {currentStep === 3 && <ChooseClips clips={clips} />}
 
             <div
-              className={`flex items-center justify-between mx-auto mt-4 gap-4 w-full max-w-7xl`}
+              className={`flex items-center justify-between mx-auto mt-10 gap-4 w-full max-w-7xl`}
             >
               {currentStep > 1 && (
                 <Button

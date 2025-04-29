@@ -163,12 +163,12 @@ const Projects = () => {
          {validProjects.map((project) => (
            <div 
              key={project.id}
-             className="bg-sidebar p-2 border rounded-lg flex flex-col gap-2 hover:bg-sidebar/80 transition-colors cursor-pointer"
+             className="bg-sidebar p-2 border rounded-lg flex flex-col gap-2 hover:bg-zinc-100 dark:hover:bg-sidebar/80 transition-colors cursor-pointer"
              onClick={() => handleProjectClick(project)}
            >
              <video src={project.url} className='w-full rounded-lg' />
              <div className='flex flex-wrap gap-2 items-center justify-between'>
-             <Badge className="hover:cursor-default select-none w-fit">{project.type}</Badge>
+             <Badge className="select-none w-fit">{project.type}</Badge>
              <p className="text-xs text-muted-foreground">
                Created at: {project.createdAt ? new Date(project.createdAt).toLocaleDateString() : 'No date'}
              </p>

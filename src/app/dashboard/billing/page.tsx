@@ -5,91 +5,97 @@ import { Badge } from '@/components/ui/badge'
 
 const BillingPage = () => {
   return (
-    <div className="container mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold mb-8">Billing & Subscription</h1>
+    <div className="container mx-auto px-4">
       
       <div className="grid gap-8">
         {/* Current Plan */}
-        <Card>
+        <Card className="bg-sidebar">
           <CardHeader>
-            <div className="flex justify-between items-start">
-              <div>
-                <CardTitle>Current Plan</CardTitle>
-                <CardDescription>Manage your subscription plan</CardDescription>
-              </div>
-              <Badge variant="secondary">Pro Plan</Badge>
-            </div>
+            <CardTitle>Current Plan</CardTitle>
+            <CardDescription>Your current subscription plan and billing details</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid gap-4">
-              <div className="flex justify-between items-center">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
                 <div>
-                  <p className="font-medium">$24.99/month</p>
-                  <p className="text-sm text-muted-foreground">Billed monthly</p>
+                  <h3 className="text-lg font-semibold">Pro Plan  <Badge className='ml-2' variant="secondary">Active</Badge></h3>
+                  <p className="text-sm text-muted-foreground">$29/month</p>
                 </div>
-                <Button variant="outline">Change Plan</Button>
+               
               </div>
-              <div className="border-t pt-4">
-                <p className="text-sm text-muted-foreground">Next billing date: March 15, 2024</p>
-              </div>
+              <p className="text-sm text-muted-foreground">Next billing date: March 1, 2024</p>
+              <Button>Upgrade Plan</Button>
             </div>
           </CardContent>
         </Card>
 
         {/* Payment Method */}
-        <Card>
+        <Card className="bg-sidebar">
           <CardHeader>
             <CardTitle>Payment Method</CardTitle>
             <CardDescription>Manage your payment methods</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid gap-4">
-              <div className="flex justify-between items-center">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 bg-muted rounded-full flex items-center justify-center">
-                    <span className="text-sm">••••</span>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="rounded-md bg-muted p-2">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-4 w-4"
+                    >
+                      <rect width="20" height="14" x="2" y="5" rx="2" />
+                      <line x1="2" x2="22" y1="10" y2="10" />
+                    </svg>
                   </div>
                   <div>
-                    <p className="font-medium">Visa ending in 4242</p>
+                    <p className="font-medium">•••• 4242</p>
                     <p className="text-sm text-muted-foreground">Expires 12/24</p>
                   </div>
                 </div>
                 <Button variant="outline">Update</Button>
               </div>
-              <Button variant="outline" className="w-fit">Add Payment Method</Button>
+              <Button variant="outline" className="w-full">Add Payment Method</Button>
             </div>
           </CardContent>
         </Card>
 
         {/* Billing History */}
-        <Card>
+        <Card className="bg-sidebar">
           <CardHeader>
             <CardTitle>Billing History</CardTitle>
-            <CardDescription>View your past invoices and payments</CardDescription>
+            <CardDescription>View your billing history and download invoices</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid gap-4">
-              <div className="flex justify-between items-center p-4 border rounded-lg">
-                <div>
-                  <p className="font-medium">Invoice #12345</p>
-                  <p className="text-sm text-muted-foreground">February 15, 2024</p>
+            <div className="space-y-4">
+              <div className="grid gap-4">
+                <div className="flex items-center justify-between py-2">
+                  <div>
+                    <p className="font-medium">February 2024</p>
+                    <p className="text-sm text-muted-foreground">Pro Plan - Monthly</p>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <Badge variant="secondary">Paid</Badge>
+                    <Button variant="outline" size="sm">Download</Button>
+                  </div>
                 </div>
-                <div className="text-right">
-                  <p className="font-medium">$24.99</p>
-                  <Badge variant="success">Paid</Badge>
+                <div className="flex items-center justify-between py-2">
+                  <div>
+                    <p className="font-medium">January 2024</p>
+                    <p className="text-sm text-muted-foreground">Pro Plan - Monthly</p>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <Badge variant="secondary">Paid</Badge>
+                    <Button variant="outline" size="sm">Download</Button>
+                  </div>
                 </div>
               </div>
-              <div className="flex justify-between items-center p-4 border rounded-lg">
-                <div>
-                  <p className="font-medium">Invoice #12344</p>
-                  <p className="text-sm text-muted-foreground">January 15, 2024</p>
-                </div>
-                <div className="text-right">
-                  <p className="font-medium">$24.99</p>
-                  <Badge variant="success">Paid</Badge>
-                </div>
-              </div>
-              <Button variant="outline" className="w-fit">View All Invoices</Button>
             </div>
           </CardContent>
         </Card>
@@ -98,13 +104,13 @@ const BillingPage = () => {
         <Card className="border-destructive">
           <CardHeader>
             <CardTitle className="text-destructive">Cancel Subscription</CardTitle>
-            <CardDescription>Cancel your subscription at any time</CardDescription>
+            <CardDescription>Cancel your current subscription plan</CardDescription>
           </CardHeader>
           <CardContent>
             <p className="text-sm text-muted-foreground mb-4">
-              Your subscription will remain active until the end of your current billing period.
+              Your subscription will remain active until the end of the current billing period.
             </p>
-            <Button variant="destructive" className="w-fit">Cancel Subscription</Button>
+            <Button variant="destructive">Cancel Subscription</Button>
           </CardContent>
         </Card>
       </div>

@@ -34,6 +34,8 @@ import Coins from "@/components/Coins"
 import { ModeToggle } from "../ToggleTheme"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useAuth } from "@/lib/store";
+import { toast } from "@/hooks/use-toast"
+import axios from "axios"
 export function NavUser() {
   const { setUser } = useAuth();
   const { isMobile } = useSidebar()
@@ -55,7 +57,7 @@ export function NavUser() {
       return data;
     })
   );  
-  
+
   if (error) {
     console.error('User data error:', error);
     return null;
@@ -85,6 +87,34 @@ export function NavUser() {
     await logoutUser();
     router.push('/login');
   }
+  const handleBillingClick = async (e: React.MouseEvent) => {
+    e.preventDefault()
+    try {
+      const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/payments/create-portal-session`, {}, {
+        withCredentials: true
+      })
+      console.log('Portal response:', response.data)
+
+      if (!response.data.success) {
+        toast({
+          title: "Error",
+          description: response.data.error || "Failed to open billing portal",
+          variant: "destructive",
+        })
+        return
+      }
+      window.location.href = response.data.url
+    } catch (error) {
+      console.error('Portal error:', error)
+      toast({
+        title: "Error",
+        description: "Failed to open billing portal",
+        variant: "destructive",
+      })
+    }
+  }
+  console.log('plan type', data.user.plan.planType)
+
 
   return (
     <SidebarMenu>
@@ -140,18 +170,20 @@ export function NavUser() {
             </Link>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <Link href="/dashboard/account">
-              <DropdownMenuItem>
-                <BadgeCheck />
-                Account
-              </DropdownMenuItem>
+              <Link href={`/dashboard/account/${data.user.id}`}>
+                <DropdownMenuItem>
+                  <BadgeCheck />
+                  Account
+                </DropdownMenuItem>
               </Link>
-              <Link href="/dashboard/billing">
-              <DropdownMenuItem>
-                <CreditCard />
-                Billing
-              </DropdownMenuItem>
+             { data.user.plan.planType !== "free" && (
+              <Link href="#" onClick={handleBillingClick}>
+                <DropdownMenuItem>
+                  <CreditCard />
+                  Billing
+                </DropdownMenuItem>
               </Link>
+             )}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout}>

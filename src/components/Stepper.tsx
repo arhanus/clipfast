@@ -17,7 +17,7 @@ const Stepper = ({ currentStep, STEPS }: {currentStep:number, STEPS: Step[]}) =>
                 className={`w-10 h-10 rounded-full flex items-center justify-center border-2 bg-background
                   ${currentStep >= step.number 
                     ? 'border-primary text-primary' 
-                    : 'border-muted-foreground text-muted-foreground'}`}
+                    : 'border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400'}`}
               >
                 {currentStep > step.number ? (
                   <Check className="w-6 h-6" />
@@ -36,7 +36,7 @@ const Stepper = ({ currentStep, STEPS }: {currentStep:number, STEPS: Step[]}) =>
             right: circleWidth / 2
           }}>
             {/* Background line */}
-            <div className="absolute w-full h-full bg-muted-foreground" />
+            <div className="absolute w-full h-full bg-zinc-200 dark:bg-zinc-700" />
             {/* Active progress line */}
             <div 
               className="absolute h-full bg-primary transition-all duration-300 ease-in-out"

@@ -20,6 +20,7 @@ interface LoginFormProps extends React.ComponentPropsWithoutRef<"div"> {
   onGoogleClick: () => Promise<void>;
   error?: string;
   isLoading?: boolean;
+  setError: (error: string) => void;
 }
 
 export function LoginForm({
@@ -29,6 +30,7 @@ export function LoginForm({
   onGoogleClick,
   error,
   isLoading,
+  setError,
   ...props
 }: LoginFormProps) {
   const [email, setEmail] = useState("");
@@ -96,7 +98,10 @@ export function LoginForm({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Tabs defaultValue="login" className="w-full">
+          <Tabs defaultValue="login" className="w-full" onValueChange={() => {
+            setError("")
+            setPasswordError("")
+          }}>
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="login">Login</TabsTrigger>
               <TabsTrigger value="register">Register</TabsTrigger>

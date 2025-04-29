@@ -55,7 +55,7 @@ export default function Dashboard() {
             href={feature.url}
             className="flex flex-col gap-2 transition-colors group"
           >
-            <div className="flex items-center justify-center bg-sidebar aspect-square border group-hover:bg-sidebar/80 duration-150 p-6 rounded-xl w-full">
+            <div className="flex items-center justify-center bg-sidebar aspect-square border group-hover:bg-zinc-100 dark:group-hover:bg-sidebar/80 duration-150 p-6 rounded-xl w-full">
             <span className="text-primary">{feature.icon}</span>
             </div>
             <h3 className="mx-auto text-sm">{feature.title}</h3>
