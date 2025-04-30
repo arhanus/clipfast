@@ -40,23 +40,21 @@ export function NavUser() {
   const { setUser } = useAuth();
   const { isMobile } = useSidebar()
   const router = useRouter()
-  const { data, error, isLoading } = useSWR('/api/get-user', () => 
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/get-user`, {
-      method: 'GET',
-      credentials: 'include',
+  const { data, error, isLoading } = useSWR('/api/get-user', () =>
+    axios.get(`${process.env.NEXT_PUBLIC_API_URL}/api/get-user`, {
+      withCredentials: true,
       headers: {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
       }
-    }).then(async (res) => {
-      if (!res.ok) {
+    }).then((res) => {
+      if (res.status !== 200) {
         router.push('/login');
       }
-      const data = await res.json();
-      setUser(data.user);
-      return data;
+      setUser(res.data.user);
+      return res.data;
     })
-  );  
+  );
 
   if (error) {
     console.error('User data error:', error);

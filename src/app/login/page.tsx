@@ -30,8 +30,6 @@ export default function Login() {
       setUser(response.user);
       setToken(response.token);
       
-      document.cookie = `sessionId=${response.token}; path=/; max-age=2592000; SameSite=Lax`;
-      
       toast({
         title: "Success!",
         description: "You have successfully logged in.",
@@ -53,8 +51,6 @@ export default function Login() {
       setUser(response.user);
       setToken(response.token);
       
-      document.cookie = `sessionId=${response.token}; path=/; max-age=2592000; SameSite=Lax`;
-      
       toast({
         title: "Account created!",
         description: "Your account has been created successfully.",
@@ -71,12 +67,14 @@ export default function Login() {
   const handleGoogleSignIn = async () => {
     try {
       setIsLoading(true);
+      // Sadece API URL'ine yönlendir
       window.location.href = `${process.env.NEXT_PUBLIC_API_URL}/api/login/google?callback=${window.location.origin}/dashboard`;
     } catch (error) {
       setError(getReadableErrorMessage(error as AuthError));
       setIsLoading(false);
     }
   };
+
 
   return (
     <div className="flex min-h-[calc(100vh-70px)] items-center justify-center p-4">
