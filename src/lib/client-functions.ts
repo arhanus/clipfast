@@ -1,5 +1,6 @@
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 import { v4 as uuidv4 } from 'uuid';
+
 export const uploadVideo = async (
   file: File,
   folderName: string
@@ -12,9 +13,12 @@ export const uploadVideo = async (
         folderName,
         fileName,
         fileType: file.type,
+      },
+      {
+        withCredentials: true,
       }
     );
-
+    console.log('FileType', file.type)
     const uploadUrl = sessionInitiationResponse.data.url;
     const CHUNK_SIZE = 10 * 1024 * 1024; // 10MB chunks
     const totalSize = file.size;
@@ -26,17 +30,29 @@ export const uploadVideo = async (
 
     console.log("Starting upload...");
     console.log(`Total file size: ${formatBytes(totalSize)}MB`);
+    console.log("Upload URL:", uploadUrl);
+
+    // İlk olarak OPTIONS request gönder
+    await axios.options(uploadUrl, {
+      headers: {
+        'Origin': window.location.origin,
+        'Access-Control-Request-Method': 'PUT',
+        'Access-Control-Request-Headers': 'Content-Type,Content-Range'
+      }
+    });
 
     while (start < totalSize) {
       const end = Math.min(start + CHUNK_SIZE, totalSize);
       const chunk = file.slice(start, end);
-      const currentChunkSize = end - start;
+      const contentRange = `bytes ${start}-${end - 1}/${totalSize}`;
 
       try {
+        console.log(`Uploading chunk with range: ${contentRange}`);
         const response = await axios.put(uploadUrl, chunk, {
           headers: {
-            "Content-Type": file.type,
-            "Content-Range": `bytes ${start}-${end - 1}/${totalSize}`,
+            'Content-Type': file.type,
+            'Content-Range': contentRange,
+            'x-goog-resumable': 'start'
           },
           maxBodyLength: Infinity,
           maxContentLength: Infinity,
@@ -46,43 +62,40 @@ export const uploadVideo = async (
           onUploadProgress: (progressEvent) => {
             const currentChunkProgress = progressEvent.loaded;
             const currentProgress = start + currentChunkProgress;
-
-            // Toplam ilerleme yüzdesi
-            const totalProgress = Math.round(
-              (currentProgress / totalSize) * 100
-            );
-
-            // Mevcut chunk ilerleme yüzdesi
-            const chunkProgress = Math.round(
-              (currentChunkProgress / currentChunkSize) * 100
-            );
-
-            console.log(`Current chunk: ${chunkProgress}%`);
-            console.log(
-              `Progress: ${totalProgress}% (${formatBytes(
-                currentProgress
-              )}MB / ${formatBytes(totalSize)}MB)`
-            );
+            const totalProgress = Math.round((currentProgress / totalSize) * 100);
+            
+            console.log(`Upload Progress: ${totalProgress}%`);
           },
         });
 
         if (response.status === 308) {
+          // Başarılı chunk upload, devam et
           start = end;
-          console.log(`Chunk uploaded successfully. Starting next chunk...`);
+          console.log(`Chunk uploaded successfully. Next chunk starting at byte ${start}`);
         } else if (response.status === 200) {
+          // Upload tamamlandı
           console.log("Upload completed successfully!");
-          break;
+          return {
+            success: true,
+            url: `https://storage.googleapis.com/clipfast/${folderName}/${fileName}`,
+          };
         }
       } catch (error) {
-        if (axios.isAxiosError(error) && error.response?.status === 308) {
-          start = end;
-          continue;
+        if (error instanceof AxiosError) {
+          console.error("Chunk upload error:", error.response?.data || error.message);
+          console.error("Status code:", error.response?.status);
+          console.error("Headers:", error.response?.headers);
+          
+          if (error.response?.status === 308) {
+            // 308 durumu başarılı, devam et
+            start = end;
+            continue;
+          }
         }
-        console.error("Upload error:", error);
         throw error;
       }
     }
-    
+
     return {
       success: true,
       url: `https://storage.googleapis.com/clipfast/${folderName}/${fileName}`,

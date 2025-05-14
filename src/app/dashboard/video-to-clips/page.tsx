@@ -293,7 +293,7 @@ export default function VideoToClip() {
             {currentStep === 3 && <ChooseClips clips={clips} />}
 
             <div
-              className={`flex items-center justify-between mx-auto mt-10 gap-4 w-full max-w-7xl`}
+              className={`flex items-center justify-between mx-auto gap-4 w-full max-w-7xl`}
             >
               {currentStep > 1 && (
                 <Button

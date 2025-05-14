@@ -3,18 +3,17 @@ import type { NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
   
-  const sessionId = request.cookies.get('sessionId')?.value;
-  const oauthSession = request.cookies.get('session')?.value;
+  const token = request.cookies.get('token')?.value;
 
   const isAuthPage = request.nextUrl.pathname.startsWith('/login');
   const isHomePage = request.nextUrl.pathname === '/';
   const isPricingPage = request.nextUrl.pathname === '/pricing';
     
-  if (!sessionId && !oauthSession && !isHomePage && !isAuthPage && !isPricingPage) {
+  if (!token && !isHomePage && !isAuthPage && !isPricingPage) {
     return NextResponse.redirect(new URL('/login', request.url)); 
   }
 
-  if ((sessionId || oauthSession) && isAuthPage) {
+  if (token && isAuthPage) {
     return NextResponse.redirect(new URL('/dashboard', request.url));
     
   }

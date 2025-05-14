@@ -163,7 +163,7 @@ export default function AutoCaptions() {
   };
 
   return (
-    <div className="w-full p-4 min-h-[calc(100vh-70px)]">
+    <div className="w-full px-4 min-h-[calc(100vh-70px)]">
       <Stepper currentStep={currentStep} STEPS={STEPS} />
       
       {loading ? (
@@ -174,7 +174,7 @@ export default function AutoCaptions() {
           {currentStep === 2 && <ChooseFont />}
           {currentStep === 3 && <OutputVideo outputVideo={outputVideo} />}
 
-          <div className="flex justify-between mt-10 w-full max-w-7xl mx-auto">
+          <div className="flex justify-between w-full max-w-7xl mx-auto">
             {currentStep > 1 && (
               <Button onClick={prevStep} variant="outline" className="w-40">
                 Back

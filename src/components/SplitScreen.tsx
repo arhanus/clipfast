@@ -211,7 +211,7 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
           {currentStep === 4 && <OutputVideo outputVideo={outputVideo} />}
 
           {/* Navigation Buttons */}
-          <div className="flex justify-between mt-10 w-full max-w-7xl mx-auto">
+          <div className="flex justify-between w-full max-w-7xl mx-auto">
             {currentStep > 1 && (
               <Button className="w-40" onClick={goPrevStep} variant={"outline"}>
                 Back

@@ -250,13 +250,13 @@ export default function ChooseFont() {
     <div
       className={`${LuckiestGuy.variable} ${Anton.variable} ${Gabarito.variable} ${JosefinSans.variable} ${Roboto.variable} ${Poppins.variable} ${Montserrat.variable} ${Rubik.variable} h-full`}
     >
-      <div className="flex flex-col lg:flex-row w-full max-w-7xl mx-auto gap-8">
+      <div className="flex flex-col lg:flex-row w-full max-w-7xl mx-auto gap-4 p-4 mb-4 bg-sidebar rounded-md border">
         {/* Sol Taraf - Ayarlar */}
-        <div className="w-full max-h-[60vh] overflow-y-auto">
-          <div className="space-y-6 pr-4">
+        <div className="w-full max-h-[55vh] overflow-y-auto">
+          <div className="space-y-4 pr-4">
             {/* Font Family */}
             <div className="w-full">
-              <h3 className="font-semibold text-primary mb-4">Font Family</h3>
+              <h3 className="font-semibold text-primary mb-2">Font Family</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {FONT_OPTIONS.map((font) => (
                   <button
@@ -284,7 +284,7 @@ export default function ChooseFont() {
 
             {/* Text Appearance */}
             <div className="w-full">
-              <h3 className="font-semibold text-primary mb-4">Text Appearance</h3>
+              <h3 className="font-semibold text-primary mb-2">Text Appearance</h3>
               <div className="flex flex-col gap-4">
                 {/* Font Size Slider */}
                 <div className="space-y-2 w-full">
@@ -536,9 +536,7 @@ export default function ChooseFont() {
 
             {/* Text Decoration */}
             <div className="w-full">
-              <h3 className="font-semibold text-primary mb-4">
-                Text Decoration
-              </h3>
+              <h3 className="font-semibold text-primary mb-2">Text Decoration</h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
                 <div className="flex items-center gap-2">
                   <Switch
@@ -591,9 +589,9 @@ export default function ChooseFont() {
             
             <hr className="w-full" />
             
-            {/* Text Effects - Taşınan özelliklerle birlikte */}
+            {/* Text Effects */}
             <div className="w-full">
-              <h3 className="font-semibold text-primary mb-4">Text Effects</h3>
+              <h3 className="font-semibold text-primary mb-2">Text Effects</h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 {/* Shadow */}
                 <div className="flex items-center gap-2">
@@ -660,9 +658,7 @@ export default function ChooseFont() {
 
             {/* Text Placement */}
             <div className="w-full">
-              <h3 className="font-semibold text-primary mb-4">
-                Text Placement
-              </h3>
+              <h3 className="font-semibold text-primary mb-2">Text Placement</h3>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {TEXT_PLACEMENTS.map((placement) => (
                   <button
@@ -683,11 +679,8 @@ export default function ChooseFont() {
         </div>
 
         {/* Sağ Taraf - Preview */}
-        <div
-          className="w-full h-full lg:w-1/3 flex flex-col items-center justify-center"
-        >
-          <h1 className="text-lg font-bold text-center mb-4 text-primary">Preview</h1>
-          <div className="w-full max-w-[300px]">
+        <div className="w-full h-full lg:w-1/3 flex flex-col items-center justify-center">
+          <div className="w-full max-w-[250px]">
             <div className="w-full aspect-[9/16] border-4 border-zinc-800 rounded-[1.75rem] relative overflow-hidden">
               {/* İnce Çerçeve */}
               <div className="absolute inset-0 border border-zinc-800 rounded-[1.5rem]" />

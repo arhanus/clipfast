@@ -5,8 +5,8 @@ const Stepper = ({ currentStep, STEPS }: {currentStep:number, STEPS: Step[]}) =>
   const circleWidth = 40; // w-10 = 40px
   
   return (
-    <div className="w-full max-w-7xl mx-auto">
-      <div className="mb-16 mt-4">
+    <div className="w-full max-w-7xl mx-auto bg-sidebar rounded-md border">
+      <div className="p-4">
         <div className="flex justify-between items-center relative w-full right-5">
           {STEPS.map((step) => (
             <div 

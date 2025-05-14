@@ -20,7 +20,7 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
-  const { setUser, setToken } = useAuth();
+  const { setUser } = useAuth();
 
   const handleEmailSignIn = async (email: string, password: string) => {
     try {
@@ -28,7 +28,7 @@ export default function Login() {
       const response = await loginUser(email, password);
       
       setUser(response.user);
-      setToken(response.token);
+      
       
       toast({
         title: "Success!",
@@ -49,7 +49,6 @@ export default function Login() {
       const response = await registerUser(email, password, name);
       
       setUser(response.user);
-      setToken(response.token);
       
       toast({
         title: "Account created!",

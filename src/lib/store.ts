@@ -98,9 +98,7 @@ interface User {
 
 interface AuthState {
   user: User | null;
-  token: string | null;
   setUser: (user: User | null) => void;
-  setToken: (token: string | null) => void;
   logout: () => void;
 }
 
@@ -265,11 +263,9 @@ export const useVoice = create<VoiceState>((set) => ({
 
 export const useAuth = create<AuthState>((set) => ({
   user: null,
-  token: null,
   name: null,
   credits: 0,
   plan: null,
   setUser: (user) => set({ user }),
-  setToken: (token) => set({ token }),
-  logout: () => set({ user: null, token: null })
+  logout: () => set({ user: null })
 }));
