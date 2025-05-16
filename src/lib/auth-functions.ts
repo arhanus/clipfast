@@ -14,7 +14,10 @@ import Cookies from 'js-cookie';
 // API için axios instance'ı oluştur
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
-  withCredentials: true
+  withCredentials: true, // CORS için gerekli
+  headers: {
+    'Content-Type': 'application/json',
+  }
 });
 
 async function exchangeTokenAndSetCookie(user: User) {
@@ -26,7 +29,12 @@ async function exchangeTokenAndSetCookie(user: User) {
     const { token } = data;
     
     // JWT'yi cookie'ye kaydet
-    Cookies.set('token', token);
+    Cookies.set('token', token, {
+      domain: process.env.NODE_ENV === 'production' ? '.vercel.app' : 'localhost', // Ana domain'i belirt
+      path: '/',
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict'
+    });
     
     // API instance'ına default Authorization header'ı ekle
     api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
@@ -35,6 +43,26 @@ async function exchangeTokenAndSetCookie(user: User) {
     throw error;
   }
 }
+
+// API isteklerinde hata olursa token'ı yenile
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    if (error.response?.status === 401 && auth.currentUser) {
+      try {
+        // Token'ı yenile
+        await exchangeTokenAndSetCookie(auth.currentUser);
+        // Başarısız olan isteği tekrar dene
+        return api(error.config);
+      } catch (refreshError) {
+        // Token yenileme başarısız olursa çıkış yap
+        await logoutUser();
+        throw refreshError;
+      }
+    }
+    throw error;
+  }
+);
 
 interface AuthResponse {
   success: boolean;
@@ -85,11 +113,16 @@ export async function logoutUser(): Promise<void> {
   try {
     await firebaseSignOut(auth);
     
-    // Kendi token'ımızı ve header'ı temizle
-    Cookies.remove('token', { path: '/' });
+    // Cookie'yi temizle
+    Cookies.remove('token', {
+      domain: process.env.NODE_ENV === 'production' ? '.vercel.app' : 'localhost',
+      path: '/'
+    });
+    
+    // API header'ını temizle
     delete api.defaults.headers.common['Authorization'];
-
-    // Sayfayı yeniden yükle - bu tüm oturum cookie'lerini temizleyecek
+    
+    // Sayfayı yeniden yükle
     window.location.reload();
   } catch (error) {
     console.error('Logout error:', error);
