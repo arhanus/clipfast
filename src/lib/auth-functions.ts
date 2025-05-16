@@ -29,6 +29,11 @@ export async function loginUser(email: string, password: string): Promise<AuthRe
       throw new Error(data.error || 'Login failed');
     }
 
+    // Set token cookie on successful login
+    if (data.token) {
+      document.cookie = `token=${data.token}; path=/; secure; samesite=strict`;
+    }
+
     return data;
   } catch (error) {
     console.error('Login error:', error);
@@ -51,6 +56,11 @@ export async function registerUser(email: string, password: string, name: string
 
     if (!data.success) {
       throw new Error(data.error || 'Registration failed');
+    }
+
+    // Set token cookie on successful login
+    if (data.token) {
+      document.cookie = `token=${data.token}; path=/; secure; samesite=strict`;
     }
 
     return data;

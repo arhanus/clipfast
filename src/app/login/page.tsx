@@ -34,9 +34,7 @@ export default function Login() {
         description: "You have successfully logged in.",
         className: "bg-green-500 text-zinc-800 border-green-600"
       });
-      setTimeout(() => {
-        router.push("/dashboard");
-      }, 1000);
+      router.push("/dashboard");
     } catch (error) {
       setError(getReadableErrorMessage(error as AuthError));
     } finally {
