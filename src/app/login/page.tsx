@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { LoginForm } from "@/components/login-form";
 import { useToast } from "@/hooks/use-toast";
-import { loginUser, registerUser } from "@/lib/auth-functions";
+import { loginUser, registerUser, signInWithGoogle, getUser } from "@/lib/auth-functions";
 import { useAuth } from "@/lib/store";
+import { auth } from "@/lib/firebase";
+import { onAuthStateChanged } from "firebase/auth";
 
 interface AuthError {
   message: string;
@@ -22,6 +24,24 @@ export default function Login() {
   const { toast } = useToast();
   const { setUser } = useAuth();
 
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (firebaseUser) {
+        try {
+          const userData = await getUser();
+          if (userData) {
+            setUser(userData);
+            router.push("/dashboard");
+          }
+        } catch (error) {
+          console.error("Error fetching user data:", error);
+        }
+      }
+    });
+
+    return () => unsubscribe();
+  }, [setUser, router]);
+
   const handleEmailSignIn = async (email: string, password: string) => {
     try {
       setIsLoading(true);
@@ -34,7 +54,6 @@ export default function Login() {
         description: "You have successfully logged in.",
         className: "bg-green-500 text-zinc-800 border-green-600"
       });
-      router.push("/dashboard");
     } catch (error) {
       setError(getReadableErrorMessage(error as AuthError));
     } finally {
@@ -54,7 +73,6 @@ export default function Login() {
         description: "Your account has been created successfully.",
         className: "bg-green-500 text-zinc-800 border-green-600"
       });
-      router.push("/dashboard");
     } catch (error) {
       setError(getReadableErrorMessage(error as AuthError));
     } finally {
@@ -65,14 +83,20 @@ export default function Login() {
   const handleGoogleSignIn = async () => {
     try {
       setIsLoading(true);
-      // Sadece API URL'ine yönlendir
-      window.location.href = `${process.env.NEXT_PUBLIC_API_URL}/api/login/google?callback=${window.location.origin}/dashboard`;
+      const response = await signInWithGoogle();
+      setUser(response.user);
+      
+      toast({
+        title: "Success!",
+        description: "You have successfully logged in with Google.",
+        className: "bg-green-500 text-zinc-800 border-green-600"
+      });
     } catch (error) {
       setError(getReadableErrorMessage(error as AuthError));
+    } finally {
       setIsLoading(false);
     }
   };
-
 
   return (
     <div className="flex min-h-[calc(100vh-70px)] items-center justify-center p-4">

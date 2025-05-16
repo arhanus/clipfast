@@ -1,8 +1,43 @@
+import { 
+  signInWithEmailAndPassword, 
+  createUserWithEmailAndPassword,
+  signInWithPopup,
+  signOut as firebaseSignOut,
+  getIdToken,
+  User
+} from 'firebase/auth';
+import { FirebaseError } from 'firebase/app';
+import { auth, googleProvider } from './firebase';
 import axios from 'axios';
+import Cookies from 'js-cookie';
+
+// API için axios instance'ı oluştur
+const api = axios.create({
+  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  withCredentials: true
+});
+
+async function exchangeTokenAndSetCookie(user: User) {
+  try {
+    const firebaseToken = await getIdToken(user, true);
+    
+    // Firebase token'ı ile backend'den JWT al
+    const { data } = await api.post('/api/auth/token', { firebaseToken });
+    const { token } = data;
+    
+    // JWT'yi cookie'ye kaydet
+    Cookies.set('token', token);
+    
+    // API instance'ına default Authorization header'ı ekle
+    api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+  } catch (error) {
+    console.error('Token exchange error:', error);
+    throw error;
+  }
+}
 
 interface AuthResponse {
   success: boolean;
-  token: string;
   user: {
     uid: string;
     email: string;
@@ -14,118 +49,88 @@ interface AuthResponse {
 
 export async function loginUser(email: string, password: string): Promise<AuthResponse> {
   try {
-    const { data } = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/login`, 
-      { email, password },
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        withCredentials: true
-      }
-    );
-
-    if (!data.success) {
-      throw new Error(data.error || 'Login failed');
-    }
-
-    // Set token cookie on successful login
-    if (data.token) {
-      document.cookie = `token=${data.token}; path=/; secure; samesite=strict`;
-    }
-
-    return data;
+    const { user } = await signInWithEmailAndPassword(auth, email, password);
+    await exchangeTokenAndSetCookie(user);
+    
+    // API'den kullanıcı bilgilerini al
+    const { data } = await api.get('/api/me');
+    return { success: true, user: data.user };
   } catch (error) {
     console.error('Login error:', error);
+    if (error instanceof FirebaseError) {
+      throw new Error(error.message || 'Login failed');
+    }
     throw error;
   }
 }
 
 export async function registerUser(email: string, password: string, name: string): Promise<AuthResponse> {
   try {
-    const { data } = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/register`,
-      { email, password, name },
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        withCredentials: true
-      }
-    );
-
-    if (!data.success) {
-      throw new Error(data.error || 'Registration failed');
-    }
-
-    // Set token cookie on successful login
-    if (data.token) {
-      document.cookie = `token=${data.token}; path=/; secure; samesite=strict`;
-    }
-
-    return data;
+    const { user } = await createUserWithEmailAndPassword(auth, email, password);
+    await exchangeTokenAndSetCookie(user);
+    
+    // API'ye kullanıcı bilgilerini gönder
+    const { data } = await api.post('/api/register', { name });
+    return { success: true, user: data.user };
   } catch (error) {
     console.error('Registration error:', error);
+    if (error instanceof FirebaseError) {
+      throw new Error(error.message || 'Registration failed');
+    }
     throw error;
   }
 }
 
-export async function logoutUser() {
+export async function logoutUser(): Promise<void> {
   try {
-    const { data } = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/logout`,
-      {},
-      {
-        headers: {
-          'Accept': 'application/json'
-        },
-        withCredentials: true
-      }
-    );
-
-    if (!data.success) {
-      throw new Error(data.error || 'Logout failed');
-    }
-
-    // Başarılı logout'ta local storage ve cookie'leri temizle
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('token');
-      document.cookie = 'token=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT';
-    }
+    await firebaseSignOut(auth);
     
-    return data;
+    // Kendi token'ımızı ve header'ı temizle
+    Cookies.remove('token', { path: '/' });
+    delete api.defaults.headers.common['Authorization'];
+
+    // Sayfayı yeniden yükle - bu tüm oturum cookie'lerini temizleyecek
+    window.location.reload();
   } catch (error) {
     console.error('Logout error:', error);
+    if (error instanceof FirebaseError) {
+      throw new Error(error.message || 'Logout failed');
+    }
     throw error;
   }
 }
 
-export async function getUser() {
+export async function signInWithGoogle(): Promise<AuthResponse> {
   try {
-    const { data } = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/api/get-user`, {
-      headers: {
-        'Accept': 'application/json'
-      },
-      withCredentials: true
-    });
-
-    if (!data.success) {
-      throw new Error(data.error || 'Failed to get user');
-    }
-
-    return {
-      name: data.user.name,
-      email: data.user.email,
-      credits: data.user.credits,
-      plan: data.user.plan
-    };
+    const { user } = await signInWithPopup(auth, googleProvider);
+    await exchangeTokenAndSetCookie(user);
+    
+    // API'den kullanıcı bilgilerini al
+    const { data } = await api.get('/api/me');
+    return { success: true, user: data.user };
   } catch (error) {
-    if (axios.isAxiosError(error) && error.response?.status === 401) {
-      if (typeof window !== 'undefined') {
-        localStorage.removeItem('token');
-        document.cookie = 'sessionId=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT';
-      }
+    console.error('Google sign in error:', error);
+    if (error instanceof FirebaseError) {
+      throw new Error(error.message || 'Google sign in failed');
     }
-    console.error('Get user error:', error);
     throw error;
+  }
+}
+
+export async function getUser(): Promise<AuthResponse['user'] | null> {
+  try {
+    const currentUser = auth.currentUser;
+    if (!currentUser) {
+      return null;
+    }
+
+    await exchangeTokenAndSetCookie(currentUser);
+    
+    // API'den kullanıcı bilgilerini al
+    const { data } = await api.get('/api/me');
+    return data.user;
+  } catch (error) {
+    console.error('Get user error:', error);
+    return null;
   }
 }
