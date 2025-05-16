@@ -24,7 +24,7 @@ export async function loginUser(email: string, password: string): Promise<AuthRe
         withCredentials: true
       }
     );
-
+    console.log(data);
     if (!data.success) {
       throw new Error(data.error || 'Login failed');
     }
