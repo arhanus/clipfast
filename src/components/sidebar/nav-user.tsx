@@ -43,10 +43,6 @@ export function NavUser() {
   const { data, error, isLoading } = useSWR('/api/get-user', () =>
     axios.get(`${process.env.NEXT_PUBLIC_API_URL}/api/get-user`, {
       withCredentials: true,
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-      }
     }).then((res) => {
       if (res.status !== 200) {
         router.push('/login');
