@@ -45,7 +45,7 @@ const DeleteAccount = ({ currentUsername }: DeleteAccountProps) => {
 
   return (
     <>
-      <Card className="border-destructive">
+      <Card className="border-destructive shadow-none bg-sidebar">
         <CardHeader>
           <CardTitle className="text-destructive">Delete Account</CardTitle>
           <CardDescription>Permanently delete your account and all associated data</CardDescription>

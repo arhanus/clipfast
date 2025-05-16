@@ -48,8 +48,8 @@ async function getUserData(userId: string): Promise<User | null> {
 // Client Component
 const AccountPageContent = ({ user }: { user: User }) => {
   return (
-    <div className="container mx-auto px-4">      
-      <div className="grid gap-8">
+    <div className="container mx-auto px-4 pb-4">      
+      <div className="grid gap-4">
         {/* Profile Information */}
         <ProfileInformation user={user} />
 

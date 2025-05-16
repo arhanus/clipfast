@@ -162,7 +162,7 @@ export const ChangePassword = () => {
   }
 
   return (
-    <Card className="bg-sidebar">
+    <Card className="bg-sidebar shadow-none">
       <CardHeader>
         <CardTitle>Security Settings</CardTitle>
         <CardDescription>Manage your account security</CardDescription>

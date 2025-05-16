@@ -24,7 +24,7 @@ export async function loginUser(email: string, password: string): Promise<AuthRe
         withCredentials: true
       }
     );
-    console.log(data);
+
     if (!data.success) {
       throw new Error(data.error || 'Login failed');
     }
@@ -63,7 +63,11 @@ export async function registerUser(email: string, password: string, name: string
 export async function logoutUser() {
   try {
     const { data } = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/logout`,
+      {},
       {
+        headers: {
+          'Accept': 'application/json'
+        },
         withCredentials: true
       }
     );
@@ -75,6 +79,7 @@ export async function logoutUser() {
     // Başarılı logout'ta local storage ve cookie'leri temizle
     if (typeof window !== 'undefined') {
       localStorage.removeItem('token');
+      document.cookie = 'token=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT';
     }
     
     return data;

@@ -42,7 +42,7 @@ export const ProfileInformation = ({ user }: ProfileInformationProps) => {
   }
 
   return (
-    <Card className="bg-sidebar">
+    <Card className="bg-sidebar shadow-none">
       <CardHeader>
         <CardTitle>Profile Information</CardTitle>
         <CardDescription>Update your account profile information</CardDescription>

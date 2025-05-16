@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LoginForm } from "@/components/login-form";
 import { useToast } from "@/hooks/use-toast";
-import { loginUser, registerUser, getUser } from "@/lib/auth-functions";
+import { loginUser, registerUser } from "@/lib/auth-functions";
 import { useAuth } from "@/lib/store";
 
 interface AuthError {
@@ -18,30 +18,9 @@ const getReadableErrorMessage = (error: AuthError) => {
 export default function Login() {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [shouldRedirect, setShouldRedirect] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
   const { setUser } = useAuth();
-
-  // Yönlendirme için useEffect
-  useEffect(() => {
-    if (shouldRedirect) {
-      const checkAuthAndRedirect = async () => {
-        try {
-          // getUser ile authentication durumunu kontrol et
-          const userData = await getUser();
-          if (userData) {
-            router.push("/dashboard");
-          }
-        } catch (error) {
-          console.error("Auth check failed:", error);
-          setShouldRedirect(false);
-        }
-      };
-
-      checkAuthAndRedirect();
-    }
-  }, [shouldRedirect, router]);
 
   const handleEmailSignIn = async (email: string, password: string) => {
     try {
@@ -55,9 +34,9 @@ export default function Login() {
         description: "You have successfully logged in.",
         className: "bg-green-500 text-zinc-800 border-green-600"
       });
-
-      // Yönlendirme için flag'i set et
-      setShouldRedirect(true);
+      setTimeout(() => {
+        router.push("/dashboard");
+      }, 1000);
     } catch (error) {
       setError(getReadableErrorMessage(error as AuthError));
     } finally {
@@ -77,9 +56,7 @@ export default function Login() {
         description: "Your account has been created successfully.",
         className: "bg-green-500 text-zinc-800 border-green-600"
       });
-
-      // Yönlendirme için flag'i set et
-      setShouldRedirect(true);
+      router.push("/dashboard");
     } catch (error) {
       setError(getReadableErrorMessage(error as AuthError));
     } finally {
@@ -97,6 +74,7 @@ export default function Login() {
       setIsLoading(false);
     }
   };
+
 
   return (
     <div className="flex min-h-[calc(100vh-70px)] items-center justify-center p-4">
