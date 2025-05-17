@@ -28,8 +28,10 @@ export default function Login() {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser) {
         try {
+          console.log("Firebase user detected in login page");
           const userData = await getUser();
           if (userData) {
+            console.log("User data retrieved, redirecting to dashboard");
             setUser(userData);
             router.push("/dashboard");
           }
@@ -45,8 +47,12 @@ export default function Login() {
   const handleEmailSignIn = async (email: string, password: string) => {
     try {
       setIsLoading(true);
+      setError("");
+      
+      console.log("Attempting login with email");
       const response = await loginUser(email, password);
       
+      console.log("Login successful, setting user data");
       setUser(response.user);
       
       toast({
@@ -54,7 +60,12 @@ export default function Login() {
         description: "You have successfully logged in.",
         className: "bg-green-500 text-zinc-800 border-green-600"
       });
+      
+      console.log("Redirecting to dashboard after login");
+      window.location.href = "/dashboard";
+      return;
     } catch (error) {
+      console.error("Login error in component:", error);
       setError(getReadableErrorMessage(error as AuthError));
     } finally {
       setIsLoading(false);
@@ -64,8 +75,12 @@ export default function Login() {
   const handleRegister = async (email: string, password: string, name: string) => {
     try {
       setIsLoading(true);
+      setError("");
+      
+      console.log("Attempting registration");
       const response = await registerUser(email, password, name);
       
+      console.log("Registration successful, setting user data");
       setUser(response.user);
       
       toast({
@@ -73,7 +88,12 @@ export default function Login() {
         description: "Your account has been created successfully.",
         className: "bg-green-500 text-zinc-800 border-green-600"
       });
+      
+      console.log("Redirecting to dashboard after registration");
+      window.location.href = "/dashboard";
+      return;
     } catch (error) {
+      console.error("Registration error in component:", error);
       setError(getReadableErrorMessage(error as AuthError));
     } finally {
       setIsLoading(false);
@@ -83,7 +103,12 @@ export default function Login() {
   const handleGoogleSignIn = async () => {
     try {
       setIsLoading(true);
+      setError("");
+      
+      console.log("Attempting Google sign in");
       const response = await signInWithGoogle();
+      
+      console.log("Google sign in successful, setting user data");
       setUser(response.user);
       
       toast({
@@ -91,7 +116,12 @@ export default function Login() {
         description: "You have successfully logged in with Google.",
         className: "bg-green-500 text-zinc-800 border-green-600"
       });
+      
+      console.log("Redirecting to dashboard after Google sign in");
+      window.location.href = "/dashboard";
+      return;
     } catch (error) {
+      console.error("Google sign in error in component:", error);
       setError(getReadableErrorMessage(error as AuthError));
     } finally {
       setIsLoading(false);

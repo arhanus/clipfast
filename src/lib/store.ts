@@ -263,9 +263,6 @@ export const useVoice = create<VoiceState>((set) => ({
 
 export const useAuth = create<AuthState>((set) => ({
   user: null,
-  name: null,
-  credits: 0,
-  plan: null,
   setUser: (user) => set({ user }),
   logout: () => set({ user: null })
 }));

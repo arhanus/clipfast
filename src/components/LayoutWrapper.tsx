@@ -8,13 +8,14 @@ import { Toaster } from "@/components/ui/toaster"
 import Footer from "./Footer";
 import Link from "next/link";
 import Image from "next/image";
+
 export default function LayoutWrapper({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const isDashboardPage = pathname.startsWith("/dashboard");
+  const isDashboardPage = pathname?.startsWith("/dashboard") ?? false;
   return (
     <>
       {!isDashboardPage ? (
