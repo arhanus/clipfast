@@ -29,10 +29,10 @@ export async function loginUser(email: string, password: string): Promise<AuthRe
       throw new Error(data.error || 'Login failed');
     }
 
-    // Set token cookie on successful login
-    if (data.token) {
-      document.cookie = `token=${data.token}; path=/; secure; samesite=strict`;
-    }
+  // Set token cookie on successful login
+  if (data.token) {
+    document.cookie = `token=${data.token}; path=/; secure; samesite=none; max-age=${7 * 24 * 60 * 60}`; // 7 gün
+  }
 
     return data;
   } catch (error) {
@@ -60,7 +60,7 @@ export async function registerUser(email: string, password: string, name: string
 
     // Set token cookie on successful login
     if (data.token) {
-      document.cookie = `token=${data.token}; path=/; secure; samesite=strict`;
+      document.cookie = `token=${data.token}; path=/; secure; samesite=none; max-age=${7 * 24 * 60 * 60}`; // 7 gün
     }
 
     return data;
