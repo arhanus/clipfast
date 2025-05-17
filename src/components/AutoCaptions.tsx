@@ -169,7 +169,7 @@ export default function AutoCaptions() {
       {loading ? (
         <Loading progress={progress} status={status} />
       ) : (
-        <div className="mt-8">
+        <div className="mt-4">
           {currentStep === 1 && <UploadClip maxGB={1024} maxDuration={180} />}
           {currentStep === 2 && <ChooseFont />}
           {currentStep === 3 && <OutputVideo outputVideo={outputVideo} />}

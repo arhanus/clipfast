@@ -250,7 +250,7 @@ export default function ChooseFont() {
     <div
       className={`${LuckiestGuy.variable} ${Anton.variable} ${Gabarito.variable} ${JosefinSans.variable} ${Roboto.variable} ${Poppins.variable} ${Montserrat.variable} ${Rubik.variable} h-full`}
     >
-      <div className="flex flex-col lg:flex-row w-full max-w-7xl mx-auto gap-4 p-4 mb-4 bg-sidebar rounded-md border">
+      <div className="flex flex-col lg:flex-row w-full max-w-7xl mx-auto gap-4 p-4 mt-4 mb-4 bg-sidebar rounded-md border">
         {/* Sol Taraf - Ayarlar */}
         <div className="w-full max-h-[55vh] overflow-y-auto">
           <div className="space-y-4 pr-4">
@@ -262,10 +262,10 @@ export default function ChooseFont() {
                   <button
                     key={font.value}
                     onClick={() => setFontFamily({ value: font.value })}
-                    className={`p-3 border rounded-lg transition-all ${
+                    className={`p-3 border rounded-lg transition-all dark:bg-muted dark:border-zinc-700 ${
                       fontFamily === font.value
-                        ? "border-primary bg-primary/10"
-                        : "hover:border-zinc-700"
+                        ? "border-primary bg-primary/30"
+                        : "dark:hover:border-zinc-700 hover:border-zinc-400"
                     }`}
                   >
                     <div
@@ -285,7 +285,7 @@ export default function ChooseFont() {
             {/* Text Appearance */}
             <div className="w-full">
               <h3 className="font-semibold text-primary mb-2">Text Appearance</h3>
-              <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-4 bg-white dark:bg-muted border dark:border-zinc-700 rounded-lg p-4">
                 {/* Font Size Slider */}
                 <div className="space-y-2 w-full">
                   <Label htmlFor="font-size">Font Size: {fontSize}px</Label>
@@ -535,14 +535,15 @@ export default function ChooseFont() {
             <hr className="w-full" />
 
             {/* Text Decoration */}
-            <div className="w-full">
+            <div className="w-full ">
               <h3 className="font-semibold text-primary mb-2">Text Decoration</h3>
-              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 bg-white dark:bg-muted border dark:border-zinc-700 rounded-lg p-4">
                 <div className="flex items-center gap-2">
                   <Switch
                     id="bold"
                     checked={isBold}
                     onCheckedChange={() => setIsBold(!isBold)}
+                    className="border dark:border-zinc-700"
                     disabled={fontFamily === "LuckiestGuy" || fontFamily === "Anton"}
                   />
                   <Label htmlFor="bold">Bold</Label>
@@ -554,6 +555,7 @@ export default function ChooseFont() {
                     id="uppercase"
                     checked={isUppercase}
                     onCheckedChange={() => setIsUppercase(!isUppercase)}
+                    className="border dark:border-zinc-700"
                   />
                   <Label htmlFor="uppercase">Uppercase</Label>
                 </div>
@@ -562,6 +564,7 @@ export default function ChooseFont() {
                     id="lowercase"
                     checked={isLowercase}
                     onCheckedChange={() => setIsLowercase(!isLowercase)}
+                    className="border dark:border-zinc-700"
                   />
                   <Label htmlFor="lowercase">Lowercase</Label>
                 </div>
@@ -571,6 +574,7 @@ export default function ChooseFont() {
                     id="oneWord"
                     checked={oneWord}
                     onCheckedChange={() => setOneWord(!oneWord)}
+                    className="border dark:border-zinc-700"
                   />
                   <Label htmlFor="oneWord">One Word at a Time</Label>
                 </div>
@@ -580,6 +584,7 @@ export default function ChooseFont() {
                     id="noCaptions"
                     checked={noCaptions}
                     onCheckedChange={() => setNoCaptions(!noCaptions)}
+                    className="border dark:border-zinc-700"
                   />
                   <Label htmlFor="noCaptions">No Captions</Label>
                 </div>
@@ -592,13 +597,14 @@ export default function ChooseFont() {
             {/* Text Effects */}
             <div className="w-full">
               <h3 className="font-semibold text-primary mb-2">Text Effects</h3>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 bg-white dark:bg-muted border dark:border-zinc-700 rounded-lg p-4">
                 {/* Shadow */}
                 <div className="flex items-center gap-2">
                   <Switch
                     id="shadow"
                     checked={textShadow}
                     onCheckedChange={() => setTextShadow(!textShadow)}
+                    className="border dark:border-zinc-700"
                   />
                   <Label htmlFor="shadow">Shadow</Label>
                 </div>
@@ -609,6 +615,7 @@ export default function ChooseFont() {
                     id="outline"
                     checked={textOutline}
                     onCheckedChange={() => setTextOutline(!textOutline)}
+                    className="border dark:border-zinc-700"
                   />
                   <Label htmlFor="outline">Outline</Label>
                 </div>
@@ -619,6 +626,7 @@ export default function ChooseFont() {
                     id="glow"
                     checked={textGlow}
                     onCheckedChange={() => setTextGlow(!textGlow)}
+                    className="border dark:border-zinc-700"
                   />
                   <Label htmlFor="glow">Glow</Label>
                 </div>
@@ -629,6 +637,7 @@ export default function ChooseFont() {
                     id="highlights"
                     checked={highlights}
                     onCheckedChange={() => setHighlights(!highlights)}
+                    className="border dark:border-zinc-700"
                   />
                   <Label htmlFor="highlights">Highlights</Label>
                 </div>
@@ -639,6 +648,7 @@ export default function ChooseFont() {
                     id="dynamic-highlights"
                     checked={dynamicHighlights}
                     onCheckedChange={() => setDynamicHighlights(!dynamicHighlights)}
+                    className="border dark:border-zinc-700"
                   />
                   <Label htmlFor="dynamic-highlights">Dynamic Highlights</Label>
                 </div>
@@ -649,6 +659,7 @@ export default function ChooseFont() {
                     id="scale"
                     checked={textScale}
                     onCheckedChange={() => setTextScale(!textScale)}
+                    className="border dark:border-zinc-700"
                   />
                   <Label htmlFor="scale">Scale</Label>
                 </div>
@@ -664,10 +675,10 @@ export default function ChooseFont() {
                   <button
                     key={placement.value}
                     onClick={() => setTextPlacement(placement.value)}
-                    className={`p-3 border rounded-lg transition-all ${
+                    className={`p-3 border rounded-lg transition-all dark:bg-muted dark:border-zinc-700 bg-white dark:bg-zinc-800 ${
                       textPlacement === placement.value
                         ? "border-primary bg-primary/10"
-                        : "hover:border-zinc-700"
+                        : "dark:hover:border-zinc-700 hover:border-zinc-400"
                     }`}
                   >
                     {placement.name}
@@ -681,9 +692,9 @@ export default function ChooseFont() {
         {/* Sağ Taraf - Preview */}
         <div className="w-full h-full lg:w-1/3 flex flex-col items-center justify-center">
           <div className="w-full max-w-[250px]">
-            <div className="w-full aspect-[9/16] border-4 border-zinc-800 rounded-[1.75rem] relative overflow-hidden">
+            <div className="w-full aspect-[9/16] border-2 border-zinc-800 dark:border-zinc-700 rounded-[1.75rem] relative overflow-hidden">
               {/* İnce Çerçeve */}
-              <div className="absolute inset-0 border border-zinc-800 rounded-[1.5rem]" />
+              <div className="absolute inset-0 border border-zinc-800 dark:border-zinc-700 rounded-[1rem]" />
 
               {/* İçerik */}
               <div className="absolute inset-0 flex flex-col">
@@ -692,7 +703,7 @@ export default function ChooseFont() {
                   autoPlay
                   loop
                   playsInline
-                  className="rounded-[1.5rem] w-full h-full object-cover absolute top-0 left-0 z-10"
+                  className="rounded-[1rem] w-full h-full object-cover absolute top-0 left-0 z-10"
                 >
                   <source 
                     src="https://storage.googleapis.com/clipfast/gameplays/previews/output.mp4" 

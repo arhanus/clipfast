@@ -17,7 +17,7 @@ export default function Page() {
   const currentStep = useStep((state) => state.step);
 
   return (
-    <div className="w-full p-4 min-h-[calc(100vh-70px)]">
+    <div className="w-full px-4 min-h-[calc(100vh-70px)] pb-4">
       <Stepper currentStep={currentStep} STEPS={STEPS}></Stepper>
       <NoSSRWrapper>
         <SplitScreen STEPS={STEPS} />

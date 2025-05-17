@@ -191,7 +191,7 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
   };
 
   return (
-    <div className="w-full h-full" suppressHydrationWarning>
+    <div className="w-full h-full mt-4" suppressHydrationWarning>
       {loading ? (
         <Loading progress={progress} status={status}/>
       ) : (

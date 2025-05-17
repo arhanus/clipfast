@@ -208,14 +208,14 @@ const VoiceoverStory = () => {
   };
 
   return (
-    <div className='w-full p-4 min-h-[calc(100vh-70px)]'>
+    <div className='w-full px-4 min-h-[calc(100vh-70px)]'>
       <Stepper currentStep={currentStep} STEPS={STEPS} />
       
       {loading && <Loading progress={progress} status={status}/>}
       
       <div className="w-full max-w-7xl mx-auto">
         {currentStep === 1 && (
-          <div className="mt-8">
+          <div className="mt-4 bg-sidebar border rounded-lg p-4">
             <h2 className="text-2xl font-bold">Enter Your Story Idea</h2>
             <div className="relative">
               <Controller
@@ -224,7 +224,7 @@ const VoiceoverStory = () => {
                 render={({ field }) => (
                   <Textarea 
                     placeholder='Topic of the story...' 
-                    className='min-h-64 max-h-64'
+                    className='min-h-64 max-h-64 bg-white dark:bg-muted border dark:border-zinc-700 rounded-lg mt-2'
                     maxLength={500}
                     {...field}
                     disabled={loading}

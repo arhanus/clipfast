@@ -112,14 +112,14 @@ export default function ChooseVoice({ onVoiceSelect }: ChooseVoiceProps) {
   };
 
   return (
-    <div className="w-full mx-auto ">
+    <div className="w-full mt-4 mx-auto bg-sidebar border rounded-lg p-4">
       <div className="relative mb-4">
         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
         <Input
           placeholder="Search name, tag, etc."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="pl-10"
+          className="pl-10 bg-muted border border-zinc-700 rounded-lg"
         />
       </div>
 
@@ -144,7 +144,7 @@ export default function ChooseVoice({ onVoiceSelect }: ChooseVoiceProps) {
           filteredVoices.map((voice) => (
             <div
               key={voice.voice_id}
-              className={`flex flex-col p-4 bg-card rounded-lg border transition-colors cursor-pointer ${
+              className={`flex flex-col p-4 bg-muted border border-zinc-700 rounded-lg transition-colors cursor-pointer ${
                 voiceId === voice.voice_id ? 'border-primary bg-primary/20' : 'hover:border-zinc-700'
               }`}
               onClick={() => handleSelect(voice.voice_id, voice.name || 'Unnamed Voice')}
@@ -154,7 +154,7 @@ export default function ChooseVoice({ onVoiceSelect }: ChooseVoiceProps) {
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="shrink-0 border"
+                  className={`shrink-0 border border-zinc-700 rounded-lg hover:bg-zinc-700 ${voiceId === voice.voice_id ? 'bg-zinc-800' : ''}`}
                   onClick={(e) => handlePlayPreview(e, voice.preview_url, voice.voice_id)}
                 >
                   {playingId === voice.voice_id ? (

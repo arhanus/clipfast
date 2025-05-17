@@ -37,10 +37,10 @@ const VideoTimeRange = ({ videoDuration }: VideoTimeRangeProps) => {
     const startTime = (values[0] / 100) * videoDuration;
     const endTime = (values[1] / 100) * videoDuration;
     setVideoDuration(startTime, endTime);
-  };
+  }
 
   return (
-    <div className="flex flex-col items-center px-4 pt-10 pb-4 bg-muted rounded-lg border-zinc-300 dark:border-zinc-700 border max-w-7xl w-full mx-auto mt-8">
+    <div className="flex flex-col items-center px-4 pt-10 pb-4 bg-muted rounded-lg border-zinc-300 dark:border-zinc-700 border max-w-7xl w-full mx-auto mb-4">
       <DualRangeSlider
         defaultValue={[0, 100]}
         value={timeRange}

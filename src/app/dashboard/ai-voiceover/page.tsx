@@ -127,13 +127,13 @@ const Page = () => {
   return (
     <div className='flex flex-col gap-4 mx-auto min-h-[calc(100vh-70px)]'>
       {loading && <Loading progress={progress} status={status}/>}
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 w-full max-w-7xl mx-auto p-4">
-        <div className='space-y-2'>
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 w-full max-w-7xl mx-auto px-4">
+        <div className='space-y-2 bg-sidebar border rounded-lg p-4'>
           <h2 className='text-lg font-semibold'>Choose Voice</h2>
           <Button
             type="button"
             variant="outline"
-            className="w-full justify-between"
+            className="w-full justify-between bg-white dark:bg-muted border dark:border-zinc-700"
             onClick={() => setVoiceDialogOpen(true)}
           >
             {selectedVoiceName || "Select a voice"}
@@ -141,7 +141,7 @@ const Page = () => {
           </Button>
 
           <Dialog open={voiceDialogOpen} onOpenChange={setVoiceDialogOpen}>
-            <DialogContent className="max-w-5xl max-h-[80vh] overflow-y-auto">
+            <DialogContent className="max-w-5xl max-h-[80vh] overflow-y-auto bg-sidebar border rounded-lg p-4">
               <DialogHeader>
                 <DialogTitle>Choose Voice</DialogTitle>
               </DialogHeader>
@@ -153,13 +153,13 @@ const Page = () => {
           </Dialog>
         </div>
 
-        <div className='space-y-2'>
+        <div className='space-y-2 bg-sidebar border rounded-lg p-4'>
           <h2 className='text-lg font-semibold'>Enter Text</h2>
           <div className="relative">
             <textarea
               placeholder="Enter text for voiceover..."
               maxLength={10000}
-              className="w-full min-h-[300px] resize-none py-2 px-3 rounded-md border border-input bg-background text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              className="w-full min-h-[300px] resize-none bg-white dark:bg-muted shadow-sm dark:border-zinc-700 py-2 px-3 rounded-md border border-input bg-background text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               {...register("text", { required: true , maxLength: {
                 value: 2000,
                 message: "Text cannot exceed 2000 characters"

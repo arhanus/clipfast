@@ -212,9 +212,9 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto flex flex-col gap-4 h-full pb-4 sm:mb-0">
+    <div className="w-full max-w-7xl mx-auto flex flex-col gap-4 h-full pb-4 mt-4 sm:mb-0">
       {/* URL input kısmı - 1/3 yükseklik */}
-      <div className="min-h-1/4 p-4 bg-muted border-zinc-300 dark:border-zinc-700 rounded-lg border">
+      <div className="min-h-1/4 p-4 bg-sidebar border rounded-lg">
         <div className="flex items-center gap-2 mb-2">
           <span className="text-zinc-400">Or paste a video URL</span>
         </div>
@@ -228,7 +228,7 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
             <Input
               type="url"
               placeholder="https://youtube.com/watch?v=..."
-              className="flex-1 bg-sidebar border py-3"
+              className="flex-1 bg-white dark:bg-muted border dark:border-zinc-700 py-3"
               {...field}
               value={youtubeVideoUrl || field.value}
               onChange={(e) => {
@@ -426,11 +426,11 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
       </div>
 
       {/* Drag & drop kısmı - 2/3 yükseklik */}
-      <div className="h-2/3 max-h-80">
+      <div className="h-2/3 max-h-80 bg-sidebar border rounded-lg p-4">
         <label
           htmlFor="video-upload"
           className={`relative ${youtubeVideoUrl ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} group h-full w-full flex flex-col items-center justify-center rounded-lg border-2 border-dashed transition-all duration-300 
-          ${video ? "border-none bg-muted overflow-hidden" : "border-zinc-300 dark:border-zinc-700 hover:border-zinc-400 bg-muted/30 hover:bg-zinc-200 dark:hover:bg-muted/50"}`}
+          ${video ? "border-none bg-muted dark:bg-muted overflow-hidden" : "border-zinc-300 dark:border-zinc-700 hover:border-zinc-400 bg-white dark:bg-muted hover:bg-zinc-50 dark:hover:bg-zinc-800"}`}
         >
           {video ? (
             <>
