@@ -257,12 +257,12 @@ export default function VideoToClip() {
   };
 
   return (
-    <div className="w-full px-4 min-h-[calc(100vh-70px)]">
+    <div className="w-full p-4 min-h-[calc(100vh-70px)]">
       <Stepper currentStep={currentStep} STEPS={STEPS} />
       {loading ? (
         <Loading progress={progress} status={status} />
       ) : (
-        <div className="w-full">
+        <div className="mt-8 w-full">
           <div className="flex flex-col justify-center w-full">
             {currentStep === 1 && (
               <>

@@ -135,9 +135,9 @@ export default function Page() {
   const promptLength = watch("prompt")?.length || 0
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 min-h-[calc(100vh-70px)] flex flex-col items-center">
+    <div className="w-full max-w-7xl mx-auto px-4 min-h-[calc(100vh-70px)] flex flex-col items-center pb-6">
       <div className="w-full">
-        <Card className="mb-4 border shadow-none bg-sidebar rounded-md">
+        <Card className="mb-8 border shadow-none bg-sidebar rounded-md">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-primary" />
@@ -164,7 +164,7 @@ export default function Page() {
                 <Textarea
                   id="prompt"
                   placeholder="A cinematic shot of a mountain landscape at sunset with dramatic lighting, 8k, hyper-detailed..."
-                  className="min-h-24 resize-none bg-white dark:bg-muted border dark:border-zinc-700"
+                  className="min-h-24 resize-none"
                   {...register("prompt", {
                     required: "Please enter a prompt",
                     maxLength: {
@@ -215,7 +215,7 @@ export default function Page() {
           </CardFooter>
         </Card>
           
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 bg-sidebar border rounded-lg p-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {/* Loading skeletons */}
           {isLoadingImages && (
             <>
