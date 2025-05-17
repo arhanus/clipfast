@@ -18,7 +18,7 @@ const tokenStorage = {
     if (typeof window === 'undefined') return null;
     
     // Önce localStorage'dan kontrol et
-    const token = localStorage.getItem('authToken');
+    const token = localStorage.getItem('token');
     if (token) return token;
     
     // Sonra cookie'den kontrol et
@@ -36,14 +36,14 @@ const tokenStorage = {
     if (typeof window === 'undefined') return;
     
     // Token'ı hem localStorage'a hem de cookie'ye kaydet
-    localStorage.setItem('authToken', token);
+    localStorage.setItem('token', token);
     document.cookie = `token=${token}; path=/; max-age=2592000`; // 30 gün
   },
   
   removeToken: (): void => {
     if (typeof window === 'undefined') return;
     
-    localStorage.removeItem('authToken');
+    localStorage.removeItem('token');
     document.cookie = 'token=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT';
   }
 };
@@ -98,7 +98,8 @@ export async function registerUser(email: string, password: string, name: string
       {
         headers: {
           'Content-Type': 'application/json',
-          'Accept': 'application/json'
+          'Accept': 'application/json',
+         
         }
       }
     );
