@@ -1,4 +1,4 @@
-import axios from 'axios';
+import api from './axios';
 
 interface AuthResponse {
   success: boolean;
@@ -48,24 +48,9 @@ const tokenStorage = {
   }
 };
 
-// API isteklerinde otomatik olarak token eklemek için axios instance oluştur
-const authAxios = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL,
-  withCredentials: true
-});
-
-// Her istekte token'ı header'a ekle
-authAxios.interceptors.request.use(config => {
-  const token = tokenStorage.getToken();
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
-
 export async function loginUser(email: string, password: string): Promise<AuthResponse> {
   try {
-    const { data } = await authAxios.post(`/api/login`, 
+    const { data } = await api.post(`/api/login`, 
       { email, password },
       {
         headers: {
@@ -93,13 +78,13 @@ export async function loginUser(email: string, password: string): Promise<AuthRe
 
 export async function registerUser(email: string, password: string, name: string): Promise<AuthResponse> {
   try {
-    const { data } = await authAxios.post(`/api/register`,
+    const { data } = await api.post(`/api/register`,
       { email, password, name },
       {
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
-         
+          
         }
       }
     );
@@ -122,7 +107,7 @@ export async function registerUser(email: string, password: string, name: string
 
 export async function logoutUser() {
   try {
-    const { data } = await authAxios.post(`/api/logout`,
+    const { data } = await api.post(`/api/logout`,
       {},
       {
         headers: {
@@ -147,7 +132,7 @@ export async function logoutUser() {
 
 export async function getUser() {
   try {
-    const { data } = await authAxios.get(`/api/get-user`, {
+    const { data } = await api.get(`/api/get-user`, {
       headers: {
         'Accept': 'application/json'
       }
@@ -164,9 +149,6 @@ export async function getUser() {
       plan: data.user.plan
     };
   } catch (error) {
-    if (axios.isAxiosError(error) && error.response?.status === 401) {
-      tokenStorage.removeToken();
-    }
     console.error('Get user error:', error);
     throw error;
   }

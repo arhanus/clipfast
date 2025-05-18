@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Button } from "./ui/button";
-import axios from "axios";
+import api from "@/lib/axios";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
-
+import { isAxiosError } from "axios";
 export const PaymentButton = ({ 
   planType, 
   loading,
@@ -31,7 +31,7 @@ export const PaymentButton = ({
       console.log('Plan type being sent:', planType);
       const lookup_key = planType;
       
-      const response = await axios.post(
+      const response = await api.post(
         `${process.env.NEXT_PUBLIC_API_URL}/api/payments/create-checkout-session`,
         {
           lookup_key,
@@ -52,7 +52,7 @@ export const PaymentButton = ({
         window.location.href = sessionUrl;
       }
     } catch (err) {
-      if (axios.isAxiosError(err)) {
+      if (isAxiosError(err)) {
         console.error('Axios error:', err.response?.data);
         if (err.response?.data.redirectUrl) {
           window.location.href = err.response.data.redirectUrl;

@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { Loader2 } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Card, CardContent } from '@/components/ui/card'
-import axios from 'axios'
+import api from '@/lib/axios'
 
 export default function AuthCallback() {
   const router = useRouter()
@@ -16,7 +16,7 @@ export default function AuthCallback() {
     const isNewUser = searchParams?.get('isNewUser') === 'true'
 
     // API'den kullanıcı bilgilerini al
-    axios.get(`${process.env.NEXT_PUBLIC_API_URL}/api/me`, {
+    api.get(`${process.env.NEXT_PUBLIC_API_URL}/api/me`, {
      withCredentials: true
     })
       .then(response => {

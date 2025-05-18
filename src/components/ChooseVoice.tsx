@@ -8,7 +8,7 @@ import { Badge } from "./ui/badge";
 import { Voice } from "elevenlabs/api";
 import { useVoice } from "@/lib/store";
 import { Skeleton } from "./ui/skeleton";
-import axios from "axios";
+import api from "@/lib/axios";
 
 interface ChooseVoiceProps {
   onVoiceSelect?: (id: string, name: string) => void;
@@ -32,7 +32,7 @@ export default function ChooseVoice({ onVoiceSelect }: ChooseVoiceProps) {
     const fetchAndCacheVoices = async () => {
       try {
         setLoading(true);
-        const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/get-voices`);
+        const res = await api.post(`${process.env.NEXT_PUBLIC_API_URL}/api/get-voices`);
         setVoices(res.data.voices);
         
         // Cache the voices and timestamp

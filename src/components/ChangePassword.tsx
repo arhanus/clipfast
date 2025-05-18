@@ -6,8 +6,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { useToast } from '@/components/ui/use-toast'
-import axios from 'axios'
-
+import api from '@/lib/axios'
+import { isAxiosError } from 'axios'
 // Password visibility toggle component
 const PasswordInput = ({ 
   id, 
@@ -114,7 +114,7 @@ export const ChangePassword = () => {
 
     try {
       // Verify current password with backend
-      const verifyResponse = await axios.post(
+      const verifyResponse = await api.post(
         `${process.env.NEXT_PUBLIC_API_URL}/api/user/verify-password`,
         { currentPassword },
         { withCredentials: true }
@@ -122,7 +122,7 @@ export const ChangePassword = () => {
 
       if (verifyResponse.status === 200) {
         // If password is correct, update to new password
-        await axios.put(
+        await api.put(
           `${process.env.NEXT_PUBLIC_API_URL}/api/user/update-password`,
           {
             currentPassword,
@@ -143,7 +143,7 @@ export const ChangePassword = () => {
       }
     } catch (error: unknown) {
       console.error('Error during password change:', error)
-      if (axios.isAxiosError(error) && error.response?.status === 401) {
+      if (isAxiosError(error) && error.response?.status === 401) {
         setErrors(prev => ({
           ...prev,
           currentPassword: 'Current password is incorrect'

@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { useToast } from '@/components/ui/use-toast'
-import axios from 'axios'
+import api from '@/lib/axios'
 
 interface ProfileInformationProps {
   user: {
@@ -25,7 +25,7 @@ export const ProfileInformation = ({ user }: ProfileInformationProps) => {
     setIsLoading(true)
 
     try {
-      await axios.put(`${process.env.NEXT_PUBLIC_API_URL}/api/user/update-name`, { newName: name }, {withCredentials: true})
+      await api.put(`${process.env.NEXT_PUBLIC_API_URL}/api/user/update-name`, { newName: name }, {withCredentials: true})
       toast({
         title: "Success",
         description: "Your name has been updated successfully.",

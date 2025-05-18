@@ -2,7 +2,7 @@
 import React from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card'
 import { Button } from './ui/button'
-import axios from 'axios'
+import api from '@/lib/axios'
 import { redirect } from 'next/navigation'
 import { toast } from './ui/use-toast'
 import {
@@ -27,7 +27,7 @@ const DeleteAccount = ({ currentUsername }: DeleteAccountProps) => {
     const handleDeleteAccount = async () => {
         setIsLoading(true)
         try {
-            const response = await axios.delete(`${process.env.NEXT_PUBLIC_API_URL}/api/user/delete-account`, {withCredentials: true}) 
+            const response = await api.delete(`${process.env.NEXT_PUBLIC_API_URL}/api/user/delete-account`, {withCredentials: true}) 
             if (response.status === 200) {
                 redirect('/login')
             }

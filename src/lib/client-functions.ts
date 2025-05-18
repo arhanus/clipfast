@@ -1,13 +1,13 @@
-import axios, { AxiosError } from "axios";
+import { AxiosError } from "axios";
 import { v4 as uuidv4 } from 'uuid';
-
+import api from "./axios";
 export const uploadVideo = async (
   file: File,
   folderName: string
 ) => {
   try {
     const fileName = uuidv4();
-    const sessionInitiationResponse = await axios.post(
+    const sessionInitiationResponse = await api.post(
       `${process.env.NEXT_PUBLIC_API_URL}/api/generate-signed-url`,
       {
         folderName,
@@ -33,7 +33,7 @@ export const uploadVideo = async (
     console.log("Upload URL:", uploadUrl);
 
     // İlk olarak OPTIONS request gönder
-    await axios.options(uploadUrl, {
+    await api.options(uploadUrl, {
       headers: {
         'Origin': window.location.origin,
         'Access-Control-Request-Method': 'PUT',
@@ -48,7 +48,7 @@ export const uploadVideo = async (
 
       try {
         console.log(`Uploading chunk with range: ${contentRange}`);
-        const response = await axios.put(uploadUrl, chunk, {
+        const response = await api.put(uploadUrl, chunk, {
           headers: {
             'Content-Type': file.type,
             'Content-Range': contentRange,

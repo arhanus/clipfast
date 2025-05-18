@@ -1,6 +1,6 @@
 'use client'
 import React, { useState, useEffect } from 'react'
-import axios from 'axios'
+import api from '@/lib/axios'
 import { Badge } from './ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog";
 import { Button } from "./ui/button";
@@ -46,11 +46,11 @@ const Projects = () => {
         return false;
       }
     };
-
+      
     useEffect(() => {
         const fetchProjects = async () => {
           try {
-            const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/api/get-projects`, {
+            const response = await api.get(`${process.env.NEXT_PUBLIC_API_URL}/api/get-projects`, {
               withCredentials: true
             });
             

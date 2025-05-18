@@ -11,7 +11,7 @@ import OutputVideo from "./Output";
 import { Step } from "@/lib/types";
 import UploadClip from "./UploadClip";
 import { uploadVideo } from "@/lib/client-functions";
-import axios from "axios";
+import api from "@/lib/axios";
 import { toast } from "@/hooks/use-toast";
 import Coins from "./Coins";
 import { io } from "socket.io-client";
@@ -116,7 +116,7 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
         console.error('Socket connection error:', error);
       });
 
-      const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/split-screen`, {
+      const response = await api.post(`${process.env.NEXT_PUBLIC_API_URL}/api/split-screen`, {
         userVideoUrl: videoUrlToUse,
         gameplayUrl: selectedGameplay,
         fontSettings: currentFontSettings,

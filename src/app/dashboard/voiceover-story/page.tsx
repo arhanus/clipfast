@@ -1,7 +1,7 @@
 "use client"
 import { Button } from '@/components/ui/button'
 import { Controller, useForm } from 'react-hook-form'
-import axios from 'axios'
+import api from '@/lib/axios'
 import Loading from '@/components/Loading'
 import { Step } from '@/lib/types'
 import Stepper from '@/components/Stepper'
@@ -131,7 +131,7 @@ const VoiceoverStory = () => {
         
         // API isteği
         console.log("Sending API request...");
-        const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/voiceover-story`, {
+        const response = await api.post(`${process.env.NEXT_PUBLIC_API_URL}/api/voiceover-story`, {
           storyIdea: storyInput,
           fontSettings: currentFontSettings,
           voiceId: voiceId

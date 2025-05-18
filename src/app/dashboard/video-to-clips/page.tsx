@@ -10,7 +10,7 @@ import ChooseFont from "@/components/ChooseFont";
 import Loading from "@/components/Loading";
 import ChooseClips from "@/components/ChooseClips";
 import { uploadVideo } from "@/lib/client-functions";
-import axios from "axios";
+import api from "@/lib/axios";
 import UploadClip from "@/components/UploadClip";
 import { toast } from "@/hooks/use-toast";
 import Coins from "@/components/Coins";
@@ -171,7 +171,7 @@ export default function VideoToClip() {
           console.error('Socket connection error:', error);
         });
       // Önce video analizi yap ve sahne değişimlerini al
-      const response = await axios.post(
+      const response = await api.post(
         `${process.env.NEXT_PUBLIC_API_URL}/api/video-to-clips`,
         {
           videoUrl,

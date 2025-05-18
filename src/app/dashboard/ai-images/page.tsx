@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Download, Loader2, Sparkles, Zap } from "lucide-react"
 import { useForm } from "react-hook-form"
-import axios from "axios"
+import api from "@/lib/axios"
 import { toast } from "@/hooks/use-toast"
 import Coins from "@/components/Coins"
 import { useLoading } from "@/lib/store"
@@ -78,7 +78,7 @@ export default function Page() {
         setImagesArray(prev => prev.filter(url => url !== "loading"))
       })
 
-      const response = await axios.post(
+      const response = await api.post(
         `${process.env.NEXT_PUBLIC_API_URL}/api/generate-image`,
         { prompt: data.prompt },
         { withCredentials: true },

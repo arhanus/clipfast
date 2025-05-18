@@ -9,7 +9,7 @@ import Loading from '@/components/Loading';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import ChooseVoice from "@/components/ChooseVoice";
 import { toast } from "@/hooks/use-toast"
-import axios from "axios";
+import api from "@/lib/axios";
 import Coins from "@/components/Coins";
 import { io } from "socket.io-client";
 
@@ -80,7 +80,7 @@ const Page = () => {
     }); 
 
     try {      
-      const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generate-voiceover`, {
+      const response = await api.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generate-voiceover`, {
         text: data.text,
         voiceId: data.voiceId
       }, {
