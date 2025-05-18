@@ -40,7 +40,7 @@ export function NavUser() {
   const { setUser } = useAuth();
   const { isMobile } = useSidebar()
   const router = useRouter()
-  const token = localStorage.getItem('token');
+  const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
   const { data, error, isLoading } = useSWR('/api/get-user', () =>
     axios.get(`${process.env.NEXT_PUBLIC_API_URL}/api/get-user`, {
       withCredentials: true,
