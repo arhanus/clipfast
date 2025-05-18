@@ -35,9 +35,9 @@ export default function Page() {
   const status = useLoading((state) => state.status)
 
   const { data: userImages, isLoading: isLoadingImages } = useSWR('/api/user-images', () =>
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/user-images`, {
-      credentials: 'include'
-    }).then(res => res.json())
+    api.get(`${process.env.NEXT_PUBLIC_API_URL}/api/user-images`, {
+      withCredentials: true,
+    }).then(res => res.data)
   )
 
   useEffect(() => {
