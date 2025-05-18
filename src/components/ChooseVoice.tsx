@@ -64,12 +64,23 @@ export default function ChooseVoice({ onVoiceSelect }: ChooseVoiceProps) {
     };
   }, []);
 
-  // Memoize filtered voices
+  // Add text formatting helper
+  const formatText = (text: string) => {
+    return text
+      .split('_')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(' ');
+  };
+
+  // Update filtered voices logic
   const filteredVoices = useMemo(() => {
+    const searchTerm = search.toLowerCase();
     return voices.filter(voice => 
-      voice.name?.toLowerCase().includes(search.toLowerCase()) ||
-      voice.labels?.accent?.toLowerCase().includes(search.toLowerCase()) ||
-      voice.labels?.description?.toLowerCase().includes(search.toLowerCase())
+      voice.name?.toLowerCase().includes(searchTerm) ||
+      voice.labels?.accent?.toLowerCase().includes(searchTerm) ||
+      voice.labels?.description?.toLowerCase().includes(searchTerm) ||
+      voice.labels?.gender?.toLowerCase().includes(searchTerm) ||
+      voice.labels?.age?.toLowerCase().includes(searchTerm)
     );
   }, [search, voices]);
 
@@ -119,7 +130,7 @@ export default function ChooseVoice({ onVoiceSelect }: ChooseVoiceProps) {
           placeholder="Search name, tag, etc."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="pl-10 bg-muted border border-zinc-700 rounded-lg"
+          className="pl-10 bg-white dark:bg-zinc-800 shadow-sm border dark:border-zinc-700 rounded-lg"
         />
       </div>
 
@@ -144,8 +155,8 @@ export default function ChooseVoice({ onVoiceSelect }: ChooseVoiceProps) {
           filteredVoices.map((voice) => (
             <div
               key={voice.voice_id}
-              className={`flex flex-col p-4 bg-muted border border-zinc-700 rounded-lg transition-colors cursor-pointer ${
-                voiceId === voice.voice_id ? 'border-primary bg-primary/20' : 'hover:border-zinc-700'
+              className={`flex flex-col p-4 bg-muted border dark:border-zinc-700 rounded-lg transition-colors cursor-pointer ${
+                voiceId === voice.voice_id ? 'dark:border-primary/50 border-primary/50 bg-primary/20' : ''
               }`}
               onClick={() => handleSelect(voice.voice_id, voice.name || 'Unnamed Voice')}
             >
@@ -154,7 +165,7 @@ export default function ChooseVoice({ onVoiceSelect }: ChooseVoiceProps) {
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className={`shrink-0 border border-zinc-700 rounded-lg hover:bg-zinc-700 ${voiceId === voice.voice_id ? 'bg-zinc-800' : ''}`}
+                  className={`shrink-0 border dark:border-zinc-700 rounded-lg hover:bg-zinc-200 dark:hover:bg-zinc-700 ${voiceId === voice.voice_id ? 'bg-primary/30 border-primary/50 hover:bg-primary/20 dark:bg-primary/20 dark:border-primary/50 dark:hover:bg-primary/30' : ''}`}
                   onClick={(e) => handlePlayPreview(e, voice.preview_url, voice.voice_id)}
                 >
                   {playingId === voice.voice_id ? (
@@ -175,13 +186,15 @@ export default function ChooseVoice({ onVoiceSelect }: ChooseVoiceProps) {
 
               <div className="flex flex-wrap gap-1 mt-auto">
                 {voice.labels?.accent && (
-                  <Badge className="bg-primary/90 hover:bg-primary/80">{voice.labels.accent.charAt(0).toUpperCase() + voice.labels.accent.slice(1)}</Badge>
+                  <Badge className="bg-primary/90 hover:bg-primary/80">{formatText(voice.labels.accent)}</Badge>
                 )}
                 {voice.labels?.age && (
-                  <Badge className="bg-indigo-500/90 hover:bg-indigo-500/80">{voice.labels.age.charAt(0).toUpperCase() + voice.labels.age.slice(1)}</Badge>
+                  <Badge className="bg-indigo-500/90 hover:bg-indigo-500/80">{formatText(voice.labels.age)}</Badge>
                 )}
                 {voice.labels?.gender && (
-                  <Badge className={`${voice.labels.gender === 'male' ? 'bg-blue-500/90 hover:bg-blue-500/80' : 'bg-pink-500/90 hover:bg-pink-500/80'}`}>{voice.labels.gender.charAt(0).toUpperCase() + voice.labels.gender.slice(1)}</Badge>
+                  <Badge className={`${voice.labels.gender === 'male' ? 'bg-blue-500/90 hover:bg-blue-500/80' : 'bg-pink-500/90 hover:bg-pink-500/80'}`}>
+                    {formatText(voice.labels.gender)}
+                  </Badge>
                 )}
               </div>
             </div>
