@@ -84,7 +84,6 @@ export async function registerUser(email: string, password: string, name: string
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
-          
         }
       }
     );

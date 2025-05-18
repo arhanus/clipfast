@@ -1,12 +1,12 @@
 import React from 'react'
-import api from '@/lib/axios'
+import axios from 'axios'
 import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { ProfileInformation } from '@/components/ProfileInformation'
 import { ChangePassword } from '@/components/ChangePassword'
 import DeleteAccount from '@/components/DeleteAccount'
-import { isAxiosError } from 'axios'
+
 interface User {
   id: string | number
   name: string
@@ -24,7 +24,7 @@ async function getUserData(userId: string): Promise<User | null> {
   try {
     const cookieStore = await cookies()
     const cookieString = cookieStore.toString()
-    const response = await api.get(`${process.env.NEXT_PUBLIC_API_URL}/api/get-user`, {
+    const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/api/get-user`, {
       headers: { 
         Cookie: cookieString
       }
@@ -38,7 +38,7 @@ async function getUserData(userId: string): Promise<User | null> {
 
     return user;
   } catch (error) {
-    if (isAxiosError(error) && error.response?.status === 401) {
+    if (axios.isAxiosError(error) && error.response?.status === 401) {
       redirect('/login');
     }
     return null;

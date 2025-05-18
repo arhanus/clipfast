@@ -214,7 +214,7 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
   return (
     <div className="w-full max-w-7xl mx-auto flex flex-col gap-4 h-full pb-4 sm:mb-0">
       {/* URL input kısmı - 1/3 yükseklik */}
-      <div className="min-h-1/4 p-4 bg-muted border-zinc-300 dark:border-zinc-700 rounded-lg border">
+      <div className="min-h-1/4 p-4 bg-sidebar dark:border-zinc-700 rounded-lg border">
         <div className="flex items-center gap-2 mb-2">
           <span className="text-zinc-400">Or paste a video URL</span>
         </div>
