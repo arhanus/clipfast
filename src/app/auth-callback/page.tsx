@@ -41,7 +41,7 @@ export default function AuthCallback() {
         description: error,
         variant: "destructive"
       });
-      router.push('/login');
+      router.push(`/auth/error?error=${encodeURIComponent(error)}`);
       return;
     }
 
