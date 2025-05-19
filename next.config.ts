@@ -17,6 +17,23 @@ const nextConfig = {
           },
         ],
       },
+      {
+        source: '/auth-callback',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'no-store, must-revalidate',
+          },
+        ],
+      },
+    ];
+  },
+  async rewrites() {
+    return [
+      {
+        source: '/auth-callback',
+        destination: '/auth-callback',
+      },
     ];
   },
 }

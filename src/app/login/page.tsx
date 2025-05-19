@@ -65,7 +65,12 @@ export default function Login() {
       console.log('=== Google Sign In Process Started ===');
       setIsLoading(true);
       
-      const callbackUrl = encodeURIComponent(`${window.location.origin}/auth-callback`);
+      // Production ve development için farklı callback URL'leri
+      const isProduction = process.env.NODE_ENV === 'production';
+      const callbackUrl = isProduction 
+        ? encodeURIComponent('https://clipfast.vercel.app/auth-callback')
+        : encodeURIComponent(`${window.location.origin}/auth-callback`);
+      
       const redirectUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/login/google?callback=${callbackUrl}`;
       
       console.log('Current Origin:', window.location.origin);
