@@ -77,6 +77,7 @@ export default function Login() {
       console.log('Callback URL:', callbackUrl);
       console.log('Full Redirect URL:', redirectUrl);
       console.log('API URL:', process.env.NEXT_PUBLIC_API_URL);
+      console.log('Is Production:', isProduction);
       
       // Redirect öncesi son kontrol
       console.log('Redirecting to:', redirectUrl);

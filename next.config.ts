@@ -28,11 +28,12 @@ const nextConfig = {
       },
     ];
   },
-  async rewrites() {
+  async redirects() {
     return [
       {
         source: '/auth-callback',
         destination: '/auth-callback',
+        permanent: false,
       },
     ];
   },
