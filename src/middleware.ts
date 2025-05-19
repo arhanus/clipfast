@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
   // Auth-callback sayfasını kontrol etme
-  if (request.nextUrl.pathname.startsWith('/auth-callback')) {
+  if (request.nextUrl.pathname.startsWith('/auth/callback')) {
     return NextResponse.next();
   }
 
@@ -28,6 +28,6 @@ export const config = {
   matcher: [
     '/dashboard/:path*',
     '/login',
-    '/auth-callback'
+    '/auth/callback'
   ]
 };

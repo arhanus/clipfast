@@ -6,7 +6,6 @@ import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { Voice } from "elevenlabs/api";
-import { useVoice } from "@/lib/store";
 import { Skeleton } from "./ui/skeleton";
 import api from "@/lib/axios";
 
@@ -20,17 +19,16 @@ export default function ChooseVoice({ onVoiceSelect, defaultVoiceId }: ChooseVoi
   const [voices, setVoices] = useState<Voice[]>([]);
   const [search, setSearch] = useState("");
   const [playingId, setPlayingId] = useState<string | null>(null);
+  const [selectedVoiceId, setSelectedVoiceId] = useState<string | null>(defaultVoiceId || null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const setVoiceId = useVoice((state) => state.setVoiceId);
-  const voiceId = useVoice((state) => state.voiceId);
 
   // Set default voice on component mount
   useEffect(() => {
     if (defaultVoiceId) {
-      setVoiceId(defaultVoiceId);
+      setSelectedVoiceId(defaultVoiceId);
       onVoiceSelect?.(defaultVoiceId, "Aria");
     }
-  }, [defaultVoiceId, setVoiceId, onVoiceSelect]);
+  }, [defaultVoiceId, onVoiceSelect]);
 
   // Cache voices data
   useEffect(() => {
@@ -41,7 +39,7 @@ export default function ChooseVoice({ onVoiceSelect, defaultVoiceId }: ChooseVoi
     const fetchAndCacheVoices = async () => {
       try {
         setLoading(true);
-        const res = await api.post(`${process.env.NEXT_PUBLIC_API_URL}/api/get-voices`);
+        const res = await api.post(`${process.env.NEXT_PUBLIC_API_URL}/api/get-voices`,{withCredentials: true});
         setVoices(res.data.voices);
         
         // Cache the voices and timestamp
@@ -127,7 +125,7 @@ export default function ChooseVoice({ onVoiceSelect, defaultVoiceId }: ChooseVoi
   }, [playingId]);
 
   const handleSelect = (voiceId: string, voiceName: string) => {
-    setVoiceId(voiceId);
+    setSelectedVoiceId(voiceId);
     onVoiceSelect?.(voiceId, voiceName);
   };
 
@@ -165,7 +163,7 @@ export default function ChooseVoice({ onVoiceSelect, defaultVoiceId }: ChooseVoi
             <div
               key={voice.voice_id}
               className={`flex flex-col p-4 bg-muted border dark:border-zinc-700 rounded-lg transition-colors cursor-pointer ${
-                voiceId === voice.voice_id ? 'dark:border-primary/50 border-primary/50 bg-primary/20' : ''
+                selectedVoiceId === voice.voice_id ? 'dark:border-primary/50 border-primary/50 bg-primary/20' : ''
               }`}
               onClick={() => handleSelect(voice.voice_id, voice.name || 'Unnamed Voice')}
             >
@@ -174,7 +172,7 @@ export default function ChooseVoice({ onVoiceSelect, defaultVoiceId }: ChooseVoi
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className={`shrink-0 border dark:border-zinc-700 rounded-lg hover:bg-zinc-200 dark:hover:bg-zinc-700 ${voiceId === voice.voice_id ? 'bg-primary/30 border-primary/50 hover:bg-primary/20 dark:bg-primary/20 dark:border-primary/50 dark:hover:bg-primary/30' : ''}`}
+                  className={`shrink-0 border dark:border-zinc-700 rounded-lg hover:bg-zinc-200 dark:hover:bg-zinc-700 ${selectedVoiceId === voice.voice_id ? 'bg-primary/30 border-primary/50 hover:bg-primary/20 dark:bg-primary/20 dark:border-primary/50 dark:hover:bg-primary/30' : ''}`}
                   onClick={(e) => handlePlayPreview(e, voice.preview_url, voice.voice_id)}
                 >
                   {playingId === voice.voice_id ? (
