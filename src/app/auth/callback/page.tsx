@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { tokenStorage } from '@/lib/auth-functions';
 import { useAuth } from '@/lib/store';
 import { useToast } from '@/components/ui/use-toast';
@@ -12,7 +12,6 @@ console.log('=== Auth Callback Page Loaded ===');
 export default function AuthCallback() {
   console.log('=== Auth Callback Component Rendered ===');
   
-  const router = useRouter();
   const searchParams = useSearchParams();
   const { setUser } = useAuth();
   const { toast } = useToast();
@@ -41,7 +40,7 @@ export default function AuthCallback() {
         description: error,
         variant: "destructive"
       });
-      router.push(`/auth/error?error=${encodeURIComponent(error)}`);
+      window.location.href = `/auth/error?error=${encodeURIComponent(error)}`;
       return;
     }
 
@@ -64,7 +63,7 @@ export default function AuthCallback() {
 
         // Dashboard'a yönlendir
         console.log('Redirecting to dashboard...');
-        router.push('/dashboard');
+        window.location.href = '/dashboard';
       } catch (err) {
         console.error('Error saving token:', err);
         toast({
@@ -72,7 +71,7 @@ export default function AuthCallback() {
           description: "Failed to save authentication token",
           variant: "destructive"
         });
-        router.push('/login');
+        window.location.href = '/login';
       }
     } else {
       console.log('=== No Token Found in URL ===');
@@ -81,9 +80,9 @@ export default function AuthCallback() {
         description: "No authentication token received",
         variant: "destructive"
       });
-      router.push('/login');
+      window.location.href = '/login';
     }
-  }, [router, searchParams, setUser, toast]);
+  }, [searchParams, setUser, toast]);
 
   return (
     <div className="flex min-h-screen items-center justify-center">

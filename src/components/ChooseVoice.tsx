@@ -91,38 +91,36 @@ export default function ChooseVoice({ onVoiceSelect, defaultVoiceId }: ChooseVoi
     );
   }, [search, voices]);
 
-  // Memoize play preview handler
-  const handlePlayPreview = useMemo(() => {
-    return async (e: React.MouseEvent, previewUrl: string | undefined, voiceId: string) => {
-      e.stopPropagation();
-      if (!previewUrl) return;
+  // Handle play preview
+  const handlePlayPreview = async (e: React.MouseEvent, previewUrl: string | undefined, voiceId: string) => {
+    e.stopPropagation();
+    if (!previewUrl) return;
 
-      if (audioRef.current) {
-        audioRef.current.pause();
-        if (playingId === voiceId) {
-          setPlayingId(null);
-          audioRef.current = null;
-          return;
-        }
-      }
-
-      try {
-        const audio = new Audio(previewUrl);
-        audio.addEventListener('ended', () => {
-          setPlayingId(null);
-          audioRef.current = null;
-        });
-        
-        await audio.play();
-        audioRef.current = audio;
-        setPlayingId(voiceId);
-      } catch (error) {
-        console.error('Error playing audio:', error);
+    if (audioRef.current) {
+      audioRef.current.pause();
+      if (playingId === voiceId) {
         setPlayingId(null);
         audioRef.current = null;
+        return;
       }
-    };
-  }, [playingId]);
+    }
+
+    try {
+      const audio = new Audio(previewUrl);
+      audio.addEventListener('ended', () => {
+        setPlayingId(null);
+        audioRef.current = null;
+      });
+      
+      await audio.play();
+      audioRef.current = audio;
+      setPlayingId(voiceId);
+    } catch (error) {
+      console.error('Error playing audio:', error);
+      setPlayingId(null);
+      audioRef.current = null;
+    }
+  };
 
   const handleSelect = (voiceId: string, voiceName: string) => {
     setSelectedVoiceId(voiceId);
