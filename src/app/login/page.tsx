@@ -62,10 +62,22 @@ export default function Login() {
 
   const handleGoogleSignIn = async () => {
     try {
+      console.log('=== Google Sign In Process Started ===');
       setIsLoading(true);
-      // Sadece API URL'ine yönlendir
-      window.location.href = `${process.env.NEXT_PUBLIC_API_URL}/api/login/google?callback=${window.location.origin}/dashboard`;
+      
+      const callbackUrl = encodeURIComponent(`${window.location.origin}/auth-callback`);
+      const redirectUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/login/google?callback=${callbackUrl}`;
+      
+      console.log('Current Origin:', window.location.origin);
+      console.log('Callback URL:', callbackUrl);
+      console.log('Full Redirect URL:', redirectUrl);
+      console.log('API URL:', process.env.NEXT_PUBLIC_API_URL);
+      
+      // Redirect öncesi son kontrol
+      console.log('Redirecting to:', redirectUrl);
+      window.location.href = redirectUrl;
     } catch (error) {
+      console.error('Google Sign In error:', error);
       setError(getReadableErrorMessage(error as AuthError));
       setIsLoading(false);
     }

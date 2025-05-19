@@ -12,9 +12,10 @@ import api from "@/lib/axios";
 
 interface ChooseVoiceProps {
   onVoiceSelect?: (id: string, name: string) => void;
+  defaultVoiceId?: string;
 }
 
-export default function ChooseVoice({ onVoiceSelect }: ChooseVoiceProps) {
+export default function ChooseVoice({ onVoiceSelect, defaultVoiceId }: ChooseVoiceProps) {
   const [loading, setLoading] = useState(true);
   const [voices, setVoices] = useState<Voice[]>([]);
   const [search, setSearch] = useState("");
@@ -22,6 +23,14 @@ export default function ChooseVoice({ onVoiceSelect }: ChooseVoiceProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const setVoiceId = useVoice((state) => state.setVoiceId);
   const voiceId = useVoice((state) => state.voiceId);
+
+  // Set default voice on component mount
+  useEffect(() => {
+    if (defaultVoiceId) {
+      setVoiceId(defaultVoiceId);
+      onVoiceSelect?.(defaultVoiceId, "Aria");
+    }
+  }, [defaultVoiceId, setVoiceId, onVoiceSelect]);
 
   // Cache voices data
   useEffect(() => {

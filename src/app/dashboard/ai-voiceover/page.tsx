@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button"
 import { Download, ChevronDown, Loader2 } from "lucide-react"
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useLoading } from '@/lib/store'
 import { useForm } from "react-hook-form"
 import Loading from '@/components/Loading';
@@ -21,8 +21,11 @@ interface FormValues {
 
 const downloadAudio = async (url: string) => {
   try {
-    const response = await fetch(url);
-    const blob = await response.blob();
+    const response = await api.get(url, {
+      responseType: 'blob',
+      withCredentials: true,
+    });
+    const blob = await response.data;
     
     // Dosya adını URL'den çıkar veya varsayılan ad kullan
     const fileName = 'voiceover.mp3';
@@ -54,11 +57,18 @@ const Page = () => {
   const setLoading = useLoading((state) => state.setLoading)
   const [audioOutput, setAudioOutput] = useState<string | null>(null)
   const [voiceDialogOpen, setVoiceDialogOpen] = useState(false);
-  const [selectedVoiceName, setSelectedVoiceName] = useState<string>("");
+  const [selectedVoiceName, setSelectedVoiceName] = useState<string>("Aria");
   const progress = useLoading((state) => state.progress)
   const status = useLoading((state) => state.status)
   const setProgress = useLoading((state) => state.setProgress)
   const setStatus = useLoading((state) => state.setStatus)
+
+  // Set default voice on component mount
+  useEffect(() => {
+    setValue("voiceId", "21m00Tcm4TlvDq8ikWAM");
+    setSelectedVoiceName("Aria");
+  }, [setValue]);
+
   const onSubmit = async (data: FormValues) => {
     if (!data.voiceId || !data.text.trim()) return;
     setAudioOutput(null);
@@ -145,10 +155,13 @@ const Page = () => {
               <DialogHeader>
                 <DialogTitle>Choose Voice</DialogTitle>
               </DialogHeader>
-              <ChooseVoice onVoiceSelect={(id, name) => {
-                setValue("voiceId", id);
-                setSelectedVoiceName(name);
-              }} />
+              <ChooseVoice 
+                onVoiceSelect={(id, name) => {
+                  setValue("voiceId", id);
+                  setSelectedVoiceName(name);
+                }}
+                defaultVoiceId="21m00Tcm4TlvDq8ikWAM"
+              />
             </DialogContent>
           </Dialog>
         </div>
@@ -191,10 +204,10 @@ const Page = () => {
 
       {audioOutput && (
         <div className="fixed bottom-0 space-y-4 w-screen bg-sidebar border-t">
-          <div className="flex items-center justify-center w-full max-w-7xl mx-auto p-4">
+          <div className="flex items-center justify-center w-2/3 max-w-7xl mx-auto p-4">
             <audio 
               controls 
-              className="w-full h-10 [&::-webkit-media-controls-enclosure]:bg-background [&::-webkit-media-controls-panel]:bg-background [&::-webkit-media-controls-current-time-display]:hidden [&::-webkit-media-controls-time-remaining-display]:hidden [&::-webkit-media-controls-timeline]:mx-2 [&::-webkit-media-controls-volume-slider]:hidden [&::-webkit-media-controls-mute-button]:hidden [&::-webkit-media-controls-toggle-closed-captions-button]:hidden [&::-webkit-media-controls-fullscreen-button]:hidden" 
+              className="w-full h-10 border rounded-full [&::-webkit-media-controls-enclosure]:bg-background [&::-webkit-media-controls-panel]:bg-background [&::-webkit-media-controls-current-time-display]:hidden [&::-webkit-media-controls-time-remaining-display]:hidden [&::-webkit-media-controls-timeline]:mx-2 [&::-webkit-media-controls-volume-slider]:hidden [&::-webkit-media-controls-mute-button]:hidden [&::-webkit-media-controls-toggle-closed-captions-button]:hidden [&::-webkit-media-controls-fullscreen-button]:hidden" 
               controlsList="noplaybackrate nodownload"
               key={audioOutput}
               src={audioOutput}

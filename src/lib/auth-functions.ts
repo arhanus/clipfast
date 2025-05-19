@@ -13,36 +13,64 @@ interface AuthResponse {
 }
 
 // Token yönetimi için yardımcı fonksiyonlar
-const tokenStorage = {
+export const tokenStorage = {
   getToken: (): string | null => {
-    if (typeof window === 'undefined') return null;
+    if (typeof window === 'undefined') {
+      console.log('getToken: Window is undefined (server-side)');
+      return null;
+    }
     
     // Önce localStorage'dan kontrol et
     const token = localStorage.getItem('token');
+    console.log('getToken: localStorage token:', token);
+    
     if (token) return token;
     
     // Sonra cookie'den kontrol et
     const cookies = document.cookie.split(';');
+    console.log('getToken: Checking cookies:', cookies);
+    
     for (let i = 0; i < cookies.length; i++) {
       const cookie = cookies[i].trim();
       if (cookie.startsWith('token=')) {
-        return cookie.substring('token='.length);
+        const cookieToken = cookie.substring('token='.length);
+        console.log('getToken: Found token in cookies:', cookieToken);
+        return cookieToken;
       }
     }
+    console.log('getToken: No token found');
     return null;
   },
   
   setToken: (token: string): void => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined') {
+      console.log('setToken: Window is undefined (server-side)');
+      return;
+    }
     
-    // Token'ı hem localStorage'a hem de cookie'ye kaydet
-    localStorage.setItem('token', token);
-    document.cookie = `token=${token}; path=/; max-age=2592000`; // 30 gün
+    console.log('setToken: Setting token:', token);
+    
+    try {
+      // Token'ı localStorage'a kaydet
+      localStorage.setItem('token', token);
+      console.log('setToken: Token set in localStorage');
+      
+      // Token'ı cookie'ye kaydet
+      document.cookie = `token=${token}; path=/; max-age=2592000; SameSite=Lax`; // 30 gün
+      console.log('setToken: Token set in cookie');
+    } catch (error) {
+      console.error('setToken: Error setting token:', error);
+      throw error;
+    }
   },
   
   removeToken: (): void => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined') {
+      console.log('removeToken: Window is undefined (server-side)');
+      return;
+    }
     
+    console.log('removeToken: Removing token');
     localStorage.removeItem('token');
     document.cookie = 'token=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT';
   }

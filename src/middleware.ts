@@ -2,19 +2,23 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
-  
-  const token = request.cookies.get('token')?.value;
-
-  const isAuthPage = request.nextUrl.pathname.startsWith('/login');
-  const isHomePage = request.nextUrl.pathname === '/';
-  const isPricingPage = request.nextUrl.pathname === '/pricing';
-    
-  if (!token && !isHomePage && !isAuthPage && !isPricingPage) {
-    return NextResponse.redirect(new URL('/login', request.url)); 
+  // Auth-callback sayfasını kontrol etme
+  if (request.nextUrl.pathname.startsWith('/auth-callback')) {
+    return NextResponse.next();
   }
 
-  if (token && isAuthPage) {
+  // Token kontrolü
+  const token = request.cookies.get('token')?.value;
+  const isAuthPage = request.nextUrl.pathname.startsWith('/login');
+
+  // Login sayfasındayken token varsa dashboard'a yönlendir
+  if (isAuthPage && token) {
     return NextResponse.redirect(new URL('/dashboard', request.url));
+  }
+
+  // Korumalı sayfalarda token yoksa login'e yönlendir
+  if (!isAuthPage && !token) {
+    return NextResponse.redirect(new URL('/login', request.url));
   }
 
   return NextResponse.next();
@@ -22,13 +26,8 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    /*
-     * Match all request paths except for the ones starting with:
-     * - api (API routes)
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     */
-    "/((?!api|_next/static|_next/image|.*\\.png$|.*\\.jpg$).*)"
-  ],
+    '/dashboard/:path*',
+    '/login',
+    '/auth-callback'
+  ]
 };
