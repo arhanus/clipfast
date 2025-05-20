@@ -65,7 +65,7 @@ export default function Login() {
       console.log('=== Google Sign In Process Started ===');
       setIsLoading(true);
       
-      const callbackUrl = encodeURIComponent(`${window.location.origin}/auth-callback`);
+      const callbackUrl = encodeURIComponent(`${window.location.origin}/auth/callback`);
       const redirectUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/login/google?callback=${callbackUrl}`;
       
       console.log('Current Origin:', window.location.origin);

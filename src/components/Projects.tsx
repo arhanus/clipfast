@@ -46,7 +46,7 @@ const Projects = () => {
         return false;
       }
     };
-      
+    
     useEffect(() => {
         const fetchProjects = async () => {
           try {
