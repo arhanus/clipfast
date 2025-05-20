@@ -7,7 +7,7 @@ import LayoutWrapper from "@/components/LayoutWrapper";
 import { SWRConfig } from 'swr';
 import { siteConfig } from '@/lib/metadata'
 import { Toaster } from "@/components/ui/toaster";
-
+import { SpeedInsights } from "@vercel/speed-insights/next"
 const fetcher = async (url: string) => {
   'use server';
   const res = await fetch(url, {
@@ -77,7 +77,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             enableSystem
             disableTransitionOnChange
           >
-            <LayoutWrapper>{children}</LayoutWrapper>
+            <LayoutWrapper>
+              {children}
+              <SpeedInsights />
+            </LayoutWrapper>
           </ThemeProvider>
         </SWRConfig>
         <Toaster />
