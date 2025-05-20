@@ -254,7 +254,7 @@ export const useVideo = create<VideoState>((set) => ({
 }));
 
 export const useVoice = create<VoiceState>((set) => ({
-  voiceId: '9BWtsMINqrJLrRacOk9x',
+  voiceId: '9BWtsMINqrJLrRacOk9x', // Aria voice ID
   setVoiceId: (id: string) => set({ voiceId: id }),
   text: '',
   setText: (text: string) => set({ text: text }),

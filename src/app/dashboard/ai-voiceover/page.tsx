@@ -2,8 +2,8 @@
 
 import { Button } from "@/components/ui/button"
 import { Download, ChevronDown, Loader2 } from "lucide-react"
-import { useState } from 'react'
-import { useLoading } from '@/lib/store'
+import { useState, useEffect } from 'react'
+import { useLoading, useVoice } from '@/lib/store'
 import { useForm } from "react-hook-form"
 import Loading from '@/components/Loading';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -57,13 +57,22 @@ const Page = () => {
   const setLoading = useLoading((state) => state.setLoading)
   const [audioOutput, setAudioOutput] = useState<string | null>(null)
   const [voiceDialogOpen, setVoiceDialogOpen] = useState(false);
-  const [selectedVoiceName, setSelectedVoiceName] = useState<string>("");
+  const [selectedVoiceName, setSelectedVoiceName] = useState<string>("Aria");
   const progress = useLoading((state) => state.progress)
   const status = useLoading((state) => state.status)
   const setProgress = useLoading((state) => state.setProgress)
   const setStatus = useLoading((state) => state.setStatus)
+  const voiceId = useVoice((state) => state.voiceId)
+  const setVoiceId = useVoice((state) => state.setVoiceId)
+
+  useEffect(() => {
+    if (voiceId) {
+      setValue("voiceId", voiceId);
+    }
+  }, [voiceId, setValue]);
+
   const onSubmit = async (data: FormValues) => {
-    if (!data.voiceId || !data.text.trim()) return;
+    if (!voiceId || !data.text.trim()) return;
     setAudioOutput(null);
     setLoading(true);
     setProgress(0);
@@ -85,7 +94,7 @@ const Page = () => {
     try {      
       const response = await api.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generate-voiceover`, {
         text: data.text,
-        voiceId: data.voiceId
+        voiceId: voiceId
       }, {
         withCredentials: true
       });
@@ -117,7 +126,6 @@ const Page = () => {
         }
       });        
     } catch (error) {
-
       console.error('Error generating voiceover:', error);
       toast({
         title: "Error",
@@ -148,10 +156,12 @@ const Page = () => {
               <DialogHeader>
                 <DialogTitle>Choose Voice</DialogTitle>
               </DialogHeader>
-              <ChooseVoice onVoiceSelect={(id, name) => {
-                setValue("voiceId", id);
-                setSelectedVoiceName(name);
-              }} />
+              <ChooseVoice 
+                onVoiceSelect={(id, name) => {
+                  setVoiceId(id);
+                  setSelectedVoiceName(name);
+                }}
+              />
             </DialogContent>
           </Dialog>
         </div>

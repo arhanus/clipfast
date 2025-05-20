@@ -53,6 +53,7 @@ const VoiceoverStory = () => {
   const storyInput = useVoice((state) => state.text);
   const voiceId = useVoice((state) => state.voiceId);
   const setStoryInput = useVoice((state) => state.setText);
+  const setVoiceId = useVoice((state) => state.setVoiceId);
   const setVideoUrl = useVideo((state) => state.setVideoUrl);
   const videoUrl = useVideo((state) => state.videoUrl);
   const resetStep = useStep((state) => state.reset);
@@ -239,7 +240,11 @@ const VoiceoverStory = () => {
         )}
 
         {currentStep === 2 && (
-          <ChooseVoice />
+          <ChooseVoice 
+            onVoiceSelect={(id) => {
+              setVoiceId(id);
+            }}
+          />
         )}
 
         {currentStep === 3 && (
@@ -264,7 +269,8 @@ const VoiceoverStory = () => {
                 disabled={
                   loading || 
                   (currentStep === 1 && !inputValue?.trim()) ||
-                  (currentStep !== 1 && !storyInput)
+                  (currentStep !== 1 && !storyInput) ||
+                  (currentStep === 2 && !voiceId)
                 }
               >
                 {currentStep === 3 ? (

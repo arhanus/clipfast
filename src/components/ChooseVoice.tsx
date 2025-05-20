@@ -6,32 +6,22 @@ import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { Voice } from "elevenlabs/api";
-import { useVoice } from "@/lib/store";
 import { Skeleton } from "./ui/skeleton";
 import api from "@/lib/axios";
+import { useVoice } from "@/lib/store";
 
 interface ChooseVoiceProps {
   onVoiceSelect?: (id: string, name: string) => void;
-  defaultVoiceId?: string;
 }
 
-export default function ChooseVoice({ onVoiceSelect, defaultVoiceId }: ChooseVoiceProps) {
+export default function ChooseVoice({ onVoiceSelect }: ChooseVoiceProps) {
   const [loading, setLoading] = useState(true);
   const [voices, setVoices] = useState<Voice[]>([]);
   const [search, setSearch] = useState("");
   const [playingId, setPlayingId] = useState<string | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const setVoiceId = useVoice((state) => state.setVoiceId);
   const voiceId = useVoice((state) => state.voiceId);
-
-  // Set default voice on component mount
-  useEffect(() => {
-    if (defaultVoiceId) {
-      setVoiceId(defaultVoiceId);
-      onVoiceSelect?.(defaultVoiceId, "Aria");
-    }
-  }, [defaultVoiceId, setVoiceId, onVoiceSelect]);
-
+  const setVoiceId = useVoice((state) => state.setVoiceId);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   // Cache voices data
   useEffect(() => {
     const cachedVoices = localStorage.getItem('cached_voices');
@@ -41,16 +31,16 @@ export default function ChooseVoice({ onVoiceSelect, defaultVoiceId }: ChooseVoi
     const fetchAndCacheVoices = async () => {
       try {
         setLoading(true);
-        const res = await api.post(`${process.env.NEXT_PUBLIC_API_URL}/api/get-voices`,{withCredentials: true});
+        const res = await api.post(`${process.env.NEXT_PUBLIC_API_URL}/api/get-voices`, {
+          withCredentials: true,
+          includePremium: true // Tüm sesleri dahil et
+        });
         setVoices(res.data.voices);
-        
+        console.log('voices', res.data.voices);
         // Cache the voices and timestamp
         localStorage.setItem('cached_voices', JSON.stringify(res.data.voices));
         localStorage.setItem('voices_cache_timestamp', Date.now().toString());
-      }catch(error){
-        console.log(error)
-      }
-      finally {
+      } finally {
         setLoading(false);
       }
     };
@@ -96,38 +86,36 @@ export default function ChooseVoice({ onVoiceSelect, defaultVoiceId }: ChooseVoi
     );
   }, [search, voices]);
 
-  // Memoize play preview handler
-  const handlePlayPreview = useMemo(() => {
-    return async (e: React.MouseEvent, previewUrl: string | undefined, voiceId: string) => {
-      e.stopPropagation();
-      if (!previewUrl) return;
+  // Handle play preview
+  const handlePlayPreview = async (e: React.MouseEvent, previewUrl: string | undefined, voiceId: string) => {
+    e.stopPropagation();
+    if (!previewUrl) return;
 
-      if (audioRef.current) {
-        audioRef.current.pause();
-        if (playingId === voiceId) {
-          setPlayingId(null);
-          audioRef.current = null;
-          return;
-        }
-      }
-
-      try {
-        const audio = new Audio(previewUrl);
-        audio.addEventListener('ended', () => {
-          setPlayingId(null);
-          audioRef.current = null;
-        });
-        
-        await audio.play();
-        audioRef.current = audio;
-        setPlayingId(voiceId);
-      } catch (error) {
-        console.error('Error playing audio:', error);
+    if (audioRef.current) {
+      audioRef.current.pause();
+      if (playingId === voiceId) {
         setPlayingId(null);
         audioRef.current = null;
+        return;
       }
-    };
-  }, [playingId]);
+    }
+
+    try {
+      const audio = new Audio(previewUrl);
+      audio.addEventListener('ended', () => {
+        setPlayingId(null);
+        audioRef.current = null;
+      });
+      
+      await audio.play();
+      audioRef.current = audio;
+      setPlayingId(voiceId);
+    } catch (error) {
+      console.error('Error playing audio:', error);
+      setPlayingId(null);
+      audioRef.current = null;
+    }
+  };
 
   const handleSelect = (voiceId: string, voiceName: string) => {
     setVoiceId(voiceId);
