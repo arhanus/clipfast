@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button"
 import { Download, ChevronDown, Loader2 } from "lucide-react"
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useLoading } from '@/lib/store'
 import { useForm } from "react-hook-form"
 import Loading from '@/components/Loading';
@@ -57,18 +57,11 @@ const Page = () => {
   const setLoading = useLoading((state) => state.setLoading)
   const [audioOutput, setAudioOutput] = useState<string | null>(null)
   const [voiceDialogOpen, setVoiceDialogOpen] = useState(false);
-  const [selectedVoiceName, setSelectedVoiceName] = useState<string>("Aria");
+  const [selectedVoiceName, setSelectedVoiceName] = useState<string>("");
   const progress = useLoading((state) => state.progress)
   const status = useLoading((state) => state.status)
   const setProgress = useLoading((state) => state.setProgress)
   const setStatus = useLoading((state) => state.setStatus)
-
-  // Set default voice on component mount
-  useEffect(() => {
-    setValue("voiceId", "21m00Tcm4TlvDq8ikWAM");
-    setSelectedVoiceName("Aria");
-  }, [setValue]);
-
   const onSubmit = async (data: FormValues) => {
     if (!data.voiceId || !data.text.trim()) return;
     setAudioOutput(null);
@@ -155,13 +148,10 @@ const Page = () => {
               <DialogHeader>
                 <DialogTitle>Choose Voice</DialogTitle>
               </DialogHeader>
-              <ChooseVoice 
-                onVoiceSelect={(id, name) => {
-                  setValue("voiceId", id);
-                  setSelectedVoiceName(name);
-                }}
-                defaultVoiceId="21m00Tcm4TlvDq8ikWAM"
-              />
+              <ChooseVoice onVoiceSelect={(id, name) => {
+                setValue("voiceId", id);
+                setSelectedVoiceName(name);
+              }} />
             </DialogContent>
           </Dialog>
         </div>
