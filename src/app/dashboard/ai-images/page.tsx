@@ -137,7 +137,7 @@ export default function Page() {
   return (
     <div className="w-full max-w-7xl mx-auto px-4 min-h-[calc(100vh-70px)] flex flex-col items-center pb-6">
       <div className="w-full">
-        <Card className="mb-8 border shadow-none bg-sidebar rounded-md">
+        <Card className="mb-4 border shadow-none bg-sidebar rounded-md">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-primary" />
@@ -164,7 +164,7 @@ export default function Page() {
                 <Textarea
                   id="prompt"
                   placeholder="A cinematic shot of a mountain landscape at sunset with dramatic lighting, 8k, hyper-detailed..."
-                  className="min-h-24 resize-none"
+                  className="min-h-24 resize-none dark:bg-muted dark:border-zinc-700"
                   {...register("prompt", {
                     required: "Please enter a prompt",
                     maxLength: {

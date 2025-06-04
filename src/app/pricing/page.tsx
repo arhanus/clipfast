@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react'
 import { Check } from "lucide-react";
 import { cn } from '@/lib/utils';
 import { PaymentButton } from '@/components/PaymentButton';
-import axios from 'axios';
+import api from '@/lib/axios';
 
 const plans = [
   {
@@ -89,10 +89,9 @@ const PricingPage = () => {
   useEffect(() => {
     const fetchCurrentPlan = async () => {
       try {
-        const response = await axios.get(
+        const response = await api.get(
           `${process.env.NEXT_PUBLIC_API_URL}/api/get-user`,
           { 
-            withCredentials: true,
             validateStatus: (status) => status < 500 // 500'den küçük tüm status kodlarını kabul et
           }
         );

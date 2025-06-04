@@ -214,7 +214,7 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
   return (
     <div className="w-full max-w-7xl mx-auto flex flex-col gap-4 h-full pb-4 sm:mb-0">
       {/* URL input kısmı - 1/3 yükseklik */}
-      <div className="min-h-1/4 p-4 bg-sidebar dark:border-zinc-700 rounded-lg border">
+      <div className="min-h-1/4 p-4 bg-sidebar rounded-lg border">
         <div className="flex items-center gap-2 mb-2">
           <span className="text-zinc-400">Or paste a video URL</span>
         </div>
@@ -228,7 +228,7 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
             <Input
               type="url"
               placeholder="https://youtube.com/watch?v=..."
-              className="flex-1 bg-sidebar border py-3"
+              className="flex-1 border py-3 dark:bg-muted bg-background dark:border-zinc-700"
               {...field}
               value={youtubeVideoUrl || field.value}
               onChange={(e) => {
