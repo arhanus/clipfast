@@ -11,7 +11,7 @@ const Footer = () => {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           <div className="flex-col gap-4 mr-auto hidden md:flex">
             <Image src="/logo.png" alt="ClipFast.AI" width={130} height={130} />
-            <p className="text-sm max-w-48">Your all-in-one AI tool for creating faceless short-form content.</p>
+            <p className="text-sm max-w-48">Your all-in-one AI tool for creating short-form content.</p>
           </div>
           <div className="mx-auto">
             <h4 className="font-semibold text-primary mb-4">Quick Links</h4>

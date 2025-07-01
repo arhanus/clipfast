@@ -11,9 +11,9 @@ const features = [
     icon: <BookOpen className="w-8 h-8" />
   },
   {
-    title: "Video to Clips",
+    title: "Clips from Video",
     description: "Transform long videos into short-form content",
-    url: "/dashboard/video-to-clips",
+    url: "/dashboard/clips-from-video",
     icon: <Scissors className="w-8 h-8" />
   },
   {

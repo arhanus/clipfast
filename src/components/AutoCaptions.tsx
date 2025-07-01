@@ -11,7 +11,7 @@ import { CaseSensitive, FileVideo, Loader2, Share } from "lucide-react";
 import Loading from "./Loading";
 import api from "@/lib/axios";
 import { uploadVideo } from "@/lib/client-functions";
-import { toast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import Coins from "./Coins";
 import { io } from "socket.io-client";
 
@@ -113,7 +113,6 @@ export default function AutoCaptions() {
       const { processId } = response.data;
           
       socket.on(`progress-${processId}`, (data) => {
-        console.log(`Received progress for ${processId}:`, data);
         
         if (data && typeof data.progress === 'number') {
           setProgress(data.progress);
@@ -124,28 +123,20 @@ export default function AutoCaptions() {
         }
         
         if (data && data.progress === 100 && data.videoUrl) {
-          console.log("Process completed, video URL:", data.videoUrl);
           setOutputVideo(data.videoUrl);
           setLoading(false);
           nextStep();
           socket.disconnect();
         }
         
-        if (data && data.status === 'error') {
-          console.error("Process error:", data.error);
+        if (data && data.error) {
           setLoading(false);
-          toast({
-            title: "Error",
-            description: data.error || "An error occurred during processing",
-            variant: "destructive"
-          });
+          toast(data.status || "An error occurred during processing");
           socket.disconnect();
         }
       });
       
-      // API yanıtında videoUrl varsa (senkron işlem durumunda)
       if (response.data.videoUrl) {
-        console.log("Video URL from API response:", response.data.videoUrl);
         setOutputVideo(response.data.videoUrl);
         setLoading(false);
         nextStep();
@@ -153,11 +144,7 @@ export default function AutoCaptions() {
       }
     } catch (error) {
       console.error('Error generating video:', error);
-      toast({
-        title: "Error",
-        description: "An error occurred while processing your video.",
-        variant: "destructive"
-      });
+      toast("An error occurred while processing your video.");
       setLoading(false);
     }
   };

@@ -34,7 +34,7 @@ import Coins from "@/components/Coins"
 import { ModeToggle } from "../ToggleTheme"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useAuth } from "@/lib/store";
-import { toast } from "@/hooks/use-toast"
+import { toast } from "sonner"
 import axios from "axios"
 export function NavUser() {
   const { setUser } = useAuth();
@@ -94,21 +94,13 @@ export function NavUser() {
       console.log('Portal response:', response.data)
 
       if (!response.data.success) {
-        toast({
-          title: "Error",
-          description: response.data.error || "Failed to open billing portal",
-          variant: "destructive",
-        })
+        toast(response.data.error || "Failed to open billing portal")
         return
       }
       window.location.href = response.data.url
     } catch (error) {
       console.error('Portal error:', error)
-      toast({
-        title: "Error",
-        description: "Failed to open billing portal",
-        variant: "destructive",
-      })
+      toast("Failed to open billing portal")
     }
   }
   console.log('plan type', data.user.plan.planType)

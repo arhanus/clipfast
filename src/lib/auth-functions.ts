@@ -1,4 +1,5 @@
 import api from './axios';
+import axios from 'axios';
 
 interface AuthResponse {
   success: boolean;
@@ -96,11 +97,13 @@ export async function loginUser(email: string, password: string): Promise<AuthRe
     if (data.token) {
       tokenStorage.setToken(data.token);
     }
-
+    
     return data;
   } catch (error) {
-    console.error('Login error:', error);
-    throw error;
+    if (axios.isAxiosError(error) && error.response && error.response.data && error.response.data.error) {
+      throw new Error(error.response.data.error);
+    }
+    throw new Error('Login failed');
   }
 }
 
@@ -127,8 +130,10 @@ export async function registerUser(email: string, password: string, name: string
 
     return data;
   } catch (error) {
-    console.error('Registration error:', error);
-    throw error;
+    if (axios.isAxiosError(error) && error.response && error.response.data && error.response.data.error) {
+      throw new Error(error.response.data.error);
+    }
+    throw new Error('Registration failed');
   }
 }
 

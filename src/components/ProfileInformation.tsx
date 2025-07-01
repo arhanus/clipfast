@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from "sonner"
 import api from '@/lib/axios'
 
 interface ProfileInformationProps {
@@ -18,7 +18,6 @@ interface ProfileInformationProps {
 export const ProfileInformation = ({ user }: ProfileInformationProps) => {
   const [name, setName] = React.useState(user.name)
   const [isLoading, setIsLoading] = React.useState(false)
-  const { toast } = useToast()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -26,16 +25,9 @@ export const ProfileInformation = ({ user }: ProfileInformationProps) => {
 
     try {
       await api.put(`${process.env.NEXT_PUBLIC_API_URL}/api/user/update-name`, { newName: name }, {withCredentials: true})
-      toast({
-        title: "Success",
-        description: "Your name has been updated successfully.",
-      })
+      toast("Your name has been updated successfully.")
     } catch {
-      toast({
-        title: "Error",
-        description: "Failed to update your name. Please try again.",
-        variant: "destructive",
-      })
+      toast("Failed to update your name. Please try again.")
     } finally {
       setIsLoading(false)
     }

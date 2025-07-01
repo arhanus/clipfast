@@ -6,8 +6,8 @@ import { ReactNode } from "react";
 import LayoutWrapper from "@/components/LayoutWrapper";
 import { SWRConfig } from 'swr';
 import { siteConfig } from '@/lib/metadata'
-import { Toaster } from "@/components/ui/toaster";
 import { SpeedInsights } from "@vercel/speed-insights/next"
+import { Toaster } from "sonner";
 const fetcher = async (url: string) => {
   'use server';
   const res = await fetch(url, {
@@ -30,11 +30,11 @@ export const metadata: Metadata = {
   keywords: siteConfig.keywords,
   authors: [
     {
-      name: "Your Name",
+      name: "ClipFast",
       url: siteConfig.url,
     },
   ],
-  creator: "Your Name",
+  creator: "ClipFast",
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -56,12 +56,12 @@ export const metadata: Metadata = {
     title: siteConfig.name,
     description: siteConfig.description,
     images: [siteConfig.ogImage],
-    creator: "@your_handle",
+    creator: "@clipfastai",
   },
   icons: {
-    icon: "/favicon.ico",
-    shortcut: "/favicon-16x16.png",
-    apple: "/apple-touch-icon.png",
+    icon: "/favicon.png",
+    shortcut: "/favicon.png",
+    apple: "/favicon.png",
   },
   manifest: `${siteConfig.url}/site.webmanifest`,
 };
@@ -79,11 +79,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           >
             <LayoutWrapper>
               {children}
+              <Toaster/>
               <SpeedInsights />
             </LayoutWrapper>
           </ThemeProvider>
         </SWRConfig>
-        <Toaster />
       </body>
     </html>
   );

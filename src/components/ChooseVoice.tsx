@@ -5,10 +5,29 @@ import { Search, Play, Pause } from "lucide-react";
 import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
-import { Voice } from "elevenlabs/api";
 import { Skeleton } from "./ui/skeleton";
 import api from "@/lib/axios";
 import { useVoice } from "@/lib/store";
+
+// Custom voice type that matches the new ElevenLabs API structure
+interface CustomVoice {
+  voiceId: string;
+  name: string;
+  previewUrl: string;
+  description?: string;
+  labels?: {
+    accent?: string;
+    age?: string;
+    gender?: string;
+    descriptive?: string;
+    language?: string;
+  };
+  category?: string;
+  availableForTiers?: string[];
+  isLegacy?: boolean;
+  isMixed?: boolean;
+  isOwner?: boolean;
+}
 
 interface ChooseVoiceProps {
   onVoiceSelect?: (id: string, name: string) => void;
@@ -16,7 +35,7 @@ interface ChooseVoiceProps {
 
 export default function ChooseVoice({ onVoiceSelect }: ChooseVoiceProps) {
   const [loading, setLoading] = useState(true);
-  const [voices, setVoices] = useState<Voice[]>([]);
+  const [voices, setVoices] = useState<CustomVoice[]>([]);
   const [search, setSearch] = useState("");
   const [playingId, setPlayingId] = useState<string | null>(null);
   const voiceId = useVoice((state) => state.voiceId);
@@ -80,12 +99,12 @@ export default function ChooseVoice({ onVoiceSelect }: ChooseVoiceProps) {
     return voices.filter(voice => 
       voice.name?.toLowerCase().includes(searchTerm) ||
       voice.labels?.accent?.toLowerCase().includes(searchTerm) ||
-      voice.labels?.description?.toLowerCase().includes(searchTerm) ||
+      voice.description?.toLowerCase().includes(searchTerm) ||
       voice.labels?.gender?.toLowerCase().includes(searchTerm) ||
       voice.labels?.age?.toLowerCase().includes(searchTerm)
     );
   }, [search, voices]);
-
+  console.log('voices', voices);
   // Handle play preview
   const handlePlayPreview = async (e: React.MouseEvent, previewUrl: string | undefined, voiceId: string) => {
     e.stopPropagation();
@@ -154,21 +173,21 @@ export default function ChooseVoice({ onVoiceSelect }: ChooseVoiceProps) {
         ) : (
           filteredVoices.map((voice) => (
             <div
-              key={voice.voice_id}
+              key={voice.voiceId}
               className={`flex flex-col p-4 bg-muted border dark:border-zinc-700 rounded-lg transition-colors cursor-pointer ${
-                voiceId === voice.voice_id ? 'dark:border-primary/50 border-primary/50 bg-primary/20' : ''
+                voiceId === voice.voiceId ? 'dark:border-primary/50 border-primary/50 bg-primary/20' : ''
               }`}
-              onClick={() => handleSelect(voice.voice_id, voice.name || 'Unnamed Voice')}
+              onClick={() => handleSelect(voice.voiceId, voice.name || 'Unnamed Voice')}
             >
               <div className="flex items-center gap-2 mb-2">
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className={`shrink-0 border dark:border-zinc-700 rounded-lg hover:bg-zinc-200 dark:hover:bg-zinc-700 ${voiceId === voice.voice_id ? 'bg-primary/30 border-primary/50 hover:bg-primary/20 dark:bg-primary/20 dark:border-primary/50 dark:hover:bg-primary/30' : ''}`}
-                  onClick={(e) => handlePlayPreview(e, voice.preview_url, voice.voice_id)}
+                  className={`shrink-0 border dark:border-zinc-700 rounded-lg hover:bg-zinc-200 dark:hover:bg-zinc-700 ${voiceId === voice.voiceId ? 'bg-primary/30 border-primary/50 hover:bg-primary/20 dark:bg-primary/20 dark:border-primary/50 dark:hover:bg-primary/30' : ''}`}
+                  onClick={(e) => handlePlayPreview(e, voice.previewUrl, voice.voiceId)}
                 >
-                  {playingId === voice.voice_id ? (
+                  {playingId === voice.voiceId ? (
                     <Pause className="h-4 w-4" />
                   ) : (
                     <Play className="h-4 w-4" />
@@ -179,8 +198,8 @@ export default function ChooseVoice({ onVoiceSelect }: ChooseVoiceProps) {
               </div>
 
               <p className="text-sm text-muted-foreground line-clamp-2 mb-2">
-                {voice.labels?.description 
-                  ? voice.labels.description.charAt(0).toUpperCase() + voice.labels.description.slice(1)
+                {voice.description 
+                  ? voice.description.charAt(0).toUpperCase() + voice.description.slice(1)
                   : ''}
               </p>
 

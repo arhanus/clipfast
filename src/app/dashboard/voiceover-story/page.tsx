@@ -11,7 +11,7 @@ import { useStep, useLoading, useVoice, useFont, useVideo } from '@/lib/store'
 import Output from '@/components/Output'
 import { useEffect } from 'react'
 import { Textarea } from '@/components/ui/textarea'
-import { toast } from '@/hooks/use-toast'
+import { toast } from 'sonner'
 import { Lightbulb, CaseSensitive, Share, AudioLines } from 'lucide-react'
 import Coins from '@/components/Coins'
 import { io } from 'socket.io-client'
@@ -116,23 +116,12 @@ const VoiceoverStory = () => {
         };
   
         // Socket.IO bağlantısını API isteğinden ÖNCE kur
-        console.log("Connecting to Socket.IO server...");
         const socket = io(process.env.NEXT_PUBLIC_API_URL, {
           withCredentials: true,
           transports: ['websocket', 'polling']
         });
         
-        socket.on('connect', () => {
-          console.log('Socket connected:', socket.id);
-        });
-        
-        socket.on('connect_error', (error) => {
-          console.error('Socket connection error:', error);
-        });
-        
-        // API isteği
-        console.log("Sending API request...");
-        const response = await api.post(`${process.env.NEXT_PUBLIC_API_URL}/api/voiceover-story`, {
+          const response = await api.post(`${process.env.NEXT_PUBLIC_API_URL}/api/voiceover-story`, {
           storyIdea: storyInput,
           fontSettings: currentFontSettings,
           voiceId: voiceId
@@ -140,19 +129,14 @@ const VoiceoverStory = () => {
           withCredentials: true
         });
   
-        console.log("API response:", response.data);
         const { processId } = response.data;
         
         if (!processId) {
           throw new Error("No process ID returned from API");
         }
-        
-        console.log("Listening for progress events on:", `progress-${processId}`);
-        
+                
         // İlerleme olayını dinle
-        socket.on(`progress-${processId}`, (data) => {
-          console.log(`Received progress for ${processId}:`, data);
-          
+        socket.on(`progress-${processId}`, (data) => {          
           if (typeof data.progress === 'number') {
             setProgress(data.progress);
           }
@@ -162,28 +146,21 @@ const VoiceoverStory = () => {
           }
           
           if (data.progress === 100 && data.videoUrl) {
-            console.log("Process completed, video URL:", data.videoUrl);
             setVideoUrl(data.videoUrl);
             setLoading(false);
             nextStep();
             socket.disconnect();
           }
           
-          if (data.status === 'Error') {
-            console.error("Process error:", data.error);
+          if (data.error) {
             setLoading(false);
-            toast({
-              title: "Error",
-              description: data.error || "An error occurred during processing",
-              variant: "destructive"
-            });
+            toast(data.status || "An error occurred during processing");
             socket.disconnect();
           }
         });
         
         // API yanıtında videoUrl varsa (senkron işlem durumunda)
         if (response.data.videoUrl) {
-          console.log("Video URL from API response:", response.data.videoUrl);
           setVideoUrl(response.data.videoUrl);
           setLoading(false);
           nextStep();
@@ -196,11 +173,7 @@ const VoiceoverStory = () => {
       } catch (error) {
         console.error('Error:', error);
         setLoading(false);
-        toast({
-          title: "Error",
-          description: error instanceof Error ? error.message : "An error occurred while processing your request.",
-          variant: "destructive"
-        });
+        toast("An error occurred while processing your request.");
       }
       return; // Bu return'ü ekleyin, böylece aşağıdaki nextStep() çalışmaz
     }
@@ -248,7 +221,9 @@ const VoiceoverStory = () => {
         )}
 
         {currentStep === 3 && (
-          <ChooseFont />
+          <div className='mt-4'>
+            <ChooseFont />
+          </div>
         )}
 
         {currentStep === 4 && (

@@ -119,7 +119,7 @@ const PricingPage = () => {
   return (
     <div className="pt-24 px-4 w-full xl:w-4/6 mx-auto">
       <div>
-        <h1 className="text-3xl font-extrabold text-center mb-12"><span className="text-primary">AUTOMATE</span> YOUR CONTENT AND START <span className="text-primary">EARNING $$$</span></h1>
+        <h1 className="text-3xl font-extrabold text-center mb-12"><span className="text-primary">AUTOMATE</span> YOUR CONTENT AND START <span className="text-primary">MONETIZING</span></h1>
         <div className="flex justify-center gap-2 mb-8">
           <div className="bg-secondary p-1 rounded-lg flex gap-2 font-bold">
             <button

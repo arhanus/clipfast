@@ -40,7 +40,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: 0.8,
     },
     {
-        url: `${siteConfig.url}/dashboard/video-to-clips`,
+        url: `${siteConfig.url}/dashboard/clips-from-video`,
         lastModified: new Date(),
         changeFrequency: 'monthly',
         priority: 0.8,

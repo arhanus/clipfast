@@ -1,186 +1,392 @@
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, Play } from "lucide-react"
+import { ArrowRight, Play, Users, Zap, Video, Mic, Scissors, Star, Quote } from "lucide-react"
 import { Metadata } from 'next'
 import { Button } from "@/components/ui/button"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
-import Features from "@/components/Features"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+
 export default function Home() {
-  const features = [
-    "Voiceover Stories",
-    "Clips From Videos",
-    "Split Screen Videos",
-    "Auto Captions",
-    "AI Images",
-    "AI Voiceovers",
-  ]
-
   return (
-    <main className="flex flex-col items-center w-full 2xl:w-4/6 mx-auto">
+    <main className="flex flex-col items-center w-full">
       
-      <div className="flex flex-col lg:flex-row items-center justify-between w-full gap-8 px-6 py-16 mt-24 overflow-hidden">
-      <div className="fixed min-h-screen w-full overflow-hidden -z-10">
-      <div
-        className="fixed inset-0 -z-10 max-w-7xl mx-auto overflow-hidden"
-        style={{
-          backgroundImage: "radial-gradient(circle at center, hsl(var(--primary) / var(--dots-opacity)) 1px, transparent 1px)",
-          backgroundSize: "24px 24px",
-          mask: "radial-gradient(circle at center, black 0%, transparent 70%)",
-          WebkitMask: "radial-gradient(circle at center, black 0%, transparent 70%)",
-        }}
-      />
+      {/* 1. Hero Section */}
+      <section className="relative w-full min-h-screen flex items-center justify-center px-6 py-16">
+        {/* Background Pattern */}
+        <div className="fixed min-h-screen w-full overflow-hidden -z-10">
+          <div
+            className="fixed inset-0 -z-10 max-w-7xl mx-auto overflow-hidden"
+            style={{
+              backgroundImage: "radial-gradient(circle at center, hsl(var(--primary) / var(--dots-opacity)) 1px, transparent 1px)",
+              backgroundSize: "24px 24px",
+              mask: "radial-gradient(circle at center, black 0%, transparent 70%)",
+              WebkitMask: "radial-gradient(circle at center, black 0%, transparent 70%)",
+            }}
+          />
+          <div
+            className="fixed inset-0"
+            style={{
+              background: "linear-gradient(to bottom, rgba(255,255,255,0) 70%, var(--background) 100%)",
+            }}
+          />
+        </div>
 
-      {/* Horizontal fade overlay */}
-      <div
-        className="fixed inset-0"
-        style={{
-          background:
-            "linear-gradient(to right, transparent 0%, rgba(255,255,255,0) 20%, rgba(255,255,255,0) 80%, transparent 100%)",
-        }}
-      />
-
-      {/* Vertical fade overlay */}
-      <div
-        className="fixed inset-0"
-        style={{
-          background: "linear-gradient(to bottom, rgba(255,255,255,0) 70%, var(--background) 100%)",
-        }}
-      />
-    </div>
-        <div className="flex flex-col items-center text-center w-full xl:w-1/2 mx-auto">
-          <Features features={features} />
-          <p className="text-muted-foreground text-lg mb-8 max-w-lg">
-            Your all-in-one AI tool for creating faceless short-form content. Streamline your workflow and boost your
-            creativity.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4">
-          <Button size="lg" variant="outline" className="font-semibold" asChild>
-              <Link href="/pricing">View pricing</Link>
-            </Button>
-            <Button size="lg" className="font-semibold group" asChild>
-              <Link href="/dashboard">
-                Get started <ArrowRight className="ml-1 h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </Button>
+        <div className="max-w-6xl mx-auto flex flex-col lg:flex-row items-center gap-12">
+          {/* Left Side - Content */}
+          <div className="flex-1 text-center lg:text-left">
+            <Badge variant="secondary" className="mb-4">
+              🚀 AI-Powered Content Creation
+            </Badge>
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6">
+              Create Viral Short-Form 
+              <span className="text-primary"> Videos in Minutes</span>
+            </h1>
+            <p className="text-xl text-muted-foreground mb-8 max-w-2xl">
+              Transform your ideas into engaging TikTok, Instagram Reels, and YouTube Shorts with AI. 
+              No editing skills required - just upload, customize, and share.
+            </p>
             
+            <div className="flex flex-col sm:flex-row gap-4 mb-8">
+              <Button size="lg" className="font-semibold group" asChild>
+                <Link href="/dashboard">
+                  Start Creating<ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
+                </Link>
+              </Button>
+              <Button size="lg" variant="outline" className="font-semibold" asChild>
+                <Link href="#demo">
+                  <Play className="mr-2 h-5 w-5" /> Watch Demo
+                </Link>
+              </Button>
+            </div>
+          </div>
+
+         
+        </div>
+      </section>
+
+      {/* 2. Social Proof */}
+      <section className="w-full py-16 bg-muted/30">
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="text-center mb-12">
+            <h2 className="text-2xl font-bold mb-4">Trusted by 10,000+ Content Creators</h2>
+            <div className="flex items-center justify-center gap-1 mb-8">
+              {[...Array(5)].map((_, i) => (
+                <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+              ))}
+              <span className="ml-2 text-muted-foreground">4.9/5 from 500+ reviews</span>
+            </div>
+          </div>
+
+          {/* Testimonials */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            {testimonials.map((testimonial, index) => (
+              <Card key={index} className="relative">
+                <CardContent className="pt-6">
+                  <Quote className="h-8 w-8 text-primary/20 mb-4" />
+                  <p className="text-sm mb-4">&quot;{testimonial.content}&quot;</p>
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+                      <span className="font-semibold">{testimonial.name[0]}</span>
+                    </div>
+                    <div>
+                      <p className="font-semibold text-sm">{testimonial.name}</p>
+                      <p className="text-xs text-muted-foreground">{testimonial.role}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         </div>
-      </div>
+      </section>
 
-      
-
-      <div className="w-full mt-36 ">
-        {/* Marquee kısmı */}
-        <h1 className="text-3xl sm:text-4xl font-bold text-center mb-8">Videos Generated With ClipFast.AI</h1>
-        <div className="overflow-hidden mb-16">
-          <div className="flex animate-scroll hover:pause-animation">
-            {[...features, ...features].map((feature, index) => (
-              <div 
-                key={index} 
-                className="flex-shrink-0 w-[200px] mx-3"
-              >
-                <div className="w-full aspect-[9/16] relative rounded-lg overflow-hidden">
-                  <Image 
-                    src={`/voiceover-story.png`} 
-                    alt={feature} 
-                    fill 
-                    className="object-cover rounded-lg" 
-                  />
+      {/* Videos Generated With ClipFast.AI */}
+      <section className="w-full py-16">
+        <div className="max-w-6xl mx-auto px-6">
+          <h2 className="text-3xl sm:text-4xl font-bold text-center mb-8">Videos Generated With ClipFast.AI</h2>
+          <div className="overflow-hidden mb-16">
+            <div className="flex animate-scroll hover:pause-animation">
+              {[...Array(12)].map((_, index) => (
+                <div 
+                  key={index} 
+                  className="flex-shrink-0 w-[200px] mx-3"
+                >
+                  <div className="w-full aspect-[9/16] relative rounded-lg overflow-hidden">
+                    <Image 
+                      src={`/voiceover-story.png`} 
+                      alt={`Generated Video ${index + 1}`} 
+                      fill 
+                      className="object-cover rounded-lg" 
+                    />
+                  </div>
                 </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Core Features */}
+      <section className="w-full py-16" id="features">
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl sm:text-4xl font-bold mb-4">Everything You Need to Go Viral</h2>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              Powerful AI tools designed to help you create engaging content that captures attention and drives engagement.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {coreFeatures.map((feature, index) => (
+              <Card key={index} className="text-center hover:shadow-lg transition-shadow">
+                <CardHeader>
+                  <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-primary/10 flex items-center justify-center">
+                    <feature.icon className="h-8 w-8 text-primary" />
+                  </div>
+                  <CardTitle className="text-xl">{feature.title}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <CardDescription className="text-base">{feature.description}</CardDescription>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. How It Works */}
+      <section className="w-full py-16 bg-muted/30">
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl sm:text-4xl font-bold mb-4">How It Works</h2>
+            <p className="text-xl text-muted-foreground">Create professional videos in just 3 simple steps</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {howItWorks.map((step, index) => (
+              <div key={index} className="text-center relative">
+                <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-2xl font-bold">
+                  {index + 1}
+                </div>
+                <h3 className="text-xl font-semibold mb-4">{step.title}</h3>
+                <p className="text-muted-foreground">{step.description}</p>
+                {index < howItWorks.length - 1 && (
+                  <ArrowRight className="hidden md:block absolute top-8 -right-4 h-6 w-6 text-muted-foreground" />
+                )}
               </div>
             ))}
           </div>
         </div>
-      </div>
+      </section>
 
-        <section className="w-10/12 mt-36" id="features">
-        {/* Grid Cards kısmı */}
-        <h2 className="text-3xl sm:text-4xl font-bold text-center mb-8">Features</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mx-auto bg-background">
-          {features.map((feature, index) => (
-            <div 
-              key={index}
-              className="bg-secondary/30 border border-secondary p-6 rounded-lg w-full"
-            >
-              <h3 className="text-xl font-semibold mb-2 text-primary">{feature}</h3>
-              <p className="text-sm">
-                Create engaging content with our advanced AI-powered {feature.toLowerCase()} feature.
-              </p>
+      {/* 5. Use Cases */}
+      <section className="w-full py-16">
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl sm:text-4xl font-bold mb-4">Perfect For Every Creator</h2>
+            <p className="text-xl text-muted-foreground">No matter your niche, ClipFast.AI helps you create better content</p>
+          </div>
+
+          <div className="flex justify-center">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl">
+              {useCases.map((useCase, index) => (
+                <Card key={index} className="text-center hover:shadow-lg transition-shadow">
+                  <CardHeader>
+                    <div className="text-4xl mb-4">{useCase.emoji}</div>
+                    <CardTitle className="text-lg">{useCase.title}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <CardDescription>{useCase.description}</CardDescription>
+                  </CardContent>
+                </Card>
+              ))}
             </div>
-          ))}
+          </div>
         </div>
       </section>
 
-      <section className="w-10/12 mt-36">
-        <h2 className="text-3xl sm:text-4xl font-bold text-center mb-8">How to use?</h2>
-        <div className="relative w-full aspect-video rounded-lg overflow-hidden shadow-lg bg-gradient-to-tr from-secondary to-primary">
-          <Image 
-            src="/dashboard.png" 
-            alt="ClipFast.AI Dashboard" 
-            fill 
-            className="object-cover p-1 rounded-lg" 
-          />
-          <div className="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center">
-            <Button
-              size="lg"
-              variant="outline"
-            >
-              <Play className="mr-2 h-5 w-5" /> Watch Tutorial
+      {/* 7. Pricing Section */}
+      <section className="w-full py-16" id="pricing">
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl sm:text-4xl font-bold mb-4">Simple, Transparent Pricing</h2>
+            <p className="text-xl text-muted-foreground">Choose the plan that fits your content creation needs</p>
+          </div>
+
+          <div className="text-center mb-8">
+            <Button variant="outline" asChild>
+              <Link href="/pricing">View All Plans & Features</Link>
             </Button>
           </div>
         </div>
       </section>
 
-      <section className="w-10/12 mt-36 bg-background">
-        <h2 className="text-3xl sm:text-4xl font-bold text-center mb-8">Frequently Asked Questions</h2>
-        <Accordion type="single" collapsible className="w-full mx-auto">
-          {faqs.map((faq, index) => (
-            <AccordionItem key={index} value={`item-${index}`}>
-              <AccordionTrigger className="text-left">{faq.question}</AccordionTrigger>
-              <AccordionContent>{faq.answer}</AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
+      {/* 8. FAQ Section */}
+      <section className="w-full py-16 bg-muted/30">
+        <div className="max-w-4xl mx-auto px-6">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl sm:text-4xl font-bold mb-4">Frequently Asked Questions</h2>
+            <p className="text-xl text-muted-foreground">Everything you need to know about ClipFast.AI</p>
+          </div>
+
+          <Accordion type="single" collapsible className="w-full">
+            {faqs.map((faq, index) => (
+              <AccordionItem key={index} value={`item-${index}`}>
+                <AccordionTrigger className="text-left">{faq.question}</AccordionTrigger>
+                <AccordionContent className="text-muted-foreground">{faq.answer}</AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
+      </section>
+
+      {/* 9. Final CTA */}
+      <section className="w-full py-16">
+        <div className="max-w-4xl mx-auto px-6 text-center">
+          <h2 className="text-3xl sm:text-4xl font-bold mb-4">Ready to Create Viral Content?</h2>
+          <p className="text-xl text-muted-foreground mb-8">
+            Join thousands of creators who are already using ClipFast.AI to grow their audience
+          </p>
+          
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button size="lg" className="font-semibold group" asChild>
+              <Link href="/dashboard">
+                Start Creating Now <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
+              </Link>
+            </Button>
+            <Button size="lg" variant="outline" className="font-semibold" asChild>
+              <Link href="/pricing">View Pricing</Link>
+            </Button>
+          </div>
+        </div>
       </section>
     </main>
   )
 }
 
+// Data for the components
+const testimonials = [
+  {
+    name: "Sarah Johnson",
+    role: "Content Creator",
+    content: "ClipFast.AI helped me grow my TikTok from 1K to 100K followers in just 3 months. The AI voiceovers are incredible!"
+  },
+  {
+    name: "Mike Chen",
+    role: "Digital Marketer",
+    content: "This tool saves me 10+ hours per week. I can create a week's worth of content in just one afternoon."
+  },
+  {
+    name: "Emma Rodriguez",
+    role: "Social Media Manager",
+    content: "The quality is amazing and my clients love the results. It's like having a full video production team."
+  }
+]
+
+const coreFeatures = [
+  {
+    icon: Mic,
+    title: "AI Voiceovers",
+    description: "Generate natural-sounding voiceovers in multiple languages and voices. Perfect for storytelling and narration."
+  },
+  {
+    icon: Video,
+    title: "Auto Video Creation",
+    description: "Transform text into engaging videos with AI-generated visuals, transitions, and effects automatically."
+  },
+  {
+    icon: Scissors,
+    title: "Smart Video Clipping",
+    description: "Extract the best moments from long videos and turn them into viral short-form content instantly."
+  },
+  {
+    icon: Zap,
+    title: "Auto Captions",
+    description: "Add accurate, styled captions automatically. Increase engagement and accessibility with zero effort."
+  },
+  {
+    icon: Users,
+    title: "Split Screen Videos",
+    description: "Create engaging split-screen content perfect for reactions, comparisons, and storytelling formats."
+  },
+  {
+    icon: Star,
+    title: "AI Images",
+    description: "Generate stunning visuals and backgrounds that perfectly match your content theme and style."
+  }
+]
+
+const howItWorks = [
+  {
+    title: "Upload or Create",
+    description: "Upload your video, paste a script, or start from scratch with our AI content generator."
+  },
+  {
+    title: "Customize with AI",
+    description: "Choose your style, voice, and format. Our AI handles the heavy lifting while you maintain creative control."
+  },
+  {
+    title: "Export & Share",
+    description: "Download your video or share directly to TikTok, Instagram, YouTube, and other platforms."
+  }
+]
+
+const useCases = [
+  {
+    emoji: "🎬",
+    title: "Content Creators",
+    description: "Create consistent, engaging content for your social media channels and grow your following."
+  },
+  {
+    emoji: "🎓",
+    title: "Educators",
+    description: "Transform lessons into engaging video content that students actually want to watch."
+  },
+  {
+    emoji: "📱",
+    title: "Influencers",
+    description: "Scale your content production and maintain consistent posting across all platforms."
+  }
+]
+
 const faqs = [
   {
     question: "What is ClipFast.AI?",
-    answer:
-      "ClipFast.AI is an all-in-one AI-powered platform for creating faceless short-form content. It offers features like voiceover stories, video clipping, auto captions, AI-generated images and voiceovers.",
+    answer: "ClipFast.AI is an AI-powered platform that helps you create viral short-form videos for TikTok, Instagram Reels, YouTube Shorts, and other social media platforms. No editing experience required."
   },
   {
-    question: "Do I need any video editing experience?",
-    answer:
-      "No, ClipFast.AI is designed to be user-friendly and accessible to creators of all skill levels. Our AI-powered tools simplify the content creation process.",
+    question: "Do I need video editing experience?",
+    answer: "Not at all! ClipFast.AI is designed for creators of all skill levels. Our AI handles the technical aspects while you focus on your creative vision."
   },
   {
-    question: "Can I use ClipFast.AI for commercial purposes?",
-    answer:
-      "Yes, you can use content created with ClipFast.AI for commercial purposes. However, please check our pricing plans for specific usage terms and limitations.",
+    question: "What types of videos can I create?",
+    answer: "You can create voiceover stories, extract clips from longer videos, add auto captions, generate AI voiceovers, create split-screen content, and produce AI-generated images for your videos."
   },
   {
     question: "How does the AI voiceover feature work?",
-    answer:
-      "Our AI voiceover feature uses advanced text-to-speech technology to generate natural-sounding voiceovers. You can simply input your script, choose a voice, and the AI will create the voiceover for you.",
+    answer: "Simply input your script, choose from our library of natural-sounding voices, and our AI will generate professional-quality voiceovers in seconds. We support multiple languages and voice styles."
   },
   {
-    question: "Is there a limit to how many videos I can create?",
-    answer:
-      "The number of videos you can create depends on your subscription plan. Check our pricing page for detailed information on limits for each plan.",
+    question: "Can I use the content commercially?",
+    answer: "Yes! All content created with ClipFast.AI can be used for commercial purposes. Check your plan details for specific usage rights and limitations."
   },
   {
-    question: "Can I cancel my subscription at any time?",
-    answer:
-      "Yes, you can cancel your subscription at any time. Your access will continue until the end of your current billing period.",
+    question: "Is there a free plan?",
+    answer: "Yes, we offer a free plan that includes basic features and a limited number of video creations per month. Upgrade to unlock unlimited usage and premium features."
   },
+  {
+    question: "How long does it take to create a video?",
+    answer: "Most videos are generated in under 2 minutes. Complex projects with multiple AI features may take up to 5 minutes depending on length and complexity."
+  },
+  {
+    question: "Can I cancel my subscription anytime?",
+    answer: "Absolutely! You can cancel your subscription at any time. Your access will continue until the end of your current billing period with no additional charges."
+  }
 ]
 
 export const metadata: Metadata = {
-  title: "Create AI Videos and Content | ClipFast.AI",
-  description: "Transform your content creation with AI-powered video generation, voiceovers, and automated editing tools.",
+  title: "Create Viral Short-Form Videos with AI | ClipFast.AI",
+  description: "Transform your ideas into engaging TikTok, Instagram Reels, and YouTube Shorts with AI. No editing skills required - just upload, customize, and share.",
 }
 

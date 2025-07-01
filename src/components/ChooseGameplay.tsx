@@ -165,7 +165,7 @@ const ChooseGameplay = () => {
               playsInline
               loop 
               muted
-              className={`cursor-pointer w-full aspect-[9/8] object-cover border-2 rounded-xl transition-all ${
+              className={`cursor-pointer w-full aspect-[9/8] object-cover border-4 rounded-xl transition-all ${
                 video.gameplayUrl === gameplayUrl ? "border-primary" : ""
               } ${!loadedVideos[index] ? "invisible" : "visible"}`}
             />

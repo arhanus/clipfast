@@ -7,7 +7,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Download, Loader2, Sparkles, Zap } from "lucide-react"
 import { useForm } from "react-hook-form"
 import api from "@/lib/axios"
-import { toast } from "@/hooks/use-toast"
+import { toast } from "sonner"
 import Coins from "@/components/Coins"
 import { useLoading } from "@/lib/store"
 import { io } from "socket.io-client"
@@ -68,11 +68,7 @@ export default function Page() {
 
       socket.on("connect_error", (error) => {
         console.error("Socket connection error:", error)
-        toast({
-          title: "Connection Error",
-          description: "Failed to connect to the server. Please try again.",
-          variant: "destructive",
-        })
+        toast("Failed to connect to the server. Please try again.")
         setIsGenerating(false)
         // Remove the loading placeholder
         setImagesArray(prev => prev.filter(url => url !== "loading"))
@@ -99,32 +95,21 @@ export default function Page() {
           setIsGenerating(false)
           // Replace the loading placeholder with the new image
           setImagesArray(prev => [data.imageUrl, ...prev.filter(url => url !== "loading")])
-          toast({
-            title: "Success!",
-            description: "Your image has been generated successfully.",
-          })
+          toast("Your image has been generated successfully.")
           socket.disconnect()
         }
 
-        if (data.status === "Error") {
+        if (data.error) {
           setIsGenerating(false)
           // Remove the loading placeholder
           setImagesArray(prev => prev.filter(url => url !== "loading"))
-          toast({
-            title: "Error",
-            description: data.error || "An error occurred during processing",
-            variant: "destructive",
-          })
+          toast(data.status || "An error occurred during processing")
           socket.disconnect()
         }
       })
     } catch (error) {
       console.error("Error generating image:", error)
-      toast({
-        title: "Error",
-        description: "An error occurred while generating the image.",
-        variant: "destructive",
-      })
+      toast("An error occurred while generating the image.")
       socket.disconnect()
       setIsGenerating(false)
       // Remove the loading placeholder
@@ -270,18 +255,10 @@ export default function Page() {
                             link.click()
                             document.body.removeChild(link)
                             window.URL.revokeObjectURL(url)
-
-                            toast({
-                              title: "Download Started",
-                              description: "Your image is being downloaded.",
-                            })
+                            toast("Your image is being downloaded.")
                           } catch (error) {
                             console.error("Download error:", error)
-                            toast({
-                              title: "Download Failed",
-                              description: "Failed to download image. Please try again.",
-                              variant: "destructive",
-                            })
+                            toast("Failed to download image. Please try again.")
                           }
                         }}
                         variant="outline"

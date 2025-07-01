@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import api from "@/lib/axios";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -30,10 +30,7 @@ export default function ContactPage() {
     } catch (error) {
       console.error(error);
     }
-    toast({
-      title: "Success",
-      description: "Message sent successfully.",
-    });
+    toast("Message sent successfully.");
     setSubmitted(true);
   };
 

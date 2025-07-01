@@ -22,7 +22,6 @@ const TermsOfService = () => {
             <li>Video editing and processing</li>
             <li>AI-powered content generation</li>
             <li>Content storage and management</li>
-            <li>User account management</li>
           </ul>
         </section>
 
@@ -32,7 +31,6 @@ const TermsOfService = () => {
             To use our service, you must:
           </p>
           <ul className="list-disc pl-6 mt-2 space-y-2 text-muted-foreground">
-            <li>Be at least 18 years old</li>
             <li>Provide accurate and complete information</li>
             <li>Maintain the security of your account</li>
             <li>Not share your account credentials</li>
@@ -89,8 +87,8 @@ const TermsOfService = () => {
           <p className="text-muted-foreground">
             If you have any questions about these Terms, please contact us at:
             <br />
-            <a href="mailto:support@clipfast.ai" className="text-primary hover:underline">
-              support@clipfast.ai
+            <a href="mailto:info@clipfast.ai" className="text-primary hover:underline">
+              info@clipfast.ai
             </a>
           </p>
         </section>

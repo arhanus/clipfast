@@ -12,7 +12,7 @@ import { Step } from "@/lib/types";
 import UploadClip from "./UploadClip";
 import { uploadVideo } from "@/lib/client-functions";
 import api from "@/lib/axios";
-import { toast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import Coins from "./Coins";
 import { io } from "socket.io-client";
 
@@ -152,14 +152,9 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
           socket.disconnect();
         }
         
-        if (data.status === 'error') {
-          console.error("Process error:", data.error);
+        if (data.error) {
           setLoading(false);
-          toast({
-            title: "Error",
-            description: data.error || "An error occurred during processing",
-            variant: "destructive"
-          });
+          toast(data.status || "An error occurred during processing");
           socket.disconnect();
         }
       });
@@ -175,11 +170,7 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
 
     } catch (error) {
       console.error("Video merge error:", error);
-      toast({
-        title: "Error",
-        description: "An error occurred while processing your video. We refunded your credits.",
-        variant: "destructive"
-      });
+      toast("An error occurred while processing your video. We refunded your credits.");
       if (messageRef.current) {
         messageRef.current.innerHTML = error instanceof Error 
           ? error.message 

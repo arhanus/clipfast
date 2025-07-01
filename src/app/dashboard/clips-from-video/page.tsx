@@ -12,7 +12,7 @@ import ChooseClips from "@/components/ChooseClips";
 import { uploadVideo } from "@/lib/client-functions";
 import api from "@/lib/axios";
 import UploadClip from "@/components/UploadClip";
-import { toast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import Coins from "@/components/Coins";
 import { io } from "socket.io-client";
 import VideoTimeRange from "@/components/VideoTimeRange";
@@ -157,22 +157,17 @@ export default function VideoToClip() {
 
       const videoDuration = useVideo.getState().videoDuration;
 
-      console.log("Connecting to Socket.IO server...");
-        const socket = io(process.env.NEXT_PUBLIC_API_URL, {
-          withCredentials: true,
-          transports: ['websocket', 'polling']
-        });
-
-        socket.on('connect', () => {
-          console.log('Socket connected:', socket.id);
-        });
+      const socket = io(process.env.NEXT_PUBLIC_API_URL, {
+        withCredentials: true,
+        transports: ['websocket', 'polling']
+      });
         
         socket.on('connect_error', (error) => {
           console.error('Socket connection error:', error);
         });
       // Önce video analizi yap ve sahne değişimlerini al
       const response = await api.post(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/video-to-clips`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/clips-from-video`,
         {
           videoUrl,
           fontSettings: currentFontSettings,
@@ -181,20 +176,13 @@ export default function VideoToClip() {
         { withCredentials: true }
       );
       
-      console.log("API response:", response.data);
       const { processId } = response.data;
       
       if (!processId) {
         throw new Error("No process ID returned from API");
       }
       
-      console.log("Listening for progress events on:", `progress-${processId}`);
-      
-
-      console.log(response.data);
-
       socket.on(`progress-${processId}`, (data) => {
-        console.log(`Received progress for ${processId}:`, data);
         
         if (data && typeof data.progress === 'number') {
           setProgress(data.progress);
@@ -205,21 +193,15 @@ export default function VideoToClip() {
         }
         
         if (data.progress === 100 && data.clips) {
-          console.log("Process completed, video URL:", data.clips);
           setClips(data.clips);
           setLoading(false);
           nextStep();
           socket.disconnect();
         }
         
-        if (data.status === 'Error') {
-          console.error("Process error:", data.error);
+        if (data.error) {
           setLoading(false);
-          toast({
-            title: "Error",
-            description: data.error || "An error occurred during processing",
-            variant: "destructive"
-          });
+          toast(data.status || "An error occurred during processing");
           socket.disconnect();
         }
       });
@@ -227,11 +209,7 @@ export default function VideoToClip() {
       return response.data.clips;
     } catch (error) {
       console.error("Upload error:", error);
-      toast({
-        title: "Error",
-        description: "An error occurred while processing your video.",
-        variant: "destructive",
-      });
+      toast("An error occurred while processing your video.");
       throw error;
     }
   }

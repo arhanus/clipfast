@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { LoginForm } from "@/components/login-form";
-import { useToast } from "@/hooks/use-toast";
 import { loginUser, registerUser } from "@/lib/auth-functions";
 import { useAuth } from "@/lib/store";
 
@@ -17,21 +16,13 @@ const getReadableErrorMessage = (error: AuthError) => {
 export default function Login() {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const { toast } = useToast();
   const { setUser } = useAuth();
 
   const handleEmailSignIn = async (email: string, password: string) => {
     try {
       setIsLoading(true);
-      const response = await loginUser(email, password);
-      
+      const response = await loginUser(email, password);  
       setUser(response.user);
-      
-      toast({
-        title: "Success!",
-        description: "You have successfully logged in.",
-        className: "bg-green-500 text-zinc-800 border-green-600"
-      });
       window.location.href = "/dashboard";
     } catch (error) {
       setError(getReadableErrorMessage(error as AuthError));
@@ -44,14 +35,7 @@ export default function Login() {
     try {
       setIsLoading(true);
       const response = await registerUser(email, password, name);
-      
       setUser(response.user);
-      
-      toast({
-        title: "Account created!",
-        description: "Your account has been created successfully.",
-        className: "bg-green-500 text-zinc-800 border-green-600"
-      });
       window.location.href = "/dashboard";
     } catch (error) {
       setError(getReadableErrorMessage(error as AuthError));
@@ -62,22 +46,11 @@ export default function Login() {
 
   const handleGoogleSignIn = async () => {
     try {
-      console.log('=== Google Sign In Process Started ===');
       setIsLoading(true);
-      
       const callbackUrl = encodeURIComponent(`${window.location.origin}/auth/callback`);
       const redirectUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/login/google?callback=${callbackUrl}`;
-      
-      console.log('Current Origin:', window.location.origin);
-      console.log('Callback URL:', callbackUrl);
-      console.log('Full Redirect URL:', redirectUrl);
-      console.log('API URL:', process.env.NEXT_PUBLIC_API_URL);
-      
-      // Redirect öncesi son kontrol
-      console.log('Redirecting to:', redirectUrl);
       window.location.href = redirectUrl;
     } catch (error) {
-      console.error('Google Sign In error:', error);
       setError(getReadableErrorMessage(error as AuthError));
       setIsLoading(false);
     }
@@ -85,7 +58,7 @@ export default function Login() {
 
 
   return (
-    <div className="flex min-h-[calc(100vh-70px)] items-center justify-center p-4">
+    <div className="flex min-h-[calc(100vh-70px)] items-center justify-center p-4 mt-10">
       <LoginForm
         onEmailSubmit={handleEmailSignIn}
         onRegisterSubmit={handleRegister}

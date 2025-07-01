@@ -16,7 +16,7 @@ export default function Loading({ progress, status }: LoadingProps) {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 flex items-center justify-center bg-background/80 backdrop-blur-md z-50"
+        className="fixed inset-0 flex items-center justify-center bg-background/20 backdrop-blur-md z-50"
       >
         {/* Animated background particles */}
         <div className="absolute inset-0 overflow-hidden">

@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/
 import { Button } from './ui/button'
 import api from '@/lib/axios'
 import { redirect } from 'next/navigation'
-import { toast } from './ui/use-toast'
+import { toast } from "sonner"
 import {
   Dialog,
   DialogContent,
@@ -32,11 +32,7 @@ const DeleteAccount = ({ currentUsername }: DeleteAccountProps) => {
                 redirect('/login')
             }
         } catch {
-            toast({
-                title: 'Error',
-                description: 'Failed to delete account',
-                variant: 'destructive'
-            })
+            toast("Failed to delete account")
         } finally {
             setIsLoading(false)
             redirect('/login')

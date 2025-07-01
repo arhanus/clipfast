@@ -5,7 +5,7 @@ import {
   BookOpen,
   SquareSplitVertical,
   AudioLines,
-  Image,
+  Image as ImageIcon,
   Scissors,
   LetterText,
   LayoutDashboard,
@@ -19,13 +19,15 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
-  SidebarSeparator
+  SidebarSeparator,
+  SidebarTrigger
 } from "@/components/ui/sidebar";
 import { NavTools } from "./nav-tools";
 import { NavMain } from "./nav-main";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { NavUser } from "./nav-user";
+import Image from "next/image";
 
 // This is sample data.
 const data = {
@@ -41,8 +43,8 @@ const data = {
       icon: BookOpen,
     },
     {
-      title: "Video to Clips",
-      url: "video-to-clips",
+      title: "Clips from Video",
+      url: "clips-from-video",
       icon: Scissors,
     },
     {
@@ -65,7 +67,7 @@ const data = {
     {
       title: "AI Images",
       url: "ai-images",
-      icon: Image,
+      icon: ImageIcon,
     },
   ],
 };
@@ -76,7 +78,13 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <SidebarMenu>
+        <SidebarMenu className="space-y-2">
+          <SidebarMenuItem className="flex justify-between items-center">
+            <Link href="/dashboard">
+              <Image src="/logo.png" alt="ClipFast.ai" width={120} height={120} />
+            </Link>
+            <SidebarTrigger className="bg-secondary/50 p-4 rounded-xl"/>
+          </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton 
               tooltip={'Dashboard'} 

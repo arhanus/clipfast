@@ -8,7 +8,7 @@ import { useForm } from "react-hook-form"
 import Loading from '@/components/Loading';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import ChooseVoice from "@/components/ChooseVoice";
-import { toast } from "@/hooks/use-toast"
+import { toast } from "sonner"
 import api from "@/lib/axios";
 import Coins from "@/components/Coins";
 import { io } from "socket.io-client";
@@ -43,11 +43,7 @@ const downloadAudio = async (url: string) => {
     window.URL.revokeObjectURL(downloadUrl);
   } catch (error) {
     console.error('Download error:', error);
-    toast({
-      title: "Error",
-      description: "Failed to download the audio file.",
-      variant: "destructive"
-    });
+    toast("Failed to download the audio file.");
   }
 };
 
@@ -64,7 +60,7 @@ const Page = () => {
   const setStatus = useLoading((state) => state.setStatus)
   const voiceId = useVoice((state) => state.voiceId)
   const setVoiceId = useVoice((state) => state.setVoiceId)
-
+  
   useEffect(() => {
     if (voiceId) {
       setValue("voiceId", voiceId);
@@ -114,24 +110,15 @@ const Page = () => {
           socket.disconnect();
         }
 
-        if (data.status === 'Error') {
-          console.error("Process error:", data.error);
+        if (data.error) {
           setLoading(false);
-          toast({
-            title: "Error",
-            description: data.error || "An error occurred during processing",
-            variant: "destructive"
-          });
+          toast(data.status || "An error occurred during processing");
           socket.disconnect();
         }
       });        
     } catch (error) {
       console.error('Error generating voiceover:', error);
-      toast({
-        title: "Error",
-        description: "An error occurred while generating the voiceover.",
-        variant: "destructive"
-      });
+      toast("An error occurred while generating the voiceover.");
     }
   };
 

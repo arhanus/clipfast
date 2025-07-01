@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from "sonner"
 import api from '@/lib/axios'
 import { isAxiosError } from 'axios'
 // Password visibility toggle component
@@ -78,7 +78,6 @@ export const ChangePassword = () => {
   const [confirmPassword, setConfirmPassword] = React.useState('')
   const [isLoading, setIsLoading] = React.useState(false)
   const [errors, setErrors] = React.useState<{[key: string]: string}>({})
-  const { toast } = useToast()
 
   const validateForm = () => {
     const newErrors: {[key: string]: string} = {}
@@ -131,10 +130,7 @@ export const ChangePassword = () => {
           { withCredentials: true }
         )
 
-        toast({
-          title: "Success",
-          description: "Your password has been updated successfully.",
-        })
+        toast("Your password has been updated successfully.")
 
         setCurrentPassword('')
         setNewPassword('')
@@ -150,11 +146,7 @@ export const ChangePassword = () => {
         }))
       } else {
         const errorMessage = error instanceof Error ? error.message : 'Failed to update password. Please try again.'
-        toast({
-          title: "Error",
-          description: errorMessage,
-          variant: "destructive",
-        })
+        toast(errorMessage)
       }
     } finally {
       setIsLoading(false)

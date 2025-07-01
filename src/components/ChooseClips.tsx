@@ -1,7 +1,7 @@
 import { Button } from "./ui/button";
 import { Download } from "lucide-react";
-import { toast } from "@/hooks/use-toast";
-import { useState } from "react";
+import { toast } from "sonner";
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -35,11 +35,7 @@ const downloadVideo = async (videoUrl: string) => {
     window.URL.revokeObjectURL(url);
   } catch (error) {
     console.error('Download error:', error);
-    toast({
-      title: "Error",
-      description: "Failed to download video",
-      variant: "destructive"
-    });
+    toast("Failed to download video");
   }
 };
 
@@ -51,9 +47,36 @@ interface selectedClipType {
 
 const ChooseClips = ({clips}: {clips: Clip[]}) => {
   const [selectedClip, setSelectedClip] = useState<selectedClipType | null>(null);
-  console.log("selectedClip",selectedClip)
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    setIsMobile(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent));
+  }, []);
+
+  const handleShare = (platform: 'youtube' | 'tiktok' | 'instagram') => {
+    if (!selectedClip) return;
+
+    const urls = {
+      youtube: {
+        mobile: 'youtube://upload',
+        web: 'https://studio.youtube.com/channel/upload'
+      },
+      tiktok: {
+        mobile: 'tiktok://upload',
+        web: 'https://www.tiktok.com/tiktokstudio/upload'
+      },
+      instagram: {
+        mobile: 'instagram://camera',
+        web: 'https://www.instagram.com/'
+      }
+    };
+
+    const url = isMobile ? urls[platform].mobile : urls[platform].web;
+    window.open(url, '_blank');
+  };
+
   return (
-    <div className="w-11/12 lg:w-10/12 max-w-7xl mx-auto">
+    <div className="w-11/12 lg:w-10/12 max-w-7xl mb-4">
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
         {clips?.map((clip, index) => (
           <div 
@@ -119,7 +142,7 @@ const ChooseClips = ({clips}: {clips: Clip[]}) => {
               {selectedClip && (
                 <video
                   src={selectedClip.videoUrl}
-                  className="w-full h-auto object-contain"
+                  className="w-full h-auto object-contain rounded-lg"
                   controls
                   autoPlay
                 />
@@ -139,24 +162,28 @@ const ChooseClips = ({clips}: {clips: Clip[]}) => {
               <div className="flex flex-col gap-2">
               <span className="mx-auto text-primary">Share on:</span>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <Button variant="outline">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-youtube"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg>
+                <Button variant="outline" onClick={() => handleShare('youtube')}>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-youtube"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg>
                   YouTube
                 </Button>
-                <Button variant="outline">
+                <Button variant="outline" onClick={() => handleShare('tiktok')}>
                   <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/>
                   </svg>
                   TikTok
                 </Button>
-                <Button variant="outline">
+                <Button variant="outline" onClick={() => handleShare('instagram')}>
                   <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
                   </svg>
                   Instagram
                 </Button>
               </div>
-              <span className="mx-auto text-primary">or</span>
+              <div className="flex items-center mx-auto gap-2">
+                <hr className="flex-1 border-primary/30" />
+                <span className="text-primary">or</span>
+                <hr className="flex-1 border-primary/30" />
+              </div>
               {/* Download Button */}
               <Button 
                 onClick={() => selectedClip && downloadVideo(selectedClip.videoUrl)}

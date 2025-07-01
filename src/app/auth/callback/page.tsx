@@ -4,14 +4,13 @@ import { useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { tokenStorage } from '@/lib/auth-functions';
 import { useAuth } from '@/lib/store';
-import { useToast } from '@/components/ui/use-toast';
+import { toast } from "sonner";
 import { Loader2 } from 'lucide-react';
 
 export default function AuthCallback() {
   
   const searchParams = useSearchParams();
   const { setUser } = useAuth();
-  const { toast } = useToast();
 
   useEffect(() => {
     // URL'den token'ı al
@@ -21,11 +20,7 @@ export default function AuthCallback() {
 
     if (error) {
       console.error('Authentication Error:', error);
-      toast({
-        title: "Authentication Error",
-        description: error,
-        variant: "destructive"
-      });
+      toast(error);
       window.location.href = `/auth/error?error=${encodeURIComponent(error)}`;
       return;
     }
@@ -38,11 +33,7 @@ export default function AuthCallback() {
         window.location.href = '/dashboard';
       } catch (err) {
         console.error('Error saving token:', err);
-        toast({
-          title: "Error",
-          description: "Failed to save authentication token",
-          variant: "destructive"
-        });
+        toast("Failed to save authentication token");
         window.location.href = '/login';
       }
     } else {

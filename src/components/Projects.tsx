@@ -90,19 +90,17 @@ const Projects = () => {
     const handleShare = (platform: 'youtube' | 'instagram' | 'tiktok') => {
       if (!selectedProject) return;
       
-      const shareUrl = `${window.location.origin}/projects/${selectedProject.id}`;
-      
       let shareLink = '';
       
       switch (platform) {
         case 'youtube':
-          shareLink = `https://www.youtube.com/watch?v=${selectedProject.url}`;
+          shareLink = 'https://studio.youtube.com/channel/upload';
           break;
         case 'instagram':
-          shareLink = `https://www.instagram.com/share?url=${encodeURIComponent(shareUrl)}`;
+          shareLink = 'https://www.instagram.com/';
           break;
         case 'tiktok':
-          shareLink = `https://www.tiktok.com/share/video/${selectedProject.url}`;
+          shareLink = 'https://www.tiktok.com/tiktokstudio/upload';
           break;
       }
       
