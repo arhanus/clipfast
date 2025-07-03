@@ -14,9 +14,23 @@ const nextConfig = {
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
     imageSizes: [16, 32, 64, 96, 128, 256, 384, 512, 640, 750, 828, 1080, 1200],
     formats: ['image/webp'],
+    minimumCacheTTL: 31536000, // 1 year
   },
   async headers() {
     return [
+      {
+        source: '/:path*',
+        headers: [
+          {
+            key: 'X-DNS-Prefetch-Control',
+            value: 'on'
+          },
+          {
+            key: 'X-Frame-Options',
+            value: 'DENY'
+          }
+        ],
+      },
       {
         source: '/gameplays/:path*',
         headers: [
@@ -28,6 +42,11 @@ const nextConfig = {
       },
     ];
   },
+  experimental: {
+    optimizeCss: true,
+    optimizeServerReact: true,
+  },
+  compress: true,
 }
 
 module.exports = nextConfig

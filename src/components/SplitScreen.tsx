@@ -15,11 +15,13 @@ import api from "@/lib/axios";
 import { toast } from "sonner";
 import Coins from "./Coins";
 import { io } from "socket.io-client";
+import { useRouter } from "next/navigation";
 
 export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
   const userVideo = useVideo((state) => state.videoFile);
   const youtubeVideoUrl = useVideo((state) => state.youtubeVideoUrl);
   const [outputVideo, setOutputVideo] = useState<string | null>(null);
+  const router = useRouter();
 
   const messageRef = useRef<HTMLParagraphElement | null>(null);
 
@@ -59,7 +61,9 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
   };
 
   const goPrevStep = () => {
-    if (currentStep > 1) {
+    if (currentStep === 1) {
+      router.push('/dashboard');
+    } else if (currentStep > 1) {
       prevStep();
     }
   };
@@ -202,12 +206,10 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
           {currentStep === 4 && <OutputVideo outputVideo={outputVideo} />}
 
           {/* Navigation Buttons */}
-          <div className="flex justify-between w-full max-w-7xl mx-auto">
-            {currentStep > 1 && (
-              <Button className="w-40" onClick={goPrevStep} variant={"outline"}>
-                Back
-              </Button>
-            )}
+          <div className="flex justify-between w-full max-w-7xl mx-auto border bg-sidebar p-4 rounded-lg">
+            <Button className="w-40" onClick={goPrevStep} variant={"outline"}>
+              Back
+            </Button>
             {currentStep < STEPS.length - 1 ? (
               <Button
                 onClick={goNextStep}

@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import Coins from "@/components/Coins";
 import { io } from "socket.io-client";
 import VideoTimeRange from "@/components/VideoTimeRange";
+import { useRouter } from 'next/navigation'
 
 interface Clip {
   videoUrl: string;
@@ -84,6 +85,7 @@ export default function VideoToClip() {
   const loading = useLoading((state) => state.loading);
   const setLoading = useLoading((state) => state.setLoading);
   const resetStep = useStep((state) => state.reset);
+  const router = useRouter();
   const [clips, setClips] = useState<Clip[]>([]);
   const video = useVideo((state) => state.videoFile);
   const youtubeVideoUrl = useVideo((state) => state.youtubeVideoUrl);
@@ -227,7 +229,9 @@ export default function VideoToClip() {
   };
 
   const handlePreviousStep = () => {
-    if (currentStep === 3) {
+    if (currentStep === 1) {
+      router.push('/dashboard');
+    } else if (currentStep === 3) {
     
     } else {
       prevStep();
@@ -271,18 +275,16 @@ export default function VideoToClip() {
             {currentStep === 3 && <ChooseClips clips={clips} />}
 
             <div
-              className={`flex items-center justify-between mx-auto gap-4 w-full max-w-7xl`}
+              className={`flex items-center justify-between mx-auto gap-4 w-full max-w-7xl border bg-sidebar p-4 rounded-lg`}
             >
-              {currentStep > 1 && (
-                <Button
-                  variant="outline"
-                  onClick={handlePreviousStep}
-                  disabled={isUploading}
-                  className="w-40"
-                >
-                  Back
-                </Button>
-              )}
+              <Button
+                variant="outline"
+                onClick={handlePreviousStep}
+                disabled={isUploading}
+                className="w-40"
+              >
+                Back
+              </Button>
               {currentStep < 3 && (
                 <Button
                   className="ml-auto w-40"  

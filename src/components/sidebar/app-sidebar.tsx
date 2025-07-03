@@ -9,6 +9,8 @@ import {
   Scissors,
   LetterText,
   LayoutDashboard,
+  Music,
+  MessageCircle,
 } from "lucide-react";
 import {
   Sidebar,
@@ -24,6 +26,7 @@ import {
 } from "@/components/ui/sidebar";
 import { NavTools } from "./nav-tools";
 import { NavMain } from "./nav-main";
+import { NavHelp } from "./nav-help";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { NavUser } from "./nav-user";
@@ -65,9 +68,21 @@ const data = {
       icon: AudioLines,
     },
     {
+      title: "Background Music",
+      url: "background-music",
+      icon: Music,
+    },
+    {
       title: "AI Images",
       url: "ai-images",
       icon: ImageIcon,
+    },
+  ],
+  navHelp: [
+    {
+      title: "Contact Us",
+      url: "/contact",
+      icon: MessageCircle,
     },
   ],
 };
@@ -104,6 +119,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavMain items={data.navMain}/>
         <SidebarSeparator/>
         <NavTools items={data.navTools} />
+        <SidebarSeparator/>
+        <NavHelp items={data.navHelp} />
       </SidebarContent>
       <SidebarFooter>
         <NavUser/>

@@ -8,6 +8,8 @@ import { SWRConfig } from 'swr';
 import { siteConfig } from '@/lib/metadata'
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { Toaster } from "sonner";
+import JsonLd from "@/components/JsonLd";
+
 const fetcher = async (url: string) => {
   'use server';
   const res = await fetch(url, {
@@ -69,6 +71,29 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Preconnect to external domains for performance */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://storage.googleapis.com" />
+        
+        {/* DNS prefetch for other external resources */}
+        <link rel="dns-prefetch" href="//img.icons8.com" />
+        
+        {/* Viewport meta tag for responsive design */}
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+        
+        {/* Security headers */}
+        <meta httpEquiv="X-Content-Type-Options" content="nosniff" />
+        <meta httpEquiv="Referrer-Policy" content="origin-when-cross-origin" />
+        
+        {/* Theme color for mobile browsers */}
+        <meta name="theme-color" content="#000000" />
+        <meta name="msapplication-TileColor" content="#000000" />
+        
+        {/* Structured data */}
+        <JsonLd />
+      </head>
       <body className={rubik.className}>
         <SWRConfig value={{ fetcher }}>
           <ThemeProvider

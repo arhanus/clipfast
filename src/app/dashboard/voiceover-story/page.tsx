@@ -15,7 +15,7 @@ import { toast } from 'sonner'
 import { Lightbulb, CaseSensitive, Share, AudioLines } from 'lucide-react'
 import Coins from '@/components/Coins'
 import { io } from 'socket.io-client'
-
+import { useRouter } from 'next/navigation'
 
 const STEPS: Step[] = [
   {
@@ -64,6 +64,7 @@ const VoiceoverStory = () => {
   const progress = useLoading((state) => state.progress);
   const status = useLoading((state) => state.status);
 
+  const router = useRouter();
 
   useEffect(() => {
     resetStep();
@@ -181,6 +182,14 @@ const VoiceoverStory = () => {
     nextStep();
   };
 
+  const handleBack = () => {
+    if (currentStep === 1) {
+      router.push('/dashboard');
+    } else {
+      prevStep();
+    }
+  };
+
   return (
     <div className='w-full px-4 min-h-[calc(100vh-70px)]'>
       <Stepper currentStep={currentStep} STEPS={STEPS} />
@@ -231,12 +240,10 @@ const VoiceoverStory = () => {
         )}
 
         <form onSubmit={handleSubmit(handleNext)} className="mt-4">
-          <div className="flex justify-between">
-            {currentStep > 1 && (
-              <Button type="button" onClick={prevStep} variant="outline" className="w-40">
-                Back
-              </Button>
-            )}
+          <div className="flex justify-between border bg-sidebar p-4 rounded-lg">
+            <Button type="button" onClick={handleBack} variant="outline" className="w-40">
+              Back
+            </Button>
             {currentStep < 4 && (
               <Button 
                 type="submit" 

@@ -14,6 +14,7 @@ import { uploadVideo } from "@/lib/client-functions";
 import { toast } from "sonner";
 import Coins from "./Coins";
 import { io } from "socket.io-client";
+import { useRouter } from 'next/navigation';
 
 const STEPS: Step[] = [
   {
@@ -50,6 +51,7 @@ export default function AutoCaptions() {
   const setStatus = useLoading((state) => state.setStatus);
   const progress = useLoading((state) => state.progress);
   const status = useLoading((state) => state.status);
+  const router = useRouter();
 
   useEffect(() => {
     setOutputVideo(null);
@@ -59,6 +61,13 @@ export default function AutoCaptions() {
     setYoutubeVideoUrl(null);
   }, []);
 
+  const handleBack = () => {
+    if (currentStep === 1) {
+      router.push('/dashboard');
+    } else {
+      prevStep();
+    }
+  };
 
   const handleGenerateVideo = async () => {
     if (!video && !youtubeVideoUrl) return;
@@ -156,17 +165,15 @@ export default function AutoCaptions() {
       {loading ? (
         <Loading progress={progress} status={status} />
       ) : (
-        <div className="mt-4">
+        <div className="mt-4 min-h-[calc(100vh-70px)]">
           {currentStep === 1 && <UploadClip maxGB={1024} maxDuration={180} />}
           {currentStep === 2 && <ChooseFont />}
           {currentStep === 3 && <OutputVideo outputVideo={outputVideo} />}
 
-          <div className="flex justify-between w-full max-w-7xl mx-auto">
-            {currentStep > 1 && (
-              <Button onClick={prevStep} variant="outline" className="w-40">
-                Back
-              </Button>
-            )}
+          <div className="flex justify-between w-full max-w-7xl mx-auto border bg-sidebar p-4 rounded-lg">
+            <Button onClick={handleBack} variant="outline" className="w-40">
+              Back
+            </Button>
             
             {currentStep < STEPS.length - 1 ? (
               <Button

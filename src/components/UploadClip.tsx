@@ -163,21 +163,14 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
       // URL formatını kontrol et
       new URL(url);
       
-      // YouTube URL formatları (normal video ve shorts)
+      // Sadece YouTube URL formatları (normal video ve shorts)
       const youtubeRegex = /^(https?:\/\/)?(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)[a-zA-Z0-9_-]{11}/;
       
-      // TikTok URL formatları
-      const tiktokRegex = /^(https?:\/\/)?(www\.)?(tiktok\.com\/@[\w.-]+\/video\/\d+)/;
-
-      // Instagram URL formatları
-      const instagramRegex = /^(https?:\/\/)?(www\.)?(instagram\.com\/(p|reel)\/[a-zA-Z0-9_-]+)/;
-      
-
-      if (youtubeRegex.test(url) || tiktokRegex.test(url) || instagramRegex.test(url)) {
+      if (youtubeRegex.test(url)) {
         return true;
       }
       
-      toast("Please enter a valid YouTube, YouTube Shorts, TikTok or Instagram video URL");
+      toast("Please enter a valid YouTube video URL");
       return false;
     } catch {
       // Boş URL durumunda toast gösterme
@@ -185,7 +178,7 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
         return false;
       }
       
-      toast("Please enter a valid URL");
+      toast("Please enter a valid YouTube URL");
       return false;
     }
   };
@@ -195,7 +188,7 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
       {/* URL input kısmı - 1/3 yükseklik */}
       <div className="min-h-1/4">
         <div className="flex items-center gap-2 mb-2">
-          <span className="text-zinc-400">Paste a video URL</span>
+          <span className="text-zinc-400">Paste a YouTube URL</span>
         </div>
 
         <form onSubmit={handleSubmit(handleImport)} className="flex flex-col items-center gap-2">
@@ -206,7 +199,7 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
             render={({ field }) => (
             <Input
               type="url"
-              placeholder="https://youtube.com/watch?v=..."
+              placeholder="https://youtube.com/..."
               className="flex-1 border py-3 dark:bg-muted bg-background dark:border-zinc-700"
               {...field}
               value={youtubeVideoUrl || field.value}
@@ -221,25 +214,7 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
           />
          
         <div className="flex flex-col sm:flex-row justify-between w-full">
-        <div className="flex mt-2 items-center gap-1 text-sm text-zinc-500">
-          Supported:
-          
-          
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            x="0px"
-            y="0px"
-            width="27"
-            height="27"
-            viewBox="0 0 48 48"
-          >
-            <path
-              fill="#ff0004"
-              d="M43.2,33.9c-0.4,2.1-2.1,3.7-4.2,4c-3.3,0.5-8.8,1.1-15,1.1c-6.1,0-11.6-0.6-15-1.1c-2.1-0.3-3.8-1.9-4.2-4C4.4,31.6,4,28.2,4,24c0-4.2,0.4-7.6,0.8-9.9c0.4-2.1,2.1-3.7,4.2-4C12.3,9.6,17.8,9,24,9c6.2,0,11.6,0.6,15,1.1c2.1,0.3,3.8,1.9,4.2,4c0.4,2.3,0.9,5.7,0.9,9.9C44,28.2,43.6,31.6,43.2,33.9z"
-            ></path>
-            <path fill="#FFF" d="M20 31L20 17 32 24z"></path>
-          </svg>
-        </div>
+       
         <div className="space-x-2 flex mt-2 sm:mt-0">
         <Button variant={"outline"} onClick={() => {
           setYoutubeVideoUrl(null);
@@ -284,7 +259,7 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
       <div className="h-2/3 max-h-80">
         <label
           htmlFor="video-upload"
-          className={`relative ${youtubeVideoUrl ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} group h-full w-full flex flex-col items-center justify-center rounded-lg border-2 border-dashed transition-all duration-300 
+          className={`relative ${youtubeVideoUrl ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} group h-full w-full flex flex-col items-center justify-center rounded-lg border border-dashed transition-all duration-300 
           ${video ? "border-none bg-muted overflow-hidden" : "border-zinc-300 dark:border-zinc-700 hover:border-zinc-400 bg-white dark:bg-muted hover:bg-zinc-100 dark:hover:bg-muted/70"}`}
         >
           {video ? (

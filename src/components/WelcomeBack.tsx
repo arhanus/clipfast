@@ -14,7 +14,10 @@ const WelcomeBack = () => {
   }
 
   return (
-    <h1 className="text-2xl font-bold mb-4">Welcome, {user.name}</h1>
+    <div className="flex flex-col justify-center mb-4">
+      <h1 className="text-2xl font-bold">Welcome, {user.name}</h1>
+      <p className="text-muted-foreground">Choose a feature to get started with your video creation</p>
+    </div>
   )
 }
 

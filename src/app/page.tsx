@@ -1,11 +1,12 @@
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, Play, Users, Zap, Video, Mic, Scissors, Star, Quote } from "lucide-react"
+import { ArrowRight, Play, Scissors, Star, Quote, AudioLines, LetterText, SplitSquareVertical, ImageIcon, BookOpen } from "lucide-react"
 import { Metadata } from 'next'
 import { Button } from "@/components/ui/button"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { siteConfig } from "@/lib/metadata"
 
 export default function Home() {
   return (
@@ -286,13 +287,8 @@ const testimonials = [
 
 const coreFeatures = [
   {
-    icon: Mic,
-    title: "AI Voiceovers",
-    description: "Generate natural-sounding voiceovers in multiple languages and voices. Perfect for storytelling and narration."
-  },
-  {
-    icon: Video,
-    title: "Auto Video Creation",
+    icon: BookOpen,
+    title: "Voiceover Story",
     description: "Transform text into engaging videos with AI-generated visuals, transitions, and effects automatically."
   },
   {
@@ -301,20 +297,25 @@ const coreFeatures = [
     description: "Extract the best moments from long videos and turn them into viral short-form content instantly."
   },
   {
-    icon: Zap,
+    icon: LetterText,
     title: "Auto Captions",
     description: "Add accurate, styled captions automatically. Increase engagement and accessibility with zero effort."
   },
   {
-    icon: Users,
+    icon: AudioLines,
+    title: "AI Voiceovers",
+    description: "Generate natural-sounding voiceovers in multiple languages and voices. Perfect for storytelling and narration."
+  },
+  {
+    icon: SplitSquareVertical,
     title: "Split Screen Videos",
     description: "Create engaging split-screen content perfect for reactions, comparisons, and storytelling formats."
   },
   {
-    icon: Star,
+    icon: ImageIcon,
     title: "AI Images",
     description: "Generate stunning visuals and backgrounds that perfectly match your content theme and style."
-  }
+  },
 ]
 
 const howItWorks = [
@@ -372,10 +373,6 @@ const faqs = [
     answer: "Yes! All content created with ClipFast.AI can be used for commercial purposes. Check your plan details for specific usage rights and limitations."
   },
   {
-    question: "Is there a free plan?",
-    answer: "Yes, we offer a free plan that includes basic features and a limited number of video creations per month. Upgrade to unlock unlimited usage and premium features."
-  },
-  {
     question: "How long does it take to create a video?",
     answer: "Most videos are generated in under 2 minutes. Complex projects with multiple AI features may take up to 5 minutes depending on length and complexity."
   },
@@ -386,7 +383,38 @@ const faqs = [
 ]
 
 export const metadata: Metadata = {
-  title: "Create Viral Short-Form Videos with AI | ClipFast.AI",
-  description: "Transform your ideas into engaging TikTok, Instagram Reels, and YouTube Shorts with AI. No editing skills required - just upload, customize, and share.",
+  title: {
+    absolute: `${siteConfig.name} - AI Video Creation Platform for Content Creators`,
+  },
+  description: "Create viral short-form videos with AI. Generate voiceovers, auto captions, split-screen videos, and AI images. Perfect for TikTok, Instagram Reels, and YouTube Shorts.",
+  keywords: [
+    ...siteConfig.keywords,
+    "viral video creator",
+    "short form content",
+    "tiktok video maker",
+    "instagram reels creator",
+    "youtube shorts generator",
+    "social media content",
+    "content automation",
+    "video marketing tools"
+  ],
+  openGraph: {
+    ...siteConfig,
+    title: `${siteConfig.name} - Create Viral Videos with AI`,
+    description: "Transform your content ideas into viral videos in minutes. AI-powered tools for voiceovers, captions, and video editing.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${siteConfig.name} - Create Viral Videos with AI`,
+    description: "Transform your content ideas into viral videos in minutes. AI-powered tools for voiceovers, captions, and video editing.",
+    images: [siteConfig.ogImage],
+    creator: "@clipfastai",
+  },
+  alternates: {
+    canonical: siteConfig.url,
+  },
+  other: {
+    "google-site-verification": process.env.GOOGLE_SITE_VERIFICATION || "",
+  },
 }
 
