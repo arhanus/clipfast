@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { FaInstagram, FaTiktok, FaYoutube } from "react-icons/fa"
+import { FaInstagram, FaTiktok, FaYoutube, FaTwitter } from "react-icons/fa"
 import Image from "next/image"
 
 const Footer = () => {
@@ -51,14 +51,17 @@ const Footer = () => {
           <div className="ml-auto">
             <h4 className="font-semibold mb-4 text-primary">Follow Us</h4>
             <div className="flex space-x-4 mr-auto">
-              <Link href="#" className="hover:text-primary transition-colors">
+              <Link href="https://www.tiktok.com/@clipfastai" className="hover:text-primary transition-colors">
                 <FaTiktok size={18} />
               </Link>
-              <Link href="#" className=" hover:text-primary transition-colors">
+              <Link href="https://www.instagram.com/clipfastai" className=" hover:text-primary transition-colors">
                 <FaInstagram size={20} />
               </Link>
-              <Link href="#" className=" hover:text-primary transition-colors">
+              <Link href="https://www.youtube.com/@clipfastai" className=" hover:text-primary transition-colors">
                 <FaYoutube size={20} />
+              </Link>
+              <Link href="https://x.com/clipfastai" className=" hover:text-primary transition-colors">
+                <FaTwitter size={20} />
               </Link>
             </div>
           </div>

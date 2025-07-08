@@ -479,7 +479,7 @@ const AddBackgroundMusicPage = () => {
             {/* Navigation Buttons */}
             <div className='flex justify-between gap-2 w-full max-w-7xl mx-auto mb-4 border bg-sidebar p-4 rounded-lg'>
                 <Button variant='outline' onClick={handleBack} className="w-40">
-                    <ArrowLeftIcon className="w-4 h-4 mr-2" />
+                    <ArrowLeftIcon className="w-4 h-4" />
                     Back
                 </Button>
                 {currentStep < 3 && (
@@ -491,8 +491,8 @@ const AddBackgroundMusicPage = () => {
                         }
                         className="w-40"
                     >
-                        <ArrowRightIcon className="w-4 h-4 mr-2" />
                         Next
+                        <ArrowRightIcon className="w-4 h-4 " /> 
                     </Button>
                 )}
             </div>

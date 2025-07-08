@@ -158,7 +158,7 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
         
         if (data.error) {
           setLoading(false);
-          toast(data.status || "An error occurred during processing");
+          toast(data.error || "An error occurred during processing");
           socket.disconnect();
         }
       });

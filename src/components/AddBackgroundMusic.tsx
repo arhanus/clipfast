@@ -69,8 +69,6 @@ const AddBackgroundMusic: React.FC<AddBackgroundMusicProps> = ({ onNext, onCanNe
           setEndTime(Math.min(videoDuration, audioDuration))
         }
       })
-      
-      toast.success('Music file uploaded successfully!')
     } else {
       toast.error('Please upload a valid audio file (MP3, WAV, etc.)')
     }

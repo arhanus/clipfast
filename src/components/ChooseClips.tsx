@@ -76,12 +76,12 @@ const ChooseClips = ({clips}: {clips: Clip[]}) => {
   };
 
   return (
-    <div className="w-11/12 lg:w-10/12 max-w-7xl mb-4">
-      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
+    <div className="w-full mx-auto max-w-7xl mb-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {clips?.map((clip, index) => (
           <div 
             key={index}
-            className="flex flex-col h-full border rounded-lg hover:bg-accent/5 transition-colors p-4"
+            className="flex flex-col bg-sidebar h-full border rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors p-4"
           >
             {/* Video ve Açıklama Container */}
             <div className="flex gap-4 flex-1">

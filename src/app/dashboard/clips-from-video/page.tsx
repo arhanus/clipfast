@@ -203,7 +203,7 @@ export default function VideoToClip() {
         
         if (data.error) {
           setLoading(false);
-          toast(data.status || "An error occurred during processing");
+          toast(data.error || "An error occurred during processing");
           socket.disconnect();
         }
       });
@@ -231,8 +231,6 @@ export default function VideoToClip() {
   const handlePreviousStep = () => {
     if (currentStep === 1) {
       router.push('/dashboard');
-    } else if (currentStep === 3) {
-    
     } else {
       prevStep();
     }
@@ -248,7 +246,7 @@ export default function VideoToClip() {
           <div className="flex flex-col justify-center w-full">
             {currentStep === 1 && (
               <>
-                <UploadClip maxGB={4096} maxDuration={7200} />
+                <UploadClip maxGB={2048} maxDuration={3600} />
                 {(videoUrl || youtubeVideoUrl) && (
                   <>
                     {videoUrl && (

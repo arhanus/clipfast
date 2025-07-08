@@ -25,7 +25,7 @@ export default function LayoutWrapper({
       ) : (
         <SidebarProvider>
           <AppSidebar/>
-          <SidebarTrigger className="bg-secondary p-4 rounded-md sm:hidden top-4 left-4 fixed z-10"/>
+          <SidebarTrigger className="bg-secondary p-4 rounded-md sm:hidden top-4 left-4 fixed z-50 border"/>
           <main className="w-full mx-auto min-h-screen">
             <div className="rounded-xl bg-background flex-1 mt-4">
               {children}
