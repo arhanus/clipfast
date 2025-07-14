@@ -86,16 +86,16 @@ export default function OutputVideo({ outputVideo }: OutputVideoProps) {
   if (!outputVideo) return null;
 
   return (
-    <div className="w-full max-w-7xl mx-auto mb-4">
+    <div className="w-full max-w-7xl mx-auto">
       <div className="bg-sidebar border rounded-md px-6 py-8">
-        <div className="flex flex-col lg:flex-row gap-8 items-start">
+        <div className="flex flex-col lg:flex-row gap-8 items-center lg:items-start">
           {/* Left side - Video */}
-          <div className="w-full lg:w-1/2 flex flex-col items-center">
-            <div className="relative">
+          <div className="w-full lg:w-1/2 flex flex-col items-center justify-center">
+            <div className="relative flex justify-center w-full">
               <video
                 src={outputVideo}
                 controls
-                className="rounded-xl aspect-[9/16] w-3/4 max-w-sm border object-contain shadow-md"
+                className="rounded-xl aspect-[9/16] w-full max-w-sm mx-auto border object-contain shadow-md"
               />
               <div className="absolute top-4 left-4 bg-black/60 backdrop-blur-sm px-3 py-1 rounded-full">
                 <div className="flex items-center gap-2 text-white text-sm">

@@ -1,6 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, Play, Scissors, Star, Quote, AudioLines, LetterText, SplitSquareVertical, ImageIcon, BookOpen } from "lucide-react"
+import { ArrowRight, Scissors, Star, Quote, AudioLines, LetterText, SplitSquareVertical, ImageIcon, BookOpen } from "lucide-react"
 import { Metadata } from 'next'
 import { Button } from "@/components/ui/button"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
@@ -43,20 +43,20 @@ export default function Home() {
               Create Viral Short-Form 
               <span className="text-primary"> Videos in Minutes</span>
             </h1>
-            <p className="text-xl text-muted-foreground mb-8 max-w-2xl">
+            <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto lg:mx-0">
               Transform your ideas into engaging TikTok, Instagram Reels, and YouTube Shorts with AI. 
               No editing skills required - just upload, customize, and share.
             </p>
             
-            <div className="flex flex-col sm:flex-row gap-4 mb-8">
+            <div className="flex flex-col sm:flex-row items-center gap-4 mb-8 justify-center lg:justify-start">
               <Button size="lg" className="font-semibold group" asChild>
                 <Link href="/dashboard">
                   Start Creating<ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
                 </Link>
               </Button>
               <Button size="lg" variant="outline" className="font-semibold" asChild>
-                <Link href="#demo">
-                  <Play className="mr-2 h-5 w-5" /> Watch Demo
+                <Link href="/pricing">
+                  View Pricing
                 </Link>
               </Button>
             </div>
@@ -362,7 +362,7 @@ const faqs = [
   },
   {
     question: "What types of videos can I create?",
-    answer: "You can create voiceover stories, extract clips from longer videos, add auto captions, generate AI voiceovers, create split-screen content, and produce AI-generated images for your videos."
+    answer: "You can create storytelling videos, extract engaging clips from long videos, add auto captions, generate AI voiceovers, create split-screen content to keep your audience engaged, and produce AI-generated images for your videos."
   },
   {
     question: "How does the AI voiceover feature work?",
@@ -370,11 +370,11 @@ const faqs = [
   },
   {
     question: "Can I use the content commercially?",
-    answer: "Yes! All content created with ClipFast.AI can be used for commercial purposes. Check your plan details for specific usage rights and limitations."
+    answer: "Yes! All content created with ClipFast.AI can be used for commercial purposes if you have the rights to the content."
   },
   {
     question: "How long does it take to create a video?",
-    answer: "Most videos are generated in under 2 minutes. Complex projects with multiple AI features may take up to 5 minutes depending on length and complexity."
+    answer: "Most videos are generated in under 2 minutes. Voiceover Story and Clips From Video features may take up to 5 minutes depending on length and complexity."
   },
   {
     question: "Can I cancel my subscription anytime?",
