@@ -6,7 +6,6 @@ import { ReactNode } from "react";
 import LayoutWrapper from "@/components/LayoutWrapper";
 import { SWRConfig } from 'swr';
 import { siteConfig } from '@/lib/metadata'
-import { SpeedInsights } from "@vercel/speed-insights/next"
 import { Toaster } from "sonner";
 import JsonLd from "@/components/JsonLd";
 
@@ -105,7 +104,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <LayoutWrapper>
               {children}
               <Toaster/>
-              <SpeedInsights />
+              
             </LayoutWrapper>
           </ThemeProvider>
         </SWRConfig>
