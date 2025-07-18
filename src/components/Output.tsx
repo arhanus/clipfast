@@ -87,7 +87,7 @@ export default function OutputVideo({ outputVideo }: OutputVideoProps) {
 
   return (
     <div className="w-full max-w-7xl mx-auto">
-      <div className="bg-sidebar border rounded-md px-6 py-8 mt-4">
+      <div className="bg-sidebar border rounded-md px-6 py-8 my-4">
         <div className="flex flex-col lg:flex-row gap-8 items-center lg:items-start">
           {/* Left side - Video */}
           <div className="w-full lg:w-1/2 flex flex-col items-center justify-center">
