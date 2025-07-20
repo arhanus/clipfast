@@ -254,11 +254,11 @@ export const useVideo = create<VideoState>((set) => ({
 }));
 
 export const useVoice = create<VoiceState>((set) => ({
-  voiceId: '9BWtsMINqrJLrRacOk9x', // Aria voice ID
+  voiceId: '15CVCzDByBinCIoCblXo',
   setVoiceId: (id: string) => set({ voiceId: id }),
   text: '',
   setText: (text: string) => set({ text: text }),
-  reset: () => set({ voiceId: '9BWtsMINqrJLrRacOk9x', text: '' })
+  reset: () => set({ voiceId: '15CVCzDByBinCIoCblXo', text: '' })
 }));
 
 export const useAuth = create<AuthState>((set) => ({

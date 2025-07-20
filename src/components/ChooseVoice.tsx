@@ -103,31 +103,14 @@ export default function ChooseVoice({ onVoiceSelect }: ChooseVoiceProps) {
       voice.labels?.age?.toLowerCase().includes(searchTerm)
     );
 
-    // If no search term, prioritize Mark - ConvoAI, then show last 10 voices, then the rest
+    // If no search term, show last 10 voices first, then the rest
     if (!searchTerm.trim()) {
-      // Find Mark - ConvoAI voice
-      const markVoiceIndex = filtered.findIndex(voice => 
-        voice.name?.toLowerCase().includes('mark') && voice.name?.toLowerCase().includes('convoai')
-      );
+      // Get last 10 voices and the rest
+      const lastTenVoices = filtered.slice(-10);
+      const restOfVoices = filtered.slice(0, -10);
       
-      let markVoice = null;
-      let remainingFiltered = filtered;
-      
-      if (markVoiceIndex !== -1) {
-        markVoice = filtered[markVoiceIndex];
-        remainingFiltered = filtered.filter((_, index) => index !== markVoiceIndex);
-      }
-      
-      const lastTenVoices = remainingFiltered.slice(-10);
-      const restOfVoices = remainingFiltered.slice(0, -10);
-      
-      // Construct final array: Mark voice first, then last 10, then the rest
-      const result = [];
-      if (markVoice) result.push(markVoice);
-      result.push(...lastTenVoices);
-      result.push(...restOfVoices);
-      
-      return result;
+      // Construct final array: last 10 first, then the rest
+      return [...lastTenVoices, ...restOfVoices];
     }
 
     // If there's a search term, return filtered results as is
@@ -224,8 +207,7 @@ export default function ChooseVoice({ onVoiceSelect }: ChooseVoiceProps) {
                 </Button>
 
                 <span className="font-medium flex-grow">
-                  {voice.name?.includes('ConvoAI') ? 
-                    voice.name.replace(/\s*-?\s*ConvoAI/i, '') : 
+                  {
                     voice.name
                   }
                 </span>

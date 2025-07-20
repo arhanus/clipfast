@@ -9,13 +9,14 @@ import ChooseVoice from '@/components/ChooseVoice'
 import ChooseFont from '@/components/ChooseFont'
 import { useStep, useLoading, useVoice, useFont, useVideo } from '@/lib/store'
 import Output from '@/components/Output'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from 'sonner'
-import { Lightbulb, CaseSensitive, Share, AudioLines } from 'lucide-react'
+import { Lightbulb, CaseSensitive, Share, ChevronDown, Speech } from 'lucide-react'
 import Coins from '@/components/Coins'
 import { io } from 'socket.io-client'
 import { useRouter } from 'next/navigation'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 
 const STEPS: Step[] = [
   {
@@ -25,8 +26,8 @@ const STEPS: Step[] = [
   },
   {
     number: 2,
-    title: "Choose Voice",
-    icon: <AudioLines size={20} />,
+    title: "Choose Voiceover",
+    icon: <Speech size={20} />,
   },
   {
     number: 3,
@@ -42,6 +43,11 @@ const STEPS: Step[] = [
 
 interface IFormInput {
   input: string;
+}
+
+interface VideoType {
+  name: string;
+  type: string;
 }
 
 const VoiceoverStory = () => {
@@ -63,6 +69,7 @@ const VoiceoverStory = () => {
   const setStatus = useLoading((state) => state.setStatus);
   const progress = useLoading((state) => state.progress);
   const status = useLoading((state) => state.status);
+  const [videoType, setVideoType] = useState<VideoType | null>({name: "Auto Detect", type: "auto"});
 
   const router = useRouter();
 
@@ -125,9 +132,8 @@ const VoiceoverStory = () => {
           const response = await api.post(`${process.env.NEXT_PUBLIC_API_URL}/api/voiceover-story`, {
           storyIdea: storyInput,
           fontSettings: currentFontSettings,
-          voiceId: voiceId
-        }, {
-          withCredentials: true
+          voiceId: voiceId,
+          videoType: videoType?.type
         });
   
         const { processId } = response.data;
@@ -199,7 +205,29 @@ const VoiceoverStory = () => {
       <div className="w-full max-w-7xl mx-auto">
         {currentStep === 1 && (
           <div className="mt-4 bg-sidebar border rounded-lg p-4">
-            <h2 className="text-2xl font-bold">Enter Your Story Idea</h2>
+            <div className='flex justify-between items-center'>
+              <h2 className="text-2xl font-bold">Enter Your Story Idea</h2>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" className='rounded-full text-xs text-muted-foreground'>
+                    Video Type:
+                    {videoType && <span className='text-xs text-primary'>{videoType.name}</span>}
+                    <ChevronDown size={18} />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuItem onClick={() => setVideoType({name: "Auto Detect", type: "auto"})}>Auto-Detect</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setVideoType({name: "History", type: "history"})}>History</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setVideoType({name: "Science", type: "science"})}>Science</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setVideoType({name: "Mystery", type: "mystery"})}>Mystery</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setVideoType({name: "Lifestyle", type: "lifestyle"})}>Lifestyle</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setVideoType({name: "Technology", type: "technology"})}>Technology</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setVideoType({name: "Business", type: "business"})}>Business</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setVideoType({name: "Brainrot", type: "brainrot"})}>Brainrot</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setVideoType({name: "Custom Script", type: "custom"})}>Custom Script</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
             <div className="relative">
               <Controller
                 name="input"
@@ -208,14 +236,14 @@ const VoiceoverStory = () => {
                   <Textarea 
                     placeholder='Topic of the story...' 
                     className='min-h-64 max-h-64 bg-white dark:bg-muted border dark:border-zinc-700 rounded-lg mt-2'
-                    maxLength={500}
+                    maxLength={1000}
                     {...field}
                     disabled={loading}
                   />
                 )}
               />
               <span className="absolute bottom-2 right-2 text-xs text-muted-foreground">
-                {watch("input")?.length || 0}/500
+                {watch("input")?.length || 0}/1000
               </span>
             </div>
           </div>
