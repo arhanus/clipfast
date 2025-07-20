@@ -157,8 +157,11 @@ export default function VideoToClip() {
         highlightColor: useFont.getState().highlightColor, 
       };
 
-      const videoDuration = useVideo.getState().videoDuration;
-
+      const videoDurationData = {
+        totalDuration: videoDuration,
+        timeRange: useVideo.getState().videoDuration
+      };
+      console.log("videoDurationData", videoDurationData);
       const socket = io(process.env.NEXT_PUBLIC_API_URL, {
         withCredentials: true,
         transports: ['websocket', 'polling']
@@ -173,9 +176,8 @@ export default function VideoToClip() {
         {
           videoUrl,
           fontSettings: currentFontSettings,
-          videoDuration: videoDuration
-        },
-        { withCredentials: true }
+          videoDuration: videoDurationData
+        }
       );
       
       const { processId } = response.data;
