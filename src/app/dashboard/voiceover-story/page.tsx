@@ -7,7 +7,7 @@ import { Step } from '@/lib/types'
 import Stepper from '@/components/Stepper'
 import ChooseVoice from '@/components/ChooseVoice'
 import ChooseFont from '@/components/ChooseFont'
-import { useStep, useLoading, useVoice, useFont, useVideo } from '@/lib/store'
+import { useStep, useLoading, useVoice, useFont, useVideo, useAuth } from '@/lib/store'
 import Output from '@/components/Output'
 import { useEffect, useState } from 'react'
 import { Textarea } from '@/components/ui/textarea'
@@ -70,6 +70,7 @@ const VoiceoverStory = () => {
   const progress = useLoading((state) => state.progress);
   const status = useLoading((state) => state.status);
   const [videoType, setVideoType] = useState<VideoType | null>({name: "Auto Detect", type: "auto"});
+  const { user } = useAuth(); // Kullanıcı bilgilerini al
 
   const router = useRouter();
 
@@ -95,6 +96,12 @@ const VoiceoverStory = () => {
     }
     
     if (currentStep === 3) {
+      // Credit kontrolü - Voiceover Story için 65 kredi gerekli
+      if (!user || user.credits < 65) {
+        toast.error("Insufficient credits! You can upgrade your plan from the pricing page.");
+        return;
+      }
+
       try {
         // Loading state'i başlat
         setLoading(true);
@@ -285,7 +292,7 @@ const VoiceoverStory = () => {
               >
                 {currentStep === 3 ? (
                   <span className="flex items-center gap-4">
-                    Generate <span className='flex items-center gap-1'><Coins size={20} />15</span>
+                    Generate <span className='flex items-center gap-1'><Coins size={20} />65</span>
                   </span>
                 ) : "Next"}
               </Button>

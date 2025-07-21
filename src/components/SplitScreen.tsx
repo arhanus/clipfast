@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "./ui/button";
-import { useFont, useGameplay, useLoading, useStep, useVideo } from "@/lib/store";
+import { useFont, useGameplay, useLoading, useStep, useVideo, useAuth } from "@/lib/store";
 import Loading from "./Loading";
 import ChooseGameplay from "./ChooseGameplay";
 import ChooseFont from "./ChooseFont";
@@ -22,6 +22,7 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
   const youtubeVideoUrl = useVideo((state) => state.youtubeVideoUrl);
   const [outputVideo, setOutputVideo] = useState<string | null>(null);
   const router = useRouter();
+  const { user } = useAuth(); // Kullanıcı bilgilerini al
 
   const messageRef = useRef<HTMLParagraphElement | null>(null);
 
@@ -70,6 +71,12 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
   const mergeVideosWithCaptions = async () => {
     if (!userVideo && !youtubeVideoUrl || !selectedGameplay) {
       alert("Please complete all selections");
+      return;
+    }
+
+    // Credit kontrolü - Split Screen için 20 kredi gerekli
+    if (!user || user.credits < 20) {
+      toast.error("Insufficient credits! You can upgrade your plan from the pricing page.");
       return;
     }
 
@@ -236,7 +243,7 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
                   </span>
                 ) : (
                   <span className="flex items-center gap-4">
-                    Generate <span className='flex items-center gap-1'><Coins size={20} />15</span>
+                    Generate <span className='flex items-center gap-1'><Coins size={20} />20</span>
                   </span>
                 )}
               </Button>

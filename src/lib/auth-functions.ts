@@ -10,7 +10,9 @@ interface AuthResponse {
     name: string;
     credits: number;
     plan: string;
+    isVerified: boolean;
   };
+  requiresVerification?: boolean;
 }
 
 // Token yönetimi için yardımcı fonksiyonlar
@@ -79,6 +81,10 @@ export const tokenStorage = {
 
 export async function loginUser(email: string, password: string): Promise<AuthResponse> {
   try {
+    console.log("🔐 Starting login process...");
+    console.log("📧 Email:", email);
+    console.log("🌐 API URL:", `${process.env.NEXT_PUBLIC_API_URL}/api/login`);
+    
     const { data } = await api.post(`/api/login`, 
       { email, password },
       {
@@ -88,18 +94,29 @@ export async function loginUser(email: string, password: string): Promise<AuthRe
         }
       }
     );
-
+    
+    console.log("✅ Raw response from backend:", data);
+    
     if (!data.success) {
       throw new Error(data.error || 'Login failed');
     }
 
-    // Token'ı kaydet
+    // Eğer email doğrulanmamışsa ve doğrulama gerekiyorsa
+    if (data.requiresVerification) {
+      console.log("⚠️ Verification required!");
+      return data;
+    }
+
+    // Email doğrulanmışsa token'ı kaydet ve devam et
     if (data.token) {
+      console.log("🔑 Token received, saving...");
       tokenStorage.setToken(data.token);
     }
     
+    console.log("🎉 Login successful!");
     return data;
   } catch (error) {
+    console.error("❌ Login error:", error);
     if (axios.isAxiosError(error) && error.response && error.response.data && error.response.data.error) {
       throw new Error(error.response.data.error);
     }
@@ -123,7 +140,12 @@ export async function registerUser(email: string, password: string, name: string
       throw new Error(data.error || 'Registration failed');
     }
 
-    // Token'ı kaydet
+    // Doğrulama gerekiyorsa token kaydetmeden dön
+    if (data.requiresVerification) {
+      return data;
+    }
+
+    // Email doğrulanmışsa token'ı kaydet
     if (data.token) {
       tokenStorage.setToken(data.token);
     }
@@ -134,6 +156,61 @@ export async function registerUser(email: string, password: string, name: string
       throw new Error(error.response.data.error);
     }
     throw new Error('Registration failed');
+  }
+}
+
+export async function verifyEmail(email: string, code: string): Promise<AuthResponse> {
+  try {
+    const { data } = await api.post(`/api/verify-email`,
+      { email, code },
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        }
+      }
+    );
+
+    if (!data.success) {
+      throw new Error(data.error || 'Verification failed');
+    }
+
+    // Doğrulama başarılıysa token'ı kaydet
+    if (data.token) {
+      tokenStorage.setToken(data.token);
+    }
+
+    return data;
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response && error.response.data && error.response.data.error) {
+      throw new Error(error.response.data.error);
+    }
+    throw new Error('Verification failed');
+  }
+}
+
+export async function resendVerificationCode(email: string): Promise<{ success: boolean }> {
+  try {
+    const { data } = await api.post(`/api/send-verification`,
+      { email },
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        }
+      }
+    );
+
+    if (!data.success) {
+      throw new Error(data.error || 'Failed to resend verification email');
+    }
+
+    return data;
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response && error.response.data && error.response.data.error) {
+      throw new Error(error.response.data.error);
+    }
+    throw new Error('Failed to resend verification email');
   }
 }
 

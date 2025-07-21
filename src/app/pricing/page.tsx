@@ -15,11 +15,11 @@ const plans = [
     features: [
       "1,000",
       "15 Voiceover Story Videos",
-      "12h Video to Clips", 
       "50 Split Screen Videos",
-      "13h Auto Captions",
-      "33 AI Image Generations",
-      "33 AI Voiceover Generations"
+      "16h Clips from Video",
+      "200 AI Auto Captions Video",
+      "200 AI Images",
+      "4h AI Voiceover"
     ],
     popular: false,
     buttonText: "Get Started",
@@ -35,12 +35,12 @@ const plans = [
     description: "Ideal for growing creators and small teams",
     features: [
       "2,000",
-      "30 Voiceover Story Videos", 
-      "24h Video to Clips",
+      "30 Voiceover Story Videos",
       "100 Split Screen Videos",
-      "26h Auto Captions",
-      "66 AI Image Generations",
-      "66 AI Voiceover Generations"
+      "33h Clips from Video",
+      "400 AI Auto Captions",
+      "400 AI Images",
+      "8h AI Voiceover"
     ],
     popular: true,
     buttonText: "Get Pro",
@@ -57,11 +57,11 @@ const plans = [
     features: [
       "4,000",
       "60 Voiceover Story Videos",
-      "48h Video to Clips",
       "200 Split Screen Videos",
-      "52h Auto Captions", 
-      "132 AI Image Generations",
-      "132 AI Voiceover Generations"
+      "66h Clips from Video",
+      "800 AI Auto Captions",
+      "800 AI Images",
+      "17h AI Voiceover"
     ],
     popular: false,
     buttonText: "Get Business",
@@ -121,7 +121,7 @@ const PricingPage = () => {
       <div>
         <h1 className="text-3xl font-extrabold text-center mb-12"><span className="text-primary">AUTOMATE</span> YOUR CONTENT AND START <span className="text-primary">MONETIZING</span></h1>
         <div className="flex justify-center gap-2 mb-8">
-          <div className="bg-secondary p-1 rounded-lg flex gap-2 font-bold">
+          <div className="bg-secondary p-1 rounded-lg flex gap-2 font-semibold">
             <button
               onClick={() => setInterval('monthly')}
               className={cn(
@@ -165,7 +165,7 @@ const PricingPage = () => {
                 )}
               >
                 {plan.popular && (
-                  <div className="absolute -top-3 left-0 right-0 mx-auto w-32 rounded-full bg-primary px-3 py-1 text-center text-sm text-primary-foreground">
+                  <div className="absolute -top-3 left-0 right-0 mx-auto w-32 rounded-full bg-primary px-3 py-1 text-center text-sm text-primary-foreground font-bold">
                     Most Popular
                   </div>
                 )}
@@ -180,7 +180,7 @@ const PricingPage = () => {
                     ${getDisplayPrice(plan, interval)}
                   </span>
                   <span className="text-muted-foreground">
-                    /mo
+                    /month
                   </span>
                   {interval === 'yearly' && (
                     <div className="text-sm text-muted-foreground mt-1">
@@ -193,7 +193,10 @@ const PricingPage = () => {
                   {plan.features.map((feature, index) => (
                     <div key={feature} className="flex items-center gap-2">
                       {index === 0 ? (
-                      <span className="flex items-center text-primary bg-primary/10 px-2 py-1 rounded-full text-sm gap-1">{feature} credits per month</span>
+                      <div className="flex flex-col gap-1">
+                      <span className="flex text-primary bg-primary/10 px-2 py-1 rounded-sm text-sm gap-1">{feature} credits per month</span>
+                      <span className="text-muted-foreground text-xs">Means one of the following:</span>
+                      </div>
                       )
                       :
                       (

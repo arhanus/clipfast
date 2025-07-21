@@ -13,6 +13,7 @@ interface AddBackgroundMusicProps {
   onNext: (musicFile: File, startTime: number, endTime: number, volumeLevel: number) => void
   onCanNext?: (canNext: boolean) => void
   triggerNext?: boolean
+  loading?: boolean
 }
 
 const AddBackgroundMusic: React.FC<AddBackgroundMusicProps> = ({ onNext, onCanNext, triggerNext }) => {

@@ -4,7 +4,7 @@ import * as React from "react";
 import {
   BookOpen,
   SquareSplitVertical,
-  AudioLines,
+  Speech,
   Image as ImageIcon,
   Scissors,
   LetterText,
@@ -65,7 +65,7 @@ const data = {
     {
       title: "AI Voiceover",
       url: "ai-voiceover",
-      icon: AudioLines,
+      icon: Speech,
     },
     {
       title: "Background Music",

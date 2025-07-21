@@ -4,12 +4,12 @@ import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { Download, Loader2, Sparkles, Zap } from "lucide-react"
+import { Download, Loader2, Sparkles } from "lucide-react"
 import { useForm } from "react-hook-form"
 import api from "@/lib/axios"
 import { toast } from "sonner"
 import Coins from "@/components/Coins"
-import { useLoading } from "@/lib/store"
+import { useLoading, useAuth } from "@/lib/store"
 import { io } from "socket.io-client"
 import { Progress } from "@/components/ui/progress"
 import { cn } from "@/lib/utils"
@@ -33,6 +33,8 @@ export default function Page() {
   const setStatus = useLoading((state) => state.setStatus)
   const progress = useLoading((state) => state.progress)
   const status = useLoading((state) => state.status)
+  const { user } = useAuth();
+  const requiredCredits = 5;
 
   const { data: userImages, isLoading: isLoadingImages } = useSWR('/api/user-images', () =>
     api.get(`${process.env.NEXT_PUBLIC_API_URL}/api/user-images`, {
@@ -48,6 +50,12 @@ export default function Page() {
 
   const onSubmit = async (data: FormValues) => {
     if (!data.prompt.trim()) return
+
+    // Credit kontrolü
+    if (!user || user.credits < requiredCredits) {
+      toast.error("Insufficient credits! You can upgrade your plan from the pricing page.");
+      return;
+    }
 
     const socket = io(process.env.NEXT_PUBLIC_API_URL || "", {
       withCredentials: true,
@@ -177,8 +185,7 @@ export default function Page() {
 
             <Button
               type="submit"
-              form="generate-form"
-              disabled={isGenerating || promptLength === 0 || promptLength > 1000}
+              disabled={isGenerating || !watch("prompt")}
               className="w-full"
             >
               {isGenerating ? (
@@ -187,13 +194,8 @@ export default function Page() {
                   Generating...
                 </>
               ) : (
-                <span className="flex items-center gap-2">
-                  <Zap className="h-4 w-4" />
-                  Generate Image
-                  <span className="flex items-center gap-1 ml-1 bg-white/20 px-2 py-0.5 rounded-full text-xs">
-                    <Coins size={14} />
-                    30
-                  </span>
+                <span className="flex items-center gap-4">
+                  Generate <span className='flex items-center gap-1'><Coins size={20} />{requiredCredits}</span>
                 </span>
               )}
             </Button>

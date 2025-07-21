@@ -2,8 +2,8 @@
 
 import { Button } from "@/components/ui/button"
 import { Download, ChevronDown, Loader2 } from "lucide-react"
-import { useState, useEffect } from 'react'
-import { useLoading, useVoice } from '@/lib/store'
+import { useState, useEffect, useMemo } from 'react'
+import { useLoading, useVoice, useAuth } from '@/lib/store'
 import { useForm } from "react-hook-form"
 import Loading from '@/components/Loading';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -59,7 +59,14 @@ const Page = () => {
   const setStatus = useLoading((state) => state.setStatus)
   const voiceId = useVoice((state) => state.voiceId)
   const setVoiceId = useVoice((state) => state.setVoiceId)
-  
+  const { user } = useAuth();
+
+  // Kredi hesaplama
+  const requiredCredits = useMemo(() => {
+    const textLength = watch("text")?.length || 0;
+    return Math.ceil(textLength * 0.005);
+  }, [watch("text")]);
+
   useEffect(() => {
     if (voiceId) {
       setValue("voiceId", voiceId);
@@ -68,6 +75,19 @@ const Page = () => {
 
   const onSubmit = async (data: FormValues) => {
     if (!voiceId || !data.text.trim()) return;
+
+    // Karakter limiti kontrolü
+    if (data.text.length > 2000) {
+      toast.error("Text cannot exceed 2000 characters");
+      return;
+    }
+
+    // Kredi kontrolü
+    if (!user || user.credits < requiredCredits) {
+      toast.error("Insufficient credits! You can upgrade your plan from the pricing page.");
+      return;
+    }
+
     setAudioOutput(null);
     setLoading(true);
     setProgress(0);
@@ -157,12 +177,15 @@ const Page = () => {
           <div className="relative">
             <textarea
               placeholder="Enter text for voiceover..."
-              maxLength={10000}
+              maxLength={2000}
               className="w-full min-h-[300px] resize-none bg-white dark:bg-muted shadow-sm dark:border-zinc-700 py-2 px-3 rounded-md border border-input bg-background text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              {...register("text", { required: true , maxLength: {
-                value: 2000,
-                message: "Text cannot exceed 2000 characters"
-              }})}
+              {...register("text", { 
+                required: true,
+                maxLength: {
+                  value: 2000,
+                  message: "Text cannot exceed 2000 characters"
+                }
+              })}
             />
             <span className="absolute bottom-2 right-2 text-xs text-muted-foreground">
               {watch("text")?.length || 0}/2000
@@ -182,7 +205,7 @@ const Page = () => {
             </>
           ) : (
             <span className="flex items-center gap-4">
-              Generate Voiceover <span className='flex items-center gap-1'><Coins size={20} />{Math.ceil(watch("text")?.length * 0.036) || 0}</span>
+              Generate Voiceover <span className='flex items-center gap-1'><Coins size={20} />{requiredCredits}</span>
             </span>
           )}
         </Button>

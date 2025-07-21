@@ -1,6 +1,6 @@
 "use client"
 import { useEffect, useState } from "react";
-import { useFont, useLoading, useStep, useVideo } from "@/lib/store";
+import { useFont, useLoading, useStep, useVideo, useAuth } from "@/lib/store";
 import Stepper from "./Stepper";
 import UploadClip from "./UploadClip";
 import ChooseFont from "./ChooseFont";
@@ -52,6 +52,8 @@ export default function AutoCaptions() {
   const progress = useLoading((state) => state.progress);
   const status = useLoading((state) => state.status);
   const router = useRouter();
+  const { user } = useAuth();
+  const requiredCredits = 5;
 
   useEffect(() => {
     setOutputVideo(null);
@@ -71,6 +73,11 @@ export default function AutoCaptions() {
 
   const handleGenerateVideo = async () => {
     if (!video && !youtubeVideoUrl) return;
+    // Credit kontrolü
+    if (!user || user.credits < requiredCredits) {
+      toast.error("Insufficient credits! You can upgrade your plan from the pricing page.");
+      return;
+    }
     setStatus("Starting process...");
     setProgress(0);
     setLoading(true);
@@ -196,7 +203,7 @@ export default function AutoCaptions() {
                   </span>
                 ) : (
                   <span className="flex items-center gap-4">
-                    Generate <span className='flex items-center gap-1'><Coins size={20} />15</span>
+                    Generate <span className='flex items-center gap-1'><Coins size={20} />{requiredCredits}</span>
                   </span>
                 )}
               </Button>

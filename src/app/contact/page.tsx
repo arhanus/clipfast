@@ -66,7 +66,7 @@ export default function ContactPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted mt-16">
+    <div className="min-h-screen mt-16">
       <div className="container mx-auto px-4 py-12">
         {/* Hero Section */}
         <div className="text-center mb-16">
@@ -93,7 +93,7 @@ export default function ContactPage() {
             </CardHeader>
             <CardContent>
               {submitted ? (
-                <div className="text-center py-8">
+                <div className="text-center py-8 mt-16">
                   <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
                   <h3 className="text-xl font-semibold mb-2 text-green-600">
                     Thank you for reaching out!

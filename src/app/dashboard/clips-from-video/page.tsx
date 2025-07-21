@@ -1,11 +1,11 @@
 "use client";
 
 import { FileVideo, CaseSensitive, Share } from "lucide-react";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useMemo } from "react";
 import Stepper from "@/components/Stepper";
 import { Step } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { useFont, useLoading, useStep, useVideo } from "@/lib/store";
+import { useFont, useLoading, useStep, useVideo, useAuth } from "@/lib/store";
 import ChooseFont from "@/components/ChooseFont";
 import Loading from "@/components/Loading";
 import ChooseClips from "@/components/ChooseClips";
@@ -97,10 +97,25 @@ export default function VideoToClip() {
   const status = useLoading((state) => state.status);
   const setProgress = useLoading((state) => state.setProgress);
   const setStatus = useLoading((state) => state.setStatus);
+  const { user } = useAuth();
 
   const [videoDuration, setVideoDuration] = useState(0);
   const videoUrl = useVideo((state) => state.videoUrl);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const timeRange = useVideo((state) => state.videoDuration);
+
+  // Kredi hesaplama
+  const requiredCredits = useMemo(() => {
+    if (!timeRange) return 5; // Minimum kredi
+
+    // Seçili zaman aralığını dakikaya çevir ve yukarı yuvarla
+    const durationInMinutes = Math.ceil(
+      (timeRange.endTime - timeRange.startTime) / 60
+    );
+
+    // Minimum 5 kredi, sonra her dakika için 1 kredi
+    return Math.max(5, durationInMinutes);
+  }, [timeRange]);
 
   useEffect(() => {
     resetStep();
@@ -223,9 +238,14 @@ export default function VideoToClip() {
       const videoSource = video || youtubeVideoUrl;
 
       if (videoSource) {
+        // Credit kontrolü
+        if (!user || user.credits < requiredCredits) {
+          toast.error("Insufficient credits! You can upgrade your plan from the pricing page.");
+          return;
+        }
         await videoToClips(videoSource);
       }
-    }else{
+    } else {
       nextStep();
     }
   };
@@ -293,7 +313,7 @@ export default function VideoToClip() {
                 >
                   {currentStep === 2 ? (
                     <span className="flex items-center gap-4">
-                    Generate <span className='flex items-center gap-1'><Coins size={20} />15</span>
+                      Generate <span className='flex items-center gap-1'><Coins size={20} />{requiredCredits}</span>
                     </span>
                   ) : (
                     "Next"

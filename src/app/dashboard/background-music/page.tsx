@@ -4,10 +4,9 @@ import React, { useState, useRef } from 'react'
 import Stepper from '@/components/Stepper'
 import { Step } from '@/lib/types'
 import { VideoIcon, MusicIcon, DownloadIcon, FileVideo, X } from 'lucide-react'
-import { useStep, useVideo, useLoading } from '@/lib/store'
+import { useStep, useVideo, useLoading, useAuth } from '@/lib/store'
 import Output from '@/components/Output'
 import { Button } from '@/components/ui/button'
-import { ArrowLeftIcon, ArrowRightIcon } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import AddBackgroundMusic from '@/components/AddBackgroundMusic'
 import Loading from '@/components/Loading'
@@ -15,6 +14,7 @@ import api from '@/lib/axios'
 import { uploadVideo } from '@/lib/client-functions'
 import { toast } from 'sonner'
 import { io } from 'socket.io-client'
+import Coins from "@/components/Coins";
 
 const STEPS: Step[] = [
     {
@@ -202,22 +202,28 @@ const AddBackgroundMusicPage = () => {
     const currentStep = useStep((state) => state.step)
     const nextStep = useStep((state) => state.nextStep)
     const prevStep = useStep((state) => state.prevStep)
-    const router = useRouter()
-    
-    const video = useVideo((state) => state.videoFile)
-    
     const loading = useLoading((state) => state.loading)
     const setLoading = useLoading((state) => state.setLoading)
     const progress = useLoading((state) => state.progress)
     const status = useLoading((state) => state.status)
     const setProgress = useLoading((state) => state.setProgress)
     const setStatus = useLoading((state) => state.setStatus)
-    
     const [outputVideo, setOutputVideo] = useState<string | null>(null)
-    const [canProceedStep2, setCanProceedStep2] = useState(false)
-    const [triggerNext, setTriggerNext] = useState(false)
+    const router = useRouter()
+    const { user } = useAuth()
+    const video = useVideo((state) => state.videoFile)
 
     const handleAddMusic = async (musicFile: File, startTime: number, endTime: number, volumeLevel: number) => {
+        // Credit kontrolü - Background Music için 10 kredi gerekli
+        if (!user || user.credits < 10) {
+            toast.error("Insufficient credits! You need 10 credits to add background music.");
+            return;
+        }
+
+        setLoading(true);
+        setProgress(0);
+        setStatus("Starting process...");
+
         if (!video) {
             toast.error('Please upload a video first')
             return
@@ -316,7 +322,6 @@ const AddBackgroundMusicPage = () => {
                         
                         socket.disconnect()
                         setLoading(false)
-                        setTriggerNext(false)
                         setOutputVideo(data.videoUrl)
                         nextStep()
                     }
@@ -330,7 +335,6 @@ const AddBackgroundMusicPage = () => {
                     
                     socket.disconnect()
                     setLoading(false)
-                    setTriggerNext(false)
                     
                     if (data.success && data.videoUrl) {
                         setOutputVideo(data.videoUrl)
@@ -349,7 +353,6 @@ const AddBackgroundMusicPage = () => {
                     socket.disconnect()
                     toast.error(`Processing failed: ${data.error}`)
                     setLoading(false)
-                    setTriggerNext(false)
                 })
 
                 // Handle socket connection errors with better error handling
@@ -385,7 +388,6 @@ const AddBackgroundMusicPage = () => {
                         socket.disconnect()
                         toast.error('Connection failed. The video is still being processed in the background. Please check back later.')
                         setLoading(false)
-                        setTriggerNext(false)
                     }
                 })
 
@@ -404,7 +406,6 @@ const AddBackgroundMusicPage = () => {
                         socket.disconnect()
                         toast.error('Processing is taking longer than expected. Please check your videos page later.')
                         setLoading(false)
-                        setTriggerNext(false)
                     }
                 }, 300000) // 5 minutes timeout
 
@@ -436,15 +437,15 @@ const AddBackgroundMusicPage = () => {
             console.error('Error adding background music:', error)
             toast.error(`An error occurred while adding background music: ${error instanceof Error ? error.message : 'Unknown error'}`)
             setLoading(false)
-            setTriggerNext(false)
         }
     }
 
     const handleNext = () => {
         if (currentStep === 1 && video) {
             nextStep()
-        } else if (currentStep === 2 && canProceedStep2) {
-            setTriggerNext(true) // Trigger the music component to proceed
+        } else if (currentStep === 2) {
+            setOutputVideo(null) // Clear output video when proceeding to step 2
+            nextStep()
         }
     }
 
@@ -467,34 +468,41 @@ const AddBackgroundMusicPage = () => {
             <div>
                 {currentStep === 1 && <VideoUpload maxGB={512} maxDuration={300} />}
                 {currentStep === 2 && (
-                    <AddBackgroundMusic 
-                        onNext={handleAddMusic} 
-                        onCanNext={setCanProceedStep2}
-                        triggerNext={triggerNext}
+                    <AddBackgroundMusic
+                        onNext={handleAddMusic}
+                        loading={loading}
                     />
                 )}
-                {currentStep === 3 && <Output outputVideo={outputVideo} />}
-            </div>
 
-            {/* Navigation Buttons */}
-            <div className='flex justify-between gap-2 w-full max-w-7xl mx-auto mb-4 border bg-sidebar p-4 rounded-lg'>
-                <Button variant='outline' onClick={handleBack} className="w-40">
-                    <ArrowLeftIcon className="w-4 h-4" />
-                    Back
-                </Button>
-                {currentStep < 3 && (
-                    <Button 
-                        onClick={handleNext}
-                        disabled={
-                            (currentStep === 1 && !video) || 
-                            (currentStep === 2 && !canProceedStep2)
-                        }
+                {currentStep === 3 && (
+                    <Output outputVideo={outputVideo} />
+                )}
+
+                <div className="flex justify-between w-full max-w-7xl mx-auto border bg-sidebar p-4 rounded-lg">
+                    <Button
+                        variant="outline"
+                        onClick={handleBack}
+                        disabled={loading}
                         className="w-40"
                     >
-                        Next
-                        <ArrowRightIcon className="w-4 h-4 " /> 
+                        Back
                     </Button>
-                )}
+                    {currentStep < 3 && (
+                        <Button
+                            onClick={handleNext}
+                            disabled={loading || (currentStep === 1 && !video)}
+                            className="ml-auto w-40"
+                        >
+                            {currentStep === 2 ? (
+                                <span className="flex items-center gap-4">
+                                    Generate <span className='flex items-center gap-1'><Coins size={20} />10</span>
+                                </span>
+                            ) : (
+                                "Next"
+                            )}
+                        </Button>
+                    )}
+                </div>
             </div>
         </div>
     )

@@ -5,7 +5,7 @@ import React, { useState, useEffect } from "react"
 import {
   ImageIcon,
   SplitSquareVertical,
-  AudioLines,
+  Speech,
   LetterText,
   BookOpen,
   Scissors,
@@ -46,7 +46,7 @@ const features = [
     title: "AI Voiceover",
     description: "Add professional voiceovers using AI",
     url: "/dashboard/ai-voiceover",
-    icon: <AudioLines className="w-8 h-8" />,
+    icon: <Speech className="w-8 h-8" />,
   },
   {
     title: "Background Music",
