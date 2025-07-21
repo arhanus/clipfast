@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { DualRangeSlider } from "@/components/DualSlider";
 import { useVideo } from "@/lib/store";
 interface VideoTimeRangeProps {
@@ -6,7 +6,9 @@ interface VideoTimeRangeProps {
 }
 
 const VideoTimeRange = ({ videoDuration }: VideoTimeRangeProps) => {
-  const [timeRange, setTimeRange] = useState([0, 100]);
+  // Başlangıçta sadece ilk 60 dakika seçili olsun
+  const initialEnd = videoDuration > 3600 ? (3600 / videoDuration) * 100 : 100;
+  const [timeRange, setTimeRange] = useState([0, initialEnd]);
   const setVideoDuration = useVideo((state) => state.setVideoDuration);
   const formatTime = (seconds: number) => {
     const h = Math.floor(seconds / 3600);
@@ -22,15 +24,29 @@ const VideoTimeRange = ({ videoDuration }: VideoTimeRangeProps) => {
     return `0:${s.toString().padStart(2, '0')}`;
   };
 
+  useEffect(() => {
+    // Video değiştiğinde veya yeni yüklendiğinde tekrar ayarla
+    const newEnd = videoDuration > 3600 ? (3600 / videoDuration) * 100 : 100;
+    setTimeRange([0, newEnd]);
+    setVideoDuration(0, videoDuration > 3600 ? 3600 : videoDuration);
+  }, [videoDuration, setVideoDuration]);
+
   const handleRangeChange = (values: number[]) => {
     // Seçilen aralığın süresini hesapla (saniye cinsinden)
-    const selectedDuration = ((values[1] - values[0]) / 100) * videoDuration;
-    
+    let selectedDuration = ((values[1] - values[0]) / 100) * videoDuration;
+
     // Eğer seçilen süre 10 saniyeden azsa, değeri ayarla
     if (selectedDuration < 10) {
       const newEndValue = values[0] + (10 / videoDuration * 100);
       values[1] = Math.min(newEndValue, 100);
       values[0] = Math.max(values[1] - (10 / videoDuration * 100), 0);
+      selectedDuration = ((values[1] - values[0]) / 100) * videoDuration;
+    }
+
+    // Eğer seçilen süre 60 dakikadan (3600 sn) fazlaysa, end değerini sınırla
+    if (selectedDuration > 3600) {
+      const maxEndValue = values[0] + (3600 / videoDuration * 100);
+      values[1] = Math.min(maxEndValue, 100);
     }
 
     setTimeRange(values);
