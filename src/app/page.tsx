@@ -109,8 +109,8 @@ export default function Home() {
                 </div>
                 
                 {/* Phone Details */}
-                <div className="absolute top-8 left-1/2 transform -translate-x-1/2 w-16 h-2 bg-black rounded-full"></div>
-                <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 w-32 h-1 bg-black rounded-full"></div>
+                <div className="absolute top-6 left-1/2 transform -translate-x-1/2 w-20 h-4 bg-black rounded-full border"></div>
+                <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 w-32 h-1 bg-black rounded-full border"></div>
               </div>
               
               
