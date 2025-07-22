@@ -4,7 +4,7 @@ import React, { useState, useRef } from 'react'
 import Stepper from '@/components/Stepper'
 import { Step } from '@/lib/types'
 import { VideoIcon, MusicIcon, DownloadIcon, FileVideo, X } from 'lucide-react'
-import { useStep, useVideo, useLoading, useAuth } from '@/lib/store'
+import { useStep, useVideo, useLoading, useAuth, useMusic } from '@/lib/store'
 import Output from '@/components/Output'
 import { Button } from '@/components/ui/button'
 import { useRouter } from 'next/navigation'
@@ -36,6 +36,7 @@ const STEPS: Step[] = [
 
 // Simple video upload component with only drag and drop
 const VideoUpload = ({ maxGB, maxDuration = 300 }: { maxGB: number; maxDuration?: number }) => {
+    
     const video = useVideo((state) => state.videoFile)
     const setVideo = useVideo((state) => state.setVideoFile)
     const clearVideo = useVideo((state) => state.clearVideo)
@@ -44,7 +45,7 @@ const VideoUpload = ({ maxGB, maxDuration = 300 }: { maxGB: number; maxDuration?
     const setVideoUrl = useVideo((state) => state.setVideoUrl)
     const videoUrl = useVideo((state) => state.videoUrl)
     const inputRef = useRef<HTMLInputElement>(null)
-
+    
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         if (isUploading) return
         setIsUploading(true)
@@ -212,6 +213,7 @@ const AddBackgroundMusicPage = () => {
     const router = useRouter()
     const { user } = useAuth()
     const video = useVideo((state) => state.videoFile)
+    const { musicFile, startTime, endTime, volumeLevel} = useMusic()
 
     const handleAddMusic = async (musicFile: File, startTime: number, endTime: number, volumeLevel: number) => {
         // Credit kontrolü - Background Music için 10 kredi gerekli
@@ -444,8 +446,13 @@ const AddBackgroundMusicPage = () => {
         if (currentStep === 1 && video) {
             nextStep()
         } else if (currentStep === 2) {
-            setOutputVideo(null) // Clear output video when proceeding to step 2
-            nextStep()
+            if (musicFile) {
+                handleAddMusic(musicFile, startTime, endTime, volumeLevel)
+            } else {
+                toast.error('Please upload a music file first')
+                return
+            }
+           
         }
     }
 
@@ -468,10 +475,7 @@ const AddBackgroundMusicPage = () => {
             <div>
                 {currentStep === 1 && <VideoUpload maxGB={512} maxDuration={300} />}
                 {currentStep === 2 && (
-                    <AddBackgroundMusic
-                        onNext={handleAddMusic}
-                        loading={loading}
-                    />
+                    <AddBackgroundMusic/>
                 )}
 
                 {currentStep === 3 && (

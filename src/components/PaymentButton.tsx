@@ -19,6 +19,7 @@ export const PaymentButton = ({
 }) => {
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
+  const isPro = planType.includes("pro")
   const handlePayment = async () => {
     try {
       if(currentPlan === null) {
@@ -28,7 +29,6 @@ export const PaymentButton = ({
       onPaymentStart();
       setError(null);
 
-      console.log('Plan type being sent:', planType);
       const lookup_key = planType;
       
       const response = await api.post(
@@ -44,8 +44,6 @@ export const PaymentButton = ({
         }
       );
 
-      console.log('Payment response:', response.data);
-      
       const { sessionUrl } = response.data;
       
       if (sessionUrl) {
@@ -72,10 +70,11 @@ export const PaymentButton = ({
         onClick={handlePayment}
         disabled={loading || isCurrentPlan}
         className={cn(
-          "w-full",
+          "w-full bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-slate-200 h-11 border",
+          isPro && "bg-primary dark:bg-primary text-white hover:bg-primary/90 dark:hover:bg-primary/90"
         )}
       >
-        {isCurrentPlan ? "Current Plan" : "Subscribe"}
+        {isCurrentPlan ? "Current Plan" : isPro ? "Get Pro" : planType.includes("business") ? "Get Business" : "Get Starter"}
       </Button>
       {error && (
         <div className="text-red-500 text-sm">

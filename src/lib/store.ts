@@ -102,6 +102,20 @@ interface AuthState {
   logout: () => void;
 }
 
+interface MusicState {
+  musicFile: File | null;
+  setMusicFile: (file: File | null) => void;
+  musicUrl: string | null;
+  setMusicUrl: (url: string | null) => void;
+  startTime: number;
+  setStartTime: (startTime: number) => void;
+  endTime: number;
+  setEndTime: (endTime: number) => void;
+  volumeLevel: number;
+  setVolumeLevel: (volumeLevel: number) => void;
+  reset: () => void;
+}
+
 export const useStep = create<StepState>((set) => ({
   step: 1,
   nextStep: () => set((state) => ({ step: state.step + 1 })),
@@ -268,4 +282,18 @@ export const useAuth = create<AuthState>((set) => ({
   plan: null,
   setUser: (user) => set({ user }),
   logout: () => set({ user: null })
+}));
+
+export const useMusic = create<MusicState>((set) => ({
+  musicFile: null,
+  musicUrl: null,
+  startTime: 0,
+  endTime: 0,
+  volumeLevel: 0.05,
+  setMusicFile: (file: File | null) => set({ musicFile: file }),
+  setMusicUrl: (url: string | null) => set({ musicUrl: url }),
+  setStartTime: (startTime: number) => set({ startTime }),
+  setEndTime: (endTime: number) => set({ endTime }),
+  setVolumeLevel: (volumeLevel: number) => set({ volumeLevel }),
+  reset: () => set({ musicFile: null, musicUrl: null, startTime: 0, endTime: 0, volumeLevel: 0.05 })
 }));

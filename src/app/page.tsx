@@ -66,7 +66,7 @@ export default function Home() {
           <div className="lg:w-1/3 justify-center lg:justify-end hidden lg:flex">
             <div className="relative">
               {/* Phone Mockup */}
-              <div className="relative w-72 h-[500px] bg-card border rounded-[2.5rem] p-3 shadow-2xl">
+              <div className="relative w-72 h-[500px] bg-[hsl(24,9.8%,10%)] border rounded-[2.5rem] p-3 shadow-2xl">
                 {/* Screen */}
                 <div className="w-full h-full bg-black rounded-[2rem] overflow-hidden relative">
                   {/* Video Content Area */}
@@ -101,7 +101,7 @@ export default function Home() {
                     </div>
                     
                     {/* Bottom Caption Area */}
-                    <div className="absolute bottom-4 left-4 right-16">
+                    <div className="absolute bottom-6 left-4 right-16">
                       <div className="text-white text-sm font-semibold mb-1">@thiscanbeyou</div>
                       <div className="text-white/80 text-xs">Amazing AI-generated content! 🚀 #AI #Viral</div>
                     </div>
@@ -109,20 +109,20 @@ export default function Home() {
                 </div>
                 
                 {/* Phone Details */}
-                <div className="absolute top-6 left-1/2 transform -translate-x-1/2 w-20 h-4 bg-black rounded-full border"></div>
-                <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 w-32 h-1 bg-black rounded-full border"></div>
+                <div className="absolute top-6 left-1/2 transform -translate-x-1/2 w-20 h-4 bg-black rounded-full border border-zinc-800"></div>
+                <div className="absolute bottom-5 left-1/2 transform -translate-x-1/2 w-32 h-[5px] bg-zinc-100 rounded-full"></div>
               </div>
               
               
               {/* Stats Badges */}
-              <div className="absolute -left-8 top-20 bg-white dark:bg-card rounded-lg p-3 shadow-lg">
+              <div className="absolute -left-8 top-20 bg-[hsl(24,9.8%,10%)] rounded-lg p-3 shadow-lg">
                 <div className="text-xs text-muted-foreground">Views</div>
-                <div className="font-bold text-lg">2.4M</div>
+                <div className="font-bold text-lg text-white">2.4M</div>
               </div>
               
-              <div className="absolute -right-8 bottom-32 bg-white dark:bg-card rounded-lg p-3 shadow-lg">
+              <div className="absolute -right-8 bottom-32 bg-[hsl(24,9.8%,10%)] rounded-lg p-3 shadow-lg">
                 <div className="text-xs text-muted-foreground">Likes</div>
-                <div className="font-bold text-lg">847K</div>
+                <div className="font-bold text-lg text-white">847K</div>
               </div>
             </div>
           </div>

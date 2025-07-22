@@ -41,10 +41,69 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
     if(!validateVideoUrl(data.url)){
       return;
     }
-    setYoutubeVideoUrl(data.url);
-    setShowCheck(true);
-    setTimeout(() => setShowCheck(false), 2000);
+
+    // YouTube video süresini kontrol et
+    try {
+      const videoId = extractYouTubeVideoId(data.url);
+      if (!videoId) {
+        toast("Could not extract video ID from URL");
+        return;
+      }
+
+      const duration = await getYouTubeVideoDuration(videoId);
+      
+      if (duration > maxDuration) { // maxDuration dakika cinsinden, saniyeye çevir
+        toast(`Video duration must be less than ${maxDuration / 60} minutes`);
+        return;
+      }
+      
+      setYoutubeVideoUrl(data.url);
+      setShowCheck(true);
+      setTimeout(() => setShowCheck(false), 2000);
+    } catch (error) {
+      console.error("Error checking YouTube video duration:", error);
+      toast("Could not verify video duration");
+    }
   }
+
+  // YouTube video ID'sini URL'den çıkar
+  const extractYouTubeVideoId = (url: string): string | null => {
+    const regex = /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/;
+    const match = url.match(regex);
+    return match ? match[1] : null;
+  };
+
+  // YouTube API ile video süresini al
+  const getYouTubeVideoDuration = async (videoId: string): Promise<number> => {
+    try {
+      const response = await fetch(`https://www.googleapis.com/youtube/v3/videos?id=${videoId}&part=contentDetails&key=${process.env.NEXT_PUBLIC_YOUTUBE_API_KEY}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch video duration');
+      }
+      const data = await response.json();
+      
+      if (!data.items || data.items.length === 0) {
+        throw new Error('Video not found');
+      }
+      
+      const duration = data.items[0].contentDetails.duration;
+      
+      // ISO 8601 duration formatını saniyeye çevir (PT1M30S -> 90)
+      const match = duration.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+      if (!match) {
+        throw new Error('Invalid duration format');
+      }
+      
+      const hours = parseInt(match[1] || '0');
+      const minutes = parseInt(match[2] || '0');
+      const seconds = parseInt(match[3] || '0');
+      
+      return hours * 3600 + minutes * 60 + seconds;
+    } catch (error) {
+      console.error("Error fetching YouTube video duration:", error);
+      throw error;
+    }
+  };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (isUploading) return;

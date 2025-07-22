@@ -103,7 +103,6 @@ export function NavUser() {
       toast("Failed to open billing portal")
     }
   }
-  console.log('plan type', data.user.plan.planType)
 
 
   return (

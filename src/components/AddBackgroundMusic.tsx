@@ -8,30 +8,19 @@ import { toast } from 'sonner'
 import { useDropzone } from 'react-dropzone'
 import { cn } from '@/lib/utils'
 import { useVideo } from '@/lib/store'
+import { useMusic } from '@/lib/store'
 
-interface AddBackgroundMusicProps {
-  onNext: (musicFile: File, startTime: number, endTime: number, volumeLevel: number) => void
-  onCanNext?: (canNext: boolean) => void
-  triggerNext?: boolean
-  loading?: boolean
-}
-
-const AddBackgroundMusic: React.FC<AddBackgroundMusicProps> = ({ onNext, onCanNext, triggerNext }) => {
-  const [musicFile, setMusicFile] = useState<File | null>(null)
-  const [musicUrl, setMusicUrl] = useState<string | null>(null)
+const AddBackgroundMusic = () => {
+  const { musicFile, setMusicFile, musicUrl, setMusicUrl, startTime, endTime, volumeLevel, setStartTime, setEndTime, setVolumeLevel } = useMusic()
   const [isPlaying, setIsPlaying] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
-  const [startTime, setStartTime] = useState(0)
-  const [endTime, setEndTime] = useState(0)
-  const [volumeLevel, setVolumeLevel] = useState(0.05) // Music volume (0-1)
   const [isDragging, setIsDragging] = useState<'selection' | null>(null)
   const [dragOffset, setDragOffset] = useState(0)
   const audioRef = useRef<HTMLAudioElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const previewVideoRef = useRef<HTMLVideoElement>(null)
   const timelineRef = useRef<HTMLDivElement>(null)
-
   // Get video data from store
   const video = useVideo((state) => state.videoFile)
   const videoUrl = useVideo((state) => state.videoUrl)
@@ -268,23 +257,8 @@ const AddBackgroundMusic: React.FC<AddBackgroundMusicProps> = ({ onNext, onCanNe
     setDuration(0)
     setStartTime(0)
     setEndTime(videoDuration)
+    setVolumeLevel(0.05)
   }
-
-  // Update parent about whether next is possible
-  useEffect(() => {
-    if (onCanNext) {
-      onCanNext(musicFile !== null && startTime < endTime)
-    }
-  }, [musicFile, startTime, endTime, onCanNext])
-
-  // Handle external trigger to proceed
-  useEffect(() => {
-    if (triggerNext && musicFile && startTime < endTime) {
-      onNext(musicFile, startTime, endTime, volumeLevel)
-    } else if (triggerNext && (!musicFile || startTime >= endTime)) {
-      toast.error('Please upload music and set valid time range')
-    }
-  }, [triggerNext, musicFile, startTime, endTime, volumeLevel, onNext])
 
   // Generate waveform bars for visual effect - more realistic and consistent
   const generateWaveformBars = () => {

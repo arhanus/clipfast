@@ -1,16 +1,16 @@
-"use client";
+"use client"
 
-import React, { useState, useEffect } from 'react'
-import { Check } from "lucide-react";
-import { cn } from '@/lib/utils';
-import { PaymentButton } from '@/components/PaymentButton';
-import api from '@/lib/axios';
+import { useState, useEffect } from "react"
+import { Check, Sparkles } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { PaymentButton } from "@/components/PaymentButton"
+import api from "@/lib/axios"
 
 const plans = [
   {
     name: "Starter",
     monthlyPrice: 14.99,
-    yearlyPrice: 143.90, // ~20% discount
+    yearlyPrice: 143.9,
     description: "Perfect for content creators just getting started",
     features: [
       "1,000",
@@ -19,19 +19,19 @@ const plans = [
       "16h Clips from Video",
       "200 AI Auto Captions Video",
       "200 AI Images",
-      "4h AI Voiceover"
+      "4h AI Voiceover",
     ],
     popular: false,
     buttonText: "Get Started",
     priceId: {
       monthly: "starter_monthly",
-      yearly: "starter_yearly"
-    }
+      yearly: "starter_yearly",
+    },
   },
   {
     name: "Pro",
     monthlyPrice: 24.99,
-    yearlyPrice: 239.90,
+    yearlyPrice: 239.9,
     description: "Ideal for growing creators and small teams",
     features: [
       "2,000",
@@ -40,19 +40,19 @@ const plans = [
       "33h Clips from Video",
       "400 AI Auto Captions",
       "400 AI Images",
-      "8h AI Voiceover"
+      "8h AI Voiceover",
     ],
     popular: true,
     buttonText: "Get Pro",
     priceId: {
       monthly: "pro_monthly",
-      yearly: "pro_yearly"
-    }
+      yearly: "pro_yearly",
+    },
   },
   {
     name: "Business",
     monthlyPrice: 47.99,
-    yearlyPrice: 460.70,
+    yearlyPrice: 460.7,
     description: "For professional creators and larger teams",
     features: [
       "4,000",
@@ -61,163 +61,193 @@ const plans = [
       "66h Clips from Video",
       "800 AI Auto Captions",
       "800 AI Images",
-      "17h AI Voiceover"
+      "17h AI Voiceover",
     ],
     popular: false,
     buttonText: "Get Business",
     priceId: {
       monthly: "business_monthly",
-      yearly: "business_yearly" 
-    }
-  }
-];
+      yearly: "business_yearly",
+    },
+  },
+]
 
-// Fiyat gösterimi için yardımcı fonksiyon
-const getDisplayPrice = (plan: typeof plans[0], interval: 'monthly' | 'yearly') => {
-  if (interval === 'monthly') {
-    return plan.monthlyPrice;
+const getDisplayPrice = (plan: (typeof plans)[0], interval: "monthly" | "yearly") => {
+  if (interval === "monthly") {
+    return plan.monthlyPrice
   }
-  // Yıllık fiyatı 12'ye bölerek aylık fiyatı hesapla
-  return Number((plan.yearlyPrice / 12).toFixed(2));
-};
+  return Number((plan.yearlyPrice / 12).toFixed(2))
+}
 
 const PricingPage = () => {
-  const [interval, setInterval] = useState<'monthly' | 'yearly'>('monthly');
-  const [loading, setLoading] = useState(false);
-  const [currentPlan, setCurrentPlan] = useState<string | null>(null);
-  console.log(currentPlan);
+  const [interval, setInterval] = useState<"monthly" | "yearly">("monthly")
+  const [loading, setLoading] = useState(false)
+  const [currentPlan, setCurrentPlan] = useState<string | null>(null)
+
   useEffect(() => {
     const fetchCurrentPlan = async () => {
       try {
-        const response = await api.get(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/get-user`,
-          { 
-            validateStatus: (status) => status < 500 // 500'den küçük tüm status kodlarını kabul et
-          }
-        );
-        
-        // Eğer kullanıcı giriş yapmamışsa veya plan bilgisi yoksa sessizce devam et
+        const response = await api.get(`${process.env.NEXT_PUBLIC_API_URL}/api/get-user`, {
+          validateStatus: (status) => status < 500,
+        })
+
         if (response.status === 401 || !response.data?.user?.plan?.planLookupKey) {
-          setCurrentPlan(null);
-          return;
+          setCurrentPlan(null)
+          return
         }
 
-        setCurrentPlan(response.data.user.plan.planLookupKey);
+        setCurrentPlan(response.data.user.plan.planLookupKey)
       } catch {
-        // Hata durumunda sessizce devam et
-        setCurrentPlan(null);
+        setCurrentPlan(null)
       }
-    };
+    }
 
-    fetchCurrentPlan();
-  }, []);
+    fetchCurrentPlan()
+  }, [])
 
   const handlePaymentStart = () => {
-    setLoading(true);
-  };
+    setLoading(true)
+  }
 
   return (
-    <div className="pt-24 px-4 w-full xl:w-4/6 mx-auto">
-      <div>
-        <h1 className="text-3xl font-extrabold text-center mb-12"><span className="text-primary">AUTOMATE</span> YOUR CONTENT AND START <span className="text-primary">MONETIZING</span></h1>
-        <div className="flex justify-center gap-2 mb-8">
-          <div className="bg-secondary p-1 rounded-lg flex gap-2 font-semibold">
-            <button
-              onClick={() => setInterval('monthly')}
-              className={cn(
-                "px-4 py-1 rounded-md transition-colors",
-                interval === 'monthly' 
-                  ? "bg-primary text-primary-foreground" 
-                  : "hover:bg-secondary-foreground/10"
-              )}
-            >
-              Monthly
-            </button>
-            <button
-              onClick={() => setInterval('yearly')}
-              className={cn(
-                "px-4 py-1 rounded-md transition-colors flex items-center gap-2",
-                interval === 'yearly' 
-                  ? "bg-primary text-primary-foreground" 
-                  : "hover:bg-secondary-foreground/10"
-              )}
-            >
-              Yearly
-              <span className={`text-xs px-2 py-0.5 rounded-full ${interval === 'yearly' ? 'bg-secondary/20 text-secondary' : 'bg-primary/10 text-primary'}`}>
-                Save 20%
-              </span>
-            </button>
+    <div className="min-h-screen">
+      <div className="pt-24 pb-16 px-4 w-full max-w-7xl mx-auto">
+        {/* Header Section */}
+        <div className="text-center mb-16">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border mb-6">
+            <Sparkles className="w-4 h-4 text-primary" />
+            <span className="text-sm font-medium text-primary">Choose your plan</span>
+          </div>
+
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
+            <span className=" bg-clip-text">
+              Automate Your Content
+            </span>
+            <br />
+            <span className="bg-gradient-to-r from-primary to-emerald-500 bg-clip-text text-transparent">
+              Start Monetizing
+            </span>
+          </h1>
+
+          <p className="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
+            Transform your content creation workflow with AI-powered tools designed for modern creators
+          </p>
+        </div>
+
+        {/* Billing Toggle */}
+        <div className="flex justify-center mb-12">
+          <div className="relative  rounded-xl p-1 shadow-sm border">
+            <div className="flex gap-1">
+              <button
+                onClick={() => setInterval("monthly")}
+                className={cn(
+                  "relative px-6 py-3 rounded-lg text-sm font-semibold ",
+                  interval === "monthly" && "bg-primary text-white"
+                )}
+              >
+                Monthly
+              </button>
+              <button
+                onClick={() => setInterval("yearly")}
+                className={cn(
+                  "relative px-6 py-3 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center gap-2",
+                  interval === "yearly" && "bg-primary text-white"
+                )}
+              >
+                Yearly
+                <span className="px-2 py-0.5 text-xs font-bold bg-gradient-to-r from-primary to-emerald-500 text-white rounded-full border border-green-400">
+                  Save 20%
+                </span>
+              </button>
+            </div>
           </div>
         </div>
 
         {/* Pricing Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-5xl mx-auto">
           {plans.map((plan) => {
-            const planId = interval === 'monthly' ? plan.priceId.monthly : plan.priceId.yearly;
-            const isCurrentPlan = currentPlan === planId;
+            const planId = interval === "monthly" ? plan.priceId.monthly : plan.priceId.yearly
+            const isCurrentPlan = currentPlan === planId
 
             return (
-              <div 
+              <div
                 key={plan.name}
                 className={cn(
-                  "relative rounded-xl border bg-card p-6",
-                  plan.popular && "border-primary shadow-lg"
+                  "relative rounded-2xl transition-all duration-300 hover:scale-[1.02] border",
+                
                 )}
               >
                 {plan.popular && (
-                  <div className="absolute -top-3 left-0 right-0 mx-auto w-32 rounded-full bg-primary px-3 py-1 text-center text-sm text-primary-foreground font-bold">
-                    Most Popular
+                  <div className="absolute -top-4 left-0 right-0 flex justify-center">
+                    <div className="bg-gradient-to-r from-primary to-emerald-500 text-white px-6 py-2 rounded-full text-sm font-semibold shadow-lg">
+                      Most Popular
+                    </div>
                   </div>
                 )}
 
-                <div className="mb-4">
-                  <h3 className="text-xl font-semibold">{plan.name}</h3>
-                  <p className="text-sm text-muted-foreground mt-1">{plan.description}</p>
-                </div>
+                <div className="p-8">
+                  {/* Plan Header */}
+                  <div className="mb-8">
+                    <h3 className="text-2xl font-bold mb-2">{plan.name}</h3>
+                    <p className="leading-relaxed">{plan.description}</p>
+                  </div>
 
-                <div className="mb-4">
-                  <span className="text-4xl font-bold">
-                    ${getDisplayPrice(plan, interval)}
-                  </span>
-                  <span className="text-muted-foreground">
-                    /month
-                  </span>
-                  {interval === 'yearly' && (
-                    <div className="text-sm text-muted-foreground mt-1">
-                      Billed ${plan.yearlyPrice} yearly
+                  {/* Pricing */}
+                  <div className="mb-8">
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-5xl font-bold">${getDisplayPrice(plan, interval)}</span>
+                      <span className="font-medium">/month</span>
                     </div>
-                  )}
-                </div>
+                    {interval === "yearly" && (
+                      <p className="text-sm mt-2">Billed ${plan.yearlyPrice} yearly</p>
+                    )}
+                  </div>
 
-                <div className="space-y-3 mb-8">
-                  {plan.features.map((feature, index) => (
-                    <div key={feature} className="flex items-center gap-2">
-                      {index === 0 ? (
-                      <div className="flex flex-col gap-1">
-                      <span className="flex text-primary bg-primary/10 px-2 py-1 rounded-sm text-sm gap-1">{feature} credits per month</span>
-                      <span className="text-muted-foreground text-xs">Means one of the following:</span>
+                  {/* Features */}
+                  <div className="space-y-4 mb-8">
+                    {plan.features.map((feature, featureIndex) => (
+                      <div key={feature} className="flex items-start gap-3">
+                        {featureIndex === 0 ? (
+                          <div className="w-full">
+                            <div className="flex items-center gap-2 p-3 rounded-lg border border-primary/10 bg-primary/10">
+                              <div className="w-2 h-2 bg-primary rounded-full"></div>
+                              <span className="font-semibold text-primary">{feature} credits per month</span>
+                            </div>
+                            <p className="text-xs text-muted-foreground mt-2 ml-3">Means one of the following:</p>
+                          </div>
+                        ) : (
+                          <>
+                            <div className="flex-shrink-0 w-5 h-5 bg-green-300 rounded-full flex items-center justify-center mt-0.5">
+                              <Check className="w-3 h-3 text-green-900" />
+                            </div>
+                            <span className="text-gray-700 leading-relaxed">~{feature}</span>
+                          </>
+                        )}
                       </div>
-                      )
-                      :
-                      (
-                      <>
-                      <Check className="h-4 w-4 text-primary" />
-                      <span className="text-sm">~{feature}</span>
-                      </>)}
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
 
-                <PaymentButton 
-                  planType={planId}
-                  loading={loading}
-                  onPaymentStart={handlePaymentStart}
-                  isCurrentPlan={isCurrentPlan}
-                  currentPlan={currentPlan}
-                />
+                  {/* CTA Button */}
+                  <PaymentButton
+                    planType={planId}
+                    loading={loading}
+                    onPaymentStart={handlePaymentStart}
+                    isCurrentPlan={isCurrentPlan}
+                    currentPlan={currentPlan}
+                  />
+                </div>
               </div>
-            );
+            )
           })}
+        </div>
+
+        {/* Bottom Section */}
+        <div className="text-center mt-8">
+          <div className="flex justify-center items-center gap-8 text-sm text-gray-500">
+            <span>✓ No setup fees</span>
+            <span>✓ Cancel anytime</span>
+            <span>✓ Secure payments</span>
+          </div>
         </div>
       </div>
     </div>
