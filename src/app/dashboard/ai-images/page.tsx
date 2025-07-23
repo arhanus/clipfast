@@ -34,7 +34,7 @@ export default function Page() {
   const progress = useLoading((state) => state.progress)
   const status = useLoading((state) => state.status)
   const { user } = useAuth();
-  const requiredCredits = 5;
+  const requiredCredits = 15;
 
   const { data: userImages, isLoading: isLoadingImages } = useSWR('/api/user-images', () =>
     api.get(`${process.env.NEXT_PUBLIC_API_URL}/api/user-images`, {
@@ -254,20 +254,26 @@ export default function Page() {
                       <Button
                         onClick={async () => {
                           try {
-                            const response = await fetch(imageUrl)
-                            const blob = await response.blob()
-                            const url = window.URL.createObjectURL(blob)
-                            const link = document.createElement("a")
-                            link.href = url
-                            link.download = `image-${index + 1}.png`
-                            document.body.appendChild(link)
-                            link.click()
-                            document.body.removeChild(link)
-                            window.URL.revokeObjectURL(url)
-                            toast("Your image is being downloaded.")
+                            // Backend proxy üzerinden indirme yap
+                            const response = await fetch(`/api/download-image?url=${encodeURIComponent(imageUrl)}`);
+                            
+                            if (!response.ok) {
+                              throw new Error('Download failed');
+                            }
+
+                            const blob = await response.blob();
+                            const url = window.URL.createObjectURL(blob);
+                            const link = document.createElement("a");
+                            link.href = url;
+                            link.download = `image-${Date.now()}.png`;
+                            document.body.appendChild(link);
+                            link.click();
+                            document.body.removeChild(link);
+                            window.URL.revokeObjectURL(url);
+                            toast("Image downloaded successfully!");
                           } catch (error) {
-                            console.error("Download error:", error)
-                            toast("Failed to download image. Please try again.")
+                            console.error("Download error:", error);
+                            toast("Failed to download image. Please try again.");
                           }
                         }}
                         variant="outline"
