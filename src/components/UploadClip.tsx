@@ -7,6 +7,7 @@ import { Controller } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { usePathname } from "next/navigation";
 
 interface UploadClipProps {
   maxGB: number;
@@ -30,6 +31,7 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
       url: ''
     }
   });
+  const pathname = usePathname()
 
   
   const handleImport = async (data: { url: string }) => {
@@ -52,7 +54,7 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
 
       const duration = await getYouTubeVideoDuration(videoId);
       
-      if (duration > maxDuration) { // maxDuration dakika cinsinden, saniyeye çevir
+      if (duration > maxDuration && (pathname === "/dashboard/split-screen" || pathname === "/dashboard/ai-auto-captions")) { // maxDuration dakika cinsinden, saniyeye çevir
         toast(`Video duration must be less than ${maxDuration / 60} minutes`);
         return;
       }

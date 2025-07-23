@@ -118,12 +118,13 @@ export default function Loading({ progress, status }: LoadingProps) {
               {/* Progress percentage with counter animation */}
               <div className="flex justify-between items-center">
                 <motion.p
-                  key={progress}
+                  key={Math.floor(progress)}
                   initial={{ scale: 0.8 }}
                   animate={{ scale: 1 }}
+                  transition={{ duration: 0.3 }}
                   className="text-sm font-mono text-muted-foreground"
                 >
-                  {progress}%
+                  {progress.toFixed(0)}%
                 </motion.p>
 
                 {/* Progress milestones */}
