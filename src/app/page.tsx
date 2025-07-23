@@ -384,7 +384,7 @@ const coreFeatures = [
 const howItWorks = [
   {
     title: "Upload or Create",
-    description: "Upload your video, paste a script, or start from scratch with our AI content generator."
+    description: "Upload your video, paste a URL or type your video idea."
   },
   {
     title: "Customize with AI",

@@ -49,13 +49,20 @@ export default function Page() {
   }, [userImages])
 
   const onSubmit = async (data: FormValues) => {
-    if (!data.prompt.trim()) return
+    console.log("Form submitted with data:", data);
+    if (!data.prompt.trim()) {
+      console.log("Empty prompt, returning");
+      return;
+    }
 
     // Credit kontrolü
     if (!user || user.credits < requiredCredits) {
+      console.log("Insufficient credits:", user?.credits);
       toast.error("Insufficient credits! You can upgrade your plan from the pricing page.");
       return;
     }
+
+    console.log("Starting image generation process...");
 
     const socket = io(process.env.NEXT_PUBLIC_API_URL || "", {
       withCredentials: true,
@@ -85,7 +92,6 @@ export default function Page() {
       const response = await api.post(
         `${process.env.NEXT_PUBLIC_API_URL}/api/generate-image`,
         { prompt: data.prompt },
-        { withCredentials: true },
       )
 
       const { processId } = response.data
@@ -170,35 +176,36 @@ export default function Page() {
                 />
                 {errors.prompt && <p className="text-sm text-red-500">{errors.prompt.message}</p>}
               </div>
+
+              {isGenerating && (
+                <div className="w-full space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span>{status}</span>
+                    <span>{progress}%</span>
+                  </div>
+                  <Progress value={progress} className="h-2" />
+                </div>
+              )}
+
+              <Button
+                type="submit"
+                disabled={isGenerating || !watch("prompt")}
+                className="w-full"
+              >
+                {isGenerating ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Generating...
+                  </>
+                ) : (
+                  <span className="flex items-center gap-4">
+                    Generate <span className='flex items-center gap-1'><Coins size={20} />{requiredCredits}</span>
+                  </span>
+                )}
+              </Button>
             </form>
           </CardContent>
           <CardFooter className="flex-col gap-4">
-            {isGenerating && (
-              <div className="w-full space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span>{status}</span>
-                  <span>{progress}%</span>
-                </div>
-                <Progress value={progress} className="h-2" />
-              </div>
-            )}
-
-            <Button
-              type="submit"
-              disabled={isGenerating || !watch("prompt")}
-              className="w-full"
-            >
-              {isGenerating ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Generating...
-                </>
-              ) : (
-                <span className="flex items-center gap-4">
-                  Generate <span className='flex items-center gap-1'><Coins size={20} />{requiredCredits}</span>
-                </span>
-              )}
-            </Button>
           </CardFooter>
         </Card>
           

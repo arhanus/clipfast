@@ -220,7 +220,7 @@ const PricingPage = () => {
                             <div className="flex-shrink-0 w-5 h-5 bg-green-300 rounded-full flex items-center justify-center mt-0.5">
                               <Check className="w-3 h-3 text-green-900" />
                             </div>
-                            <span className="text-gray-700 leading-relaxed">~{feature}</span>
+                            <span className="text-gray-700 dark:text-gray-300 leading-relaxed">~{feature}</span>
                           </>
                         )}
                       </div>
@@ -244,7 +244,7 @@ const PricingPage = () => {
         {/* Bottom Section */}
         <div className="text-center mt-8">
           <div className="flex justify-center items-center gap-8 text-sm text-gray-500">
-            <span>✓ No setup fees</span>
+            <span>✓ No hidden fees</span>
             <span>✓ Cancel anytime</span>
             <span>✓ Secure payments</span>
           </div>
