@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import Stepper from '@/components/Stepper'
 import { Step } from '@/lib/types'
 import { VideoIcon, MusicIcon, DownloadIcon, FileVideo, X } from 'lucide-react'
@@ -203,7 +203,9 @@ const AddBackgroundMusicPage = () => {
     const currentStep = useStep((state) => state.step)
     const nextStep = useStep((state) => state.nextStep)
     const prevStep = useStep((state) => state.prevStep)
+    const resetStep = useStep((state) => state.reset)
     const loading = useLoading((state) => state.loading)
+    const clearVideo = useVideo((state) => state.clearVideo)
     const setLoading = useLoading((state) => state.setLoading)
     const progress = useLoading((state) => state.progress)
     const status = useLoading((state) => state.status)
@@ -213,7 +215,16 @@ const AddBackgroundMusicPage = () => {
     const router = useRouter()
     const { user } = useAuth()
     const video = useVideo((state) => state.videoFile)
-    const { musicFile, startTime, endTime, volumeLevel} = useMusic()
+    const { musicFile, startTime, endTime, volumeLevel, setMusicFile, setStartTime, setEndTime, setVolumeLevel} = useMusic()
+
+    useEffect(() => {
+        resetStep();
+        clearVideo();
+        setMusicFile(null);
+        setStartTime(0);
+        setEndTime(0);
+        setVolumeLevel(0);
+      }, []);
 
     const handleAddMusic = async (musicFile: File, startTime: number, endTime: number, volumeLevel: number) => {
         // Credit kontrolü - Background Music için 10 kredi gerekli
@@ -482,12 +493,12 @@ const AddBackgroundMusicPage = () => {
                     <Output outputVideo={outputVideo} />
                 )}
 
-                <div className="flex justify-between w-full max-w-7xl mx-auto border bg-sidebar p-4 rounded-lg">
+                <div className="flex justify-between w-full max-w-7xl mx-auto border bg-sidebar p-4 rounded-lg my-4">
                     <Button
                         variant="outline"
                         onClick={handleBack}
                         disabled={loading}
-                        className="w-40"
+                        className="w-40 h-11"
                     >
                         Back
                     </Button>
@@ -495,7 +506,7 @@ const AddBackgroundMusicPage = () => {
                         <Button
                             onClick={handleNext}
                             disabled={loading || (currentStep === 1 && !video)}
-                            className="ml-auto w-40"
+                            className="ml-auto w-40 h-11"
                         >
                             {currentStep === 2 ? (
                                 <span className="flex items-center gap-4">

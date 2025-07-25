@@ -24,7 +24,7 @@ export function NavHelp({
 
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>Help</SidebarGroupLabel>
+      <SidebarGroupLabel>Help & Feedback</SidebarGroupLabel>
       <SidebarMenu>
         {items.map((item) => {
           const isActive = pathname === item.url;

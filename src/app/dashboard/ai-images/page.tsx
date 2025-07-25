@@ -190,7 +190,7 @@ export default function Page() {
               <Button
                 type="submit"
                 disabled={isGenerating || !watch("prompt")}
-                className="w-full"
+                className="w-full h-11"
               >
                 {isGenerating ? (
                   <>
@@ -277,7 +277,7 @@ export default function Page() {
                           }
                         }}
                         variant="outline"
-                        className="w-full flex items-center justify-center gap-2"
+                        className="w-full h-11 flex items-center justify-center gap-2"
                       >
                         <Download className="h-4 w-4" />
                         Download

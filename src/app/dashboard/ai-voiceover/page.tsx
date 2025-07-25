@@ -191,12 +191,10 @@ const Page = () => {
               {watch("text")?.length || 0}/2000
             </span>
           </div>
-        </div>
-
-        <Button 
+          <Button 
           type="submit" 
           disabled={loading || !watch("voiceId") || !watch("text")}
-          className="w-full"
+          className="w-full h-11"
         >
           {loading ? (
             <>
@@ -209,6 +207,9 @@ const Page = () => {
             </span>
           )}
         </Button>
+        </div>
+
+        
       </form>
 
       {audioOutput && (

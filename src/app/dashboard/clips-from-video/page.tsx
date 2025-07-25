@@ -301,13 +301,13 @@ export default function VideoToClip() {
                 variant="outline"
                 onClick={handlePreviousStep}
                 disabled={isUploading}
-                className="w-40"
+                className="w-40 h-11"
               >
                 Back
               </Button>
               {currentStep < 3 && (
                 <Button
-                  className="ml-auto w-40"  
+                  className="ml-auto w-40 h-11"  
                   onClick={handleNextStep}
                   disabled={currentStep === 1 && !video && !youtubeVideoUrl}
                 >

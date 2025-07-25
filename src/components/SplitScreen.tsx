@@ -214,7 +214,7 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
 
           {/* Navigation Buttons */}
           <div className="flex justify-between w-full max-w-7xl mx-auto border bg-sidebar p-4 rounded-lg">
-            <Button className="w-40" onClick={goPrevStep} variant={"outline"}>
+            <Button className="w-40 h-11" onClick={goPrevStep} variant={"outline"}>
               Back
             </Button>
             {currentStep < STEPS.length - 1 ? (
@@ -224,7 +224,7 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
                   (currentStep === 1 && !userVideo && !youtubeVideoUrl) ||
                   (currentStep === 2 && !selectedGameplay)
                 }
-                className="ml-auto w-40"
+                className="ml-auto w-40 h-11"
               >
                 Next
               </Button>
@@ -234,7 +234,7 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
                 disabled={
                   loading || !userVideo && !youtubeVideoUrl || !selectedGameplay
                 }
-                className="ml-auto w-40"
+                className="ml-auto w-40 h-11"
               >
                 {loading ? (
                   <span className="flex items-center">

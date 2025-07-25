@@ -212,7 +212,7 @@ const VoiceoverStory = () => {
       <div className="w-full max-w-7xl mx-auto">
         {currentStep === 1 && (
           <div className="mt-4 bg-sidebar border rounded-lg p-4">
-            <div className='flex justify-between items-center'>
+            <div className='flex-col md:flex-row justify-between items-center'>
               <h2 className="text-2xl font-bold">Enter Your Story Idea</h2>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -274,15 +274,15 @@ const VoiceoverStory = () => {
           <Output outputVideo={videoUrl}/>
         )}
 
-        <form onSubmit={handleSubmit(handleNext)} className="mt-4">
+        <form onSubmit={handleSubmit(handleNext)} className="my-4">
           <div className="flex justify-between border bg-sidebar p-4 rounded-lg">
-            <Button type="button" onClick={handleBack} variant="outline" className="w-40">
+            <Button type="button" onClick={handleBack} variant="outline" className="w-40 h-11">
               Back
             </Button>
             {currentStep < 4 && (
               <Button 
                 type="submit" 
-                className='ml-auto w-40' 
+                className='ml-auto w-40 h-11' 
                 disabled={
                   loading || 
                   (currentStep === 1 && !inputValue?.trim()) ||

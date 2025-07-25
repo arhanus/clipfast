@@ -178,7 +178,7 @@ export default function AutoCaptions() {
           {currentStep === 3 && <OutputVideo outputVideo={outputVideo} />}
 
           <div className="flex justify-between w-full max-w-7xl mx-auto border bg-sidebar p-4 rounded-lg">
-            <Button onClick={handleBack} variant="outline" className="w-40">
+            <Button onClick={handleBack} variant="outline" className="w-40 h-11">
               Back
             </Button>
             
@@ -186,7 +186,7 @@ export default function AutoCaptions() {
               <Button
                 onClick={nextStep}
                 disabled={currentStep === 1 && !video && !youtubeVideoUrl}
-                className="ml-auto w-40"
+                className="ml-auto w-40 h-11"
               >
                 Next
               </Button>
@@ -194,7 +194,7 @@ export default function AutoCaptions() {
               <Button
                 onClick={handleGenerateVideo}
                 disabled={loading || (!video && !youtubeVideoUrl)}
-                className="ml-auto w-40"
+                className="ml-auto w-40 h-11"
               >
                 {loading ? (
                   <span className="flex items-center">
