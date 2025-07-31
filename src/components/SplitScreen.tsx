@@ -79,7 +79,7 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
       toast.error("Insufficient credits! You can upgrade your plan from the pricing page.");
       return;
     }
-
+    
     setStatus("Starting process...");
     setProgress(0);
     setLoading(true);

@@ -295,7 +295,7 @@ export default function VideoToClip() {
             {currentStep === 3 && <ChooseClips clips={clips} />}
 
             <div
-              className={`flex items-center justify-between mx-auto gap-4 w-full max-w-7xl border bg-sidebar p-4 rounded-lg`}
+              className={`flex items-center justify-between mx-auto gap-4 w-full max-w-7xl border bg-sidebar p-4 rounded-lg mb-4`}
             >
               <Button
                 variant="outline"

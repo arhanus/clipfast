@@ -63,7 +63,6 @@ const VoiceoverStory = () => {
   const setVideoUrl = useVideo((state) => state.setVideoUrl);
   const videoUrl = useVideo((state) => state.videoUrl);
   const resetStep = useStep((state) => state.reset);
-  const resetFont = useFont((state) => state.reset);
   const resetVoice = useVoice((state) => state.reset);
   const setProgress = useLoading((state) => state.setProgress);
   const setStatus = useLoading((state) => state.setStatus);
@@ -76,7 +75,6 @@ const VoiceoverStory = () => {
 
   useEffect(() => {
     resetStep();
-    resetFont();
     resetVoice();
   }, [])
 
@@ -212,7 +210,7 @@ const VoiceoverStory = () => {
       <div className="w-full max-w-7xl mx-auto">
         {currentStep === 1 && (
           <div className="mt-4 bg-sidebar border rounded-lg p-4">
-            <div className='flex-col md:flex-row justify-between items-center'>
+            <div className='flex flex-col md:flex-row justify-between md:items-center'>
               <h2 className="text-2xl font-bold">Enter Your Story Idea</h2>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -222,7 +220,7 @@ const VoiceoverStory = () => {
                     <ChevronDown size={18} />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent>
+                <DropdownMenuContent className='w-48'>
                   <DropdownMenuItem onClick={() => setVideoType({name: "Auto Detect", type: "auto"})}>Auto-Detect</DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setVideoType({name: "History", type: "history"})}>History</DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setVideoType({name: "Science", type: "science"})}>Science</DropdownMenuItem>

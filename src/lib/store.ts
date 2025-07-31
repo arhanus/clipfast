@@ -29,7 +29,6 @@ interface LoadingState {
 interface FontState {
   fontFamily: string;
   setFontFamily: (font: FontOption) => void;
-  reset: () => void;
   noCaptions: boolean;
   setNoCaptions: (value: boolean) => void;
   oneWord: boolean;
@@ -137,15 +136,7 @@ export const useFont = create<FontState>((set) => ({
     }
     return { fontFamily: font.value }
   }),
-  reset: () => set({
-    fontFamily: "LuckiestGuy",
-    fontSize: 16,
-    textColor: "#FFFFFF",
-    highlightColor: "#FFCC00",
-    shadowColor: "#000000",
-    outlineColor: "#000000",
-    glowColor: "#FFFFFF"
-  }),
+  
   noCaptions: false,
   setNoCaptions: (value: boolean) => set(() => ({ noCaptions: value })),
   oneWord: false,

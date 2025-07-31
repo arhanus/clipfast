@@ -121,9 +121,6 @@ export default function AutoCaptions() {
       const response = await api.post(`${process.env.NEXT_PUBLIC_API_URL}/api/auto-captions`, {
         videoUrl: url,
         fontSettings: currentFontSettings,
-      },
-      {
-        withCredentials: true
       });
 
       const { processId } = response.data;
