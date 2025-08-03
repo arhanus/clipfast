@@ -95,14 +95,8 @@ export default function OutputVideo({ outputVideo }: OutputVideoProps) {
               <video
                 src={outputVideo}
                 controls
-                className="rounded-xl aspect-[9/16] w-full max-w-sm mx-auto border object-contain shadow-md"
+                className="rounded-xl aspect-[9/16] w-2/3 max-w-sm mx-auto border object-contain shadow-md"
               />
-              <div className="absolute top-4 left-4 bg-black/60 backdrop-blur-sm px-3 py-1 rounded-full">
-                <div className="flex items-center gap-2 text-white text-sm">
-                  <Play className="w-3 h-3" />
-                  <span>Ready to Share</span>
-                </div>
-              </div>
             </div>
           </div>
 

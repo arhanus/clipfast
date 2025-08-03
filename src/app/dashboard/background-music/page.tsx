@@ -328,14 +328,15 @@ const AddBackgroundMusicPage = () => {
                     setStatus(data.status)
                     
                     // Check if process is completed (progress 100 and has videoUrl)
-                    if (data.progress === 100 && data.videoUrl && data.status.includes('Completed')) {
+                    if (data.progress === 100 ) {
                         console.log('Process completed via progress event:', data)
                         if (isCompleted) return // Prevent duplicate handling
                         isCompleted = true
                         
-                        socket.disconnect()
+                        
                         setLoading(false)
-                        setOutputVideo(data.videoUrl)
+                        setOutputVideo(data.videoUrl || null)
+                        socket.disconnect()
                         nextStep()
                     }
                 })
