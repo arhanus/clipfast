@@ -15,7 +15,7 @@ import { useForm } from "react-hook-form";
 import api from "@/lib/axios";
 import { toast } from "sonner";
 import Coins from "@/components/Coins";
-import { useLoading, useAuth } from "@/lib/store";
+import { useLoading } from "@/lib/store";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import useSWR from "swr";
@@ -23,8 +23,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Tooltip } from "@/components/ui/tooltip";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { auth, db } from "@/lib/firebase";
-import { doc, getDoc, updateDoc, serverTimestamp } from "firebase/firestore";
 
 interface FormValues {
   prompt: string;
@@ -43,39 +41,6 @@ export default function Page() {
   const setStatus = useLoading((state) => state.setStatus);
   const progress = useLoading((state) => state.progress);
   const status = useLoading((state) => state.status);
-  const user = useAuth((state) => state.user);
-  const setUser = useAuth((state) => state.setUser);
-
-  const updateUserCredits = async (creditsUsed: number) => {
-    if (!user || !auth.currentUser) {
-      throw new Error('User not authenticated');
-    }
-
-    const userRef = doc(db, 'users', auth.currentUser.uid);
-    const userDoc = await getDoc(userRef);
-
-    if (!userDoc.exists()) {
-      throw new Error('User not found');
-    }
-
-    const userData = userDoc.data();
-    const currentCredits = userData.credits || 0;
-    const newCredits = currentCredits - creditsUsed;
-
-    if (newCredits < 0) {
-      throw new Error('Insufficient credits');
-    }
-
-    await updateDoc(userRef, {
-      credits: newCredits,
-      updatedAt: serverTimestamp()
-    });
-
-    // Update local user state
-    setUser({ ...user, credits: newCredits });
-    
-    return newCredits;
-  };
 
   const { data: userImages, isLoading: isLoadingImages } = useSWR(
     "/api/user-images",
@@ -121,14 +86,6 @@ export default function Page() {
       return;
     }
 
-    const requiredCredits = 15;
-    
-    // Check credits before starting
-    if (!user || user.credits < requiredCredits) {
-      toast.error("Insufficient credits! You can upgrade your plan from the pricing page.");
-      return;
-    }
-
     console.log("Starting image generation process...");
 
     setIsGenerating(true);
@@ -136,15 +93,6 @@ export default function Page() {
     setImagesArray((prev) => ["loading", ...prev]);
 
     try {
-      // Deduct credits first
-      await updateUserCredits(requiredCredits);
-
-      // Get user token
-      const userToken = await auth.currentUser?.getIdToken();
-      if (!userToken) {
-        throw new Error('Unable to get authentication token');
-      }
-
       setProgress(0);
       setStatus("Preparing your masterpiece...");
 
@@ -162,15 +110,25 @@ export default function Page() {
 
       setStatus("Generating your image...");
 
+      // Get token from localStorage for Authorization header
+      const token = localStorage.getItem('token');
+      console.log('Frontend token:', token?.substring(0, 50) + '...');
+      
+      const headers: HeadersInit = {
+        'Content-Type': 'application/json',
+      };
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+        console.log('Authorization header set with token');
+      } else {
+        console.log('No token found in localStorage');
+      }
+
       const response = await fetch('/api/generate-image', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ 
-          prompt: data.prompt,
-          userToken: userToken
-        }),
+        headers: headers,
+        body: JSON.stringify({ prompt: data.prompt }),
       });
 
       clearInterval(progressInterval);

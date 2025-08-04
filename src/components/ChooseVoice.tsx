@@ -52,7 +52,6 @@ export default function ChooseVoice({ onVoiceSelect }: ChooseVoiceProps) {
         setLoading(true);
         const res = await api.post(`${process.env.NEXT_PUBLIC_API_URL}/api/get-voices`);
         setVoices(res.data.voices);
-        console.log("voices", res.data.voices);
         // Cache the voices and timestamp
         localStorage.setItem("cached_voices", JSON.stringify(res.data.voices));
         localStorage.setItem("voices_cache_timestamp", Date.now().toString());
@@ -116,7 +115,6 @@ export default function ChooseVoice({ onVoiceSelect }: ChooseVoiceProps) {
     // If there's a search term, return filtered results as is
     return filtered;
   }, [search, voices]);
-  console.log('voices', voices);
   // Handle play preview
   const handlePlayPreview = async (e: React.MouseEvent, previewUrl: string | undefined, voiceId: string) => {
     e.stopPropagation();

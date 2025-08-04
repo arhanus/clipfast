@@ -66,7 +66,26 @@ export default function Home() {
           <div className="lg:w-1/3 justify-center lg:justify-end hidden lg:flex">
             <div className="relative">
               {/* Phone Mockup */}
-              <div className="relative w-72 h-[500px] bg-[hsl(24,9.8%,10%)] border rounded-[2.5rem] p-3 shadow-2xl">
+              <div className="relative w-64 h-[480px] bg-[hsl(24,9.8%,10%)] border rounded-[2.5rem] p-3 shadow-2xl">
+                
+                {/* Volume Buttons - Left Side */}
+                <div className="absolute left-[-8px] top-[120px] flex flex-col gap-2">
+                  {/* Volume Up */}
+                  <div className="w-[6px] h-[35px] bg-[hsl(24,9.8%,8%)] rounded-l-lg border-l border-zinc-700"></div>
+                  {/* Volume Down */}
+                  <div className="w-[6px] h-[35px] bg-[hsl(24,9.8%,8%)] rounded-l-lg border-l border-zinc-700"></div>
+                </div>
+                
+                {/* Mute Switch - Left Side */}
+                <div className="absolute left-[-6px] top-[80px]">
+                  <div className="w-[4px] h-[20px] bg-[hsl(24,9.8%,8%)] rounded-l-md border-l border-zinc-700"></div>
+                </div>
+                
+                {/* Power Button - Right Side */}
+                <div className="absolute right-[-8px] top-[120px]">
+                  <div className="w-[6px] h-[45px] bg-[hsl(24,9.8%,8%)] rounded-r-lg border-r border-zinc-700"></div>
+                </div>
+                
                 {/* Screen */}
                 <div className="w-full h-full bg-black rounded-[2rem] overflow-hidden relative">
                   {/* Video Content Area */}
