@@ -1,71 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
-import admin from 'firebase-admin';
 import OpenAI from 'openai';
-
-// Initialize Firebase Admin if not already done
-if (!admin.apps.length) {
-  admin.initializeApp({
-    credential: admin.credential.cert({
-      projectId: process.env.FIREBASE_PROJECT_ID,
-      clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-      privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
-    }),
-  });
-}
-
-interface DecodedToken {
-  uid: string;
-  [key: string]: unknown;
-}
-
-async function updateCredits(user: DecodedToken, amount: number) {
-  try {
-    if (!user || !user.uid) {
-      return {
-        success: false,
-        error: "User not authenticated"
-      };
-    }
-
-    const userRef = admin.firestore().collection('users').doc(user.uid);
-    const doc = await userRef.get();
-
-    if (!doc.exists) {
-      return {
-        success: false,
-        error: "User not found"
-      };
-    }
-
-    const userData = doc.data();
-    const currentCredits = userData?.credits || 0;
-    const newCredits = currentCredits - amount;
-    if (newCredits < 0) {
-      return {
-        success: false,
-        error: "Insufficient credits"
-      };
-    }
-
-    await userRef.update({
-      credits: newCredits,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp()
-    });
-
-    return {
-      success: true,
-      credits: newCredits
-    };
-
-  } catch (error) {
-    console.error('Error updating credits:', error);
-    return {
-      success: false,
-      error: "Failed to update credits"
-    };
-  }
-}
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -73,10 +7,14 @@ const openai = new OpenAI({
 
 export async function POST(request: NextRequest) {
   try {
-    const { prompt } = await request.json();
+    const { prompt, userToken } = await request.json();
 
     if (!prompt || typeof prompt !== 'string') {
       return NextResponse.json({ error: 'Prompt is required' }, { status: 400 });
+    }
+
+    if (!userToken || typeof userToken !== 'string') {
+      return NextResponse.json({ error: 'User token is required' }, { status: 400 });
     }
 
     if (prompt.length > 1000) {
@@ -85,28 +23,6 @@ export async function POST(request: NextRequest) {
 
     // Fixed credits for AI image generation
     const requiredCredits = 15;
-
-    // Get user token from cookies
-    const cookieStore = await cookies();
-    const token = cookieStore.get('token')?.value;
-
-    if (!token) {
-      return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
-    }
-
-    let decodedToken: DecodedToken;
-    try {
-      decodedToken = await admin.auth().verifyIdToken(token);
-    } catch (authError) {
-      console.error('Token verification error:', authError);
-      return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
-    }
-
-    // Check and deduct credits
-    const creditResult = await updateCredits(decodedToken, requiredCredits);
-    if (!creditResult.success) {
-      return NextResponse.json({ error: creditResult.error }, { status: 400 });
-    }
 
     // Generate image with DALL-E 3
     const response = await openai.images.generate({
@@ -128,9 +44,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       imageUrl: imageUrl,
-      processId: `img_${Date.now()}`, // For compatibility with existing frontend code
-      creditsUsed: requiredCredits,
-      remainingCredits: creditResult.credits
+      processId: `img_${Date.now()}`,
+      creditsUsed: requiredCredits
     });
 
   } catch (error: Error | unknown) {

@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button"
 import { Download, ChevronDown, Loader2 } from "lucide-react"
 import { useState, useEffect } from 'react'
-import { useLoading, useVoice } from '@/lib/store'
+import { useLoading, useVoice, useAuth } from '@/lib/store'
 import { useForm } from "react-hook-form"
 import Loading from '@/components/Loading';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -11,6 +11,8 @@ import ChooseVoice from "@/components/ChooseVoice";
 import { toast } from 'sonner'
 import api from "@/lib/axios";
 import Coins from "@/components/Coins";
+import { auth, db } from "@/lib/firebase";
+import { doc, getDoc, updateDoc, serverTimestamp } from "firebase/firestore";
 
 
 interface FormValues {
@@ -59,6 +61,39 @@ const Page = () => {
   const setStatus = useLoading((state) => state.setStatus)
   const voiceId = useVoice((state) => state.voiceId)
   const setVoiceId = useVoice((state) => state.setVoiceId)
+  const user = useAuth((state) => state.user)
+  const setUser = useAuth((state) => state.setUser)
+
+  const updateUserCredits = async (creditsUsed: number) => {
+    if (!user || !auth.currentUser) {
+      throw new Error('User not authenticated');
+    }
+
+    const userRef = doc(db, 'users', auth.currentUser.uid);
+    const userDoc = await getDoc(userRef);
+
+    if (!userDoc.exists()) {
+      throw new Error('User not found');
+    }
+
+    const userData = userDoc.data();
+    const currentCredits = userData.credits || 0;
+    const newCredits = currentCredits - creditsUsed;
+
+    if (newCredits < 0) {
+      throw new Error('Insufficient credits');
+    }
+
+    await updateDoc(userRef, {
+      credits: newCredits,
+      updatedAt: serverTimestamp()
+    });
+
+    // Update local user state
+    setUser({ ...user, credits: newCredits });
+    
+    return newCredits;
+  };
 
   useEffect(() => {
     if (voiceId) {
@@ -68,12 +103,30 @@ const Page = () => {
 
   const onSubmit = async (data: FormValues) => {
     if (!voiceId || !data.text.trim()) return;
+    
+    const requiredCredits = Math.ceil(data.text.length * 0.005);
+    
+    // Check credits before starting
+    if (!user || user.credits < requiredCredits) {
+      toast.error("Insufficient credits! You can upgrade your plan from the pricing page.");
+      return;
+    }
+
     setAudioOutput(null);
     setLoading(true);
     setProgress(0);
     setStatus("Starting process...");
 
     try {
+      // Deduct credits first
+      await updateUserCredits(requiredCredits);
+
+      // Get user token
+      const userToken = await auth.currentUser?.getIdToken();
+      if (!userToken) {
+        throw new Error('Unable to get authentication token');
+      }
+
       // Simulate progress updates
       let currentProgress = 0;
       const progressInterval = setInterval(() => {
@@ -95,7 +148,8 @@ const Page = () => {
         },
         body: JSON.stringify({
           text: data.text,
-          voiceId: voiceId
+          voiceId: voiceId,
+          userToken: userToken
         }),
       });
 
