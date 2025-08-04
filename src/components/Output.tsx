@@ -1,6 +1,6 @@
 // components/OutputVideo.tsx
 import { Button } from "./ui/button";
-import { Download, Share2, Play } from "lucide-react";
+import { Download, Share2 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 

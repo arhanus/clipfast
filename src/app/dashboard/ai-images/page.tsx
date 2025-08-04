@@ -15,8 +15,7 @@ import { useForm } from "react-hook-form";
 import api from "@/lib/axios";
 import { toast } from "sonner";
 import Coins from "@/components/Coins";
-import { useLoading, useAuth } from "@/lib/store";
-import { io } from "socket.io-client";
+import { useLoading } from "@/lib/store";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import useSWR from "swr";
@@ -42,8 +41,6 @@ export default function Page() {
   const setStatus = useLoading((state) => state.setStatus);
   const progress = useLoading((state) => state.progress);
   const status = useLoading((state) => state.status);
-  const { user } = useAuth();
-  const requiredCredits = 15;
 
   const { data: userImages, isLoading: isLoadingImages } = useSWR(
     "/api/user-images",
@@ -89,21 +86,7 @@ export default function Page() {
       return;
     }
 
-    // Credit kontrolü
-    if (!user || user.credits < requiredCredits) {
-      console.log("Insufficient credits:", user?.credits);
-      toast.error(
-        "Insufficient credits! You can upgrade your plan from the pricing page."
-      );
-      return;
-    }
-
     console.log("Starting image generation process...");
-
-    const socket = io(process.env.NEXT_PUBLIC_API_URL || "", {
-      withCredentials: true,
-      transports: ["websocket", "polling"],
-    });
 
     setIsGenerating(true);
     // Add a placeholder for the new image
@@ -113,57 +96,54 @@ export default function Page() {
       setProgress(0);
       setStatus("Preparing your masterpiece...");
 
-      socket.on("connect", () => {
-        console.log("Socket connected:", socket.id);
+      // Simulate progress updates
+      let currentProgress = 0;
+      const progressInterval = setInterval(() => {
+        currentProgress += 10;
+        if (currentProgress >= 90) {
+          clearInterval(progressInterval);
+          setProgress(90);
+        } else {
+          setProgress(currentProgress);
+        }
+      }, 500);
+
+      setStatus("Generating your image...");
+
+      const response = await fetch('/api/generate-image', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ prompt: data.prompt }),
       });
 
-      socket.on("connect_error", (error) => {
-        console.error("Socket connection error:", error);
-        toast("Failed to connect to the server. Please try again.");
+      clearInterval(progressInterval);
+      setProgress(100);
+      setStatus("Image generated successfully!");
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to generate image');
+      }
+
+      const result = await response.json();
+
+      if (result.success && result.imageUrl) {
         setIsGenerating(false);
-        // Remove the loading placeholder
-        setImagesArray((prev) => prev.filter((url) => url !== "loading"));
-      });
-
-      const response = await api.post(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/generate-image`,
-        { prompt: data.prompt }
-      );
-
-      const { processId } = response.data;
-
-      socket.on(`progress-${processId}`, (data) => {
-        if (typeof data.progress === "number") {
-          setProgress(data.progress);
-        }
-
-        if (typeof data.status === "string") {
-          setStatus(data.status);
-        }
-
-        if (data.progress === 100 && data.imageUrl) {
-          setIsGenerating(false);
-          // Replace the loading placeholder with the new image
-          setImagesArray((prev) => [
-            data.imageUrl,
-            ...prev.filter((url) => url !== "loading"),
-          ]);
-          toast("Your image has been generated successfully.");
-          socket.disconnect();
-        }
-
-        if (data.error) {
-          setIsGenerating(false);
-          // Remove the loading placeholder
-          setImagesArray((prev) => prev.filter((url) => url !== "loading"));
-          toast(data.status || "An error occurred during processing");
-          socket.disconnect();
-        }
-      });
-    } catch (error) {
+        // Replace the loading placeholder with the new image
+        setImagesArray((prev) => [
+          result.imageUrl,
+          ...prev.filter((url) => url !== "loading"),
+        ]);
+        toast("Your image has been generated successfully.");
+      } else {
+        throw new Error('No image URL received');
+      }
+    } catch (error: Error | unknown) {
       console.error("Error generating image:", error);
-      toast("An error occurred while generating the image.");
-      socket.disconnect();
+      const errorMessage = error instanceof Error ? error.message : "An error occurred while generating the image.";
+      toast(errorMessage);
       setIsGenerating(false);
       // Remove the loading placeholder
       setImagesArray((prev) => prev.filter((url) => url !== "loading"));
@@ -265,7 +245,7 @@ export default function Page() {
                     Generate{" "}
                     <span className="flex items-center gap-1">
                       <Coins size={20} />
-                      {requiredCredits}
+                      15
                     </span>
                   </span>
                 )}

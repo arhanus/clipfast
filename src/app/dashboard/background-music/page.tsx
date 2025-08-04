@@ -328,7 +328,7 @@ const AddBackgroundMusicPage = () => {
                     setStatus(data.status)
                     
                     // Check if process is completed (progress 100 and has videoUrl)
-                    if (data.progress === 100 ) {
+                    if (data.progress === 100 && data.videoUrl) {
                         console.log('Process completed via progress event:', data)
                         if (isCompleted) return // Prevent duplicate handling
                         isCompleted = true
@@ -341,22 +341,7 @@ const AddBackgroundMusicPage = () => {
                     }
                 })
 
-                // Listen for completion (backup event)
-                socket.on(`complete-${response.data.processId}`, (data: { videoUrl: string; success: boolean; error?: string }) => {
-                    console.log('Process complete via complete event:', data)
-                    if (isCompleted) return // Prevent duplicate handling
-                    isCompleted = true
-                    
-                    socket.disconnect()
-                    setLoading(false)
-                    
-                    if (data.success && data.videoUrl) {
-                        setOutputVideo(data.videoUrl)
-                        nextStep()
-                    } else {
-                        throw new Error(data.error || 'Processing failed')
-                    }
-                })
+                
 
                 // Listen for errors
                 socket.on(`error-${response.data.processId}`, (data: { error: string }) => {

@@ -11,7 +11,6 @@ import ChooseVoice from "@/components/ChooseVoice";
 import { toast } from 'sonner'
 import api from "@/lib/axios";
 import Coins from "@/components/Coins";
-import { io } from "socket.io-client";
 
 
 interface FormValues {
@@ -74,52 +73,55 @@ const Page = () => {
     setProgress(0);
     setStatus("Starting process...");
 
-    const socket = io(process.env.NEXT_PUBLIC_API_URL, {
-      withCredentials: true,
-      transports: ['websocket', 'polling']
-    });
-    
-    socket.on('connect', () => {
-      console.log('Socket connected:', socket.id);
-    });
-    
-    socket.on('connect_error', (error) => {
-      console.error('Socket connection error:', error);
-    }); 
+    try {
+      // Simulate progress updates
+      let currentProgress = 0;
+      const progressInterval = setInterval(() => {
+        currentProgress += 10;
+        if (currentProgress >= 90) {
+          clearInterval(progressInterval);
+          setProgress(90);
+        } else {
+          setProgress(currentProgress);
+        }
+      }, 500);
 
-    try {      
-      const response = await api.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generate-voiceover`, {
-        text: data.text,
-        voiceId: voiceId
-      }, {
-        withCredentials: true
+      setStatus("Generating voiceover...");
+
+      const response = await fetch('/api/generate-voiceover', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          text: data.text,
+          voiceId: voiceId
+        }),
       });
-      
-      const { processId } = response.data;
-      
-      socket.on(`progress-${processId}`, (data) => {
-        console.log(`Received progress for ${processId}:`, data);
-        
-        if (typeof data.progress === 'number') {
-          setProgress(data.progress);
-        } 
 
-        if (data.progress === 100 && data.audioUrl) {
-          setAudioOutput(data.audioUrl);
-          setLoading(false);
-          socket.disconnect();
-        }
+      clearInterval(progressInterval);
+      setProgress(100);
+      setStatus("Voiceover generated successfully!");
 
-        if (data.status === 'Error') {
-          console.error("Process error:", data.error);
-          setLoading(false);
-          toast.error(data.error || "An error occurred during processing");
-          socket.disconnect();
-        }
-      });        
-    } catch (error) {
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to generate voiceover');
+      }
+
+      const result = await response.json();
+
+      if (result.success && result.audioUrl) {
+        setAudioOutput(result.audioUrl);
+        setLoading(false);
+        toast("Your voiceover has been generated successfully.");
+      } else {
+        throw new Error('No audio URL received');
+      }
+    } catch (error: Error | unknown) {
       console.error('Error generating voiceover:', error);
-      toast.error("An error occurred while generating the voiceover.");
+      const errorMessage = error instanceof Error ? error.message : "An error occurred while generating the voiceover.";
+      toast.error(errorMessage);
+      setLoading(false);
     }
   };
 
