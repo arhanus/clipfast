@@ -78,7 +78,7 @@ export function VerificationForm({
 
   const handleResend = async () => {
     setIsResending(true);
-    await onResend();
+    await onResend(); // onResend fonksiyonunu çağır
     setIsResending(false);
   };
 
