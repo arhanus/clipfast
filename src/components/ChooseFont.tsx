@@ -7,6 +7,7 @@ import { Slider } from "@/components/ui/slider";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
+import { usePathname } from "next/navigation";
 
 interface FontOption {
   value: string;
@@ -130,7 +131,8 @@ export default function ChooseFont() {
   const setOutlineColor = useFont((state) => state.setOutlineColor);
   const glowColor = useFont((state) => state.glowColor);
   const setGlowColor = useFont((state) => state.setGlowColor);
-
+  const pathname = usePathname()
+  const isAutoCaptions = pathname.includes("auto-captions")
   const [currentText, setCurrentText] = useState(0);
   const [highlightIndex, setHighlightIndex] = useState(0);
   
@@ -582,7 +584,7 @@ export default function ChooseFont() {
                   />
                   <Label htmlFor="oneWord">One Word at a Time</Label>
                 </div>
-                
+                {!isAutoCaptions && (
                 <div className="flex items-center gap-2">
                   <Switch
                     id="noCaptions"
@@ -591,6 +593,7 @@ export default function ChooseFont() {
                   />
                   <Label htmlFor="noCaptions">No Captions</Label>
                 </div>
+                )}
               </div>
             </div>
 
@@ -777,7 +780,7 @@ export default function ChooseFont() {
                         padding: "0 1rem"
                       }}
                     >
-                      
+
                       {renderPreviewText()}
                     </div>
                     
