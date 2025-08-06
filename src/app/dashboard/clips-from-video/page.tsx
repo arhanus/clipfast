@@ -42,41 +42,54 @@ const STEPS: Step[] = [
   },
 ];
 
-const getYoutubeVideoDuration = async (url: string) => {
+const getYoutubeVideoDuration = async (url: string): Promise<number> => {
   try {
-    let videoId;
+    console.log('Getting YouTube duration for URL:', url);
     
-    // Normal video URL'den ID çıkarma
-    if (url.includes('v=')) {
-      videoId = url.split('v=')[1]?.split('&')[0];
-    } 
-    // Shorts URL'den ID çıkarma
-    else if (url.includes('/shorts/')) {
-      videoId = url.split('/shorts/')[1]?.split('?')[0];
+    // URL'den video ID'sini çıkar
+    const extractVideoId = (url: string): string | null => {
+      const patterns = [
+        /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
+        /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/,
+        /youtube\.com\/v\/([a-zA-Z0-9_-]{11})/
+      ];
+
+      for (const pattern of patterns) {
+        const match = url.match(pattern);
+        if (match) {
+          return match[1];
+        }
+      }
+      return null;
+    };
+
+    const videoId = extractVideoId(url);
+    console.log('Extracted video ID:', videoId);
+    
+    if (!videoId) {
+      console.log('Could not extract video ID from URL');
+      return 0;
     }
 
-    if (!videoId) return 0;
-
-    const response = await fetch(
-      `https://www.googleapis.com/youtube/v3/videos?id=${videoId}&part=contentDetails&key=${process.env.NEXT_PUBLIC_YOUTUBE_API_KEY}`
-    );
-    const data = await response.json();
+    // Backend API'yi kullanarak duration al
+    const response = await fetch(`/api/youtube-duration?videoId=${videoId}`);
+    console.log('YouTube duration API response status:', response.status);
     
-    // YouTube API'den gelen ISO 8601 formatındaki süreyi saniyeye çevirme
-    const duration = data.items[0]?.contentDetails.duration;
-    if (!duration) return 0;
+    if (!response.ok) {
+      const errorData = await response.json();
+      console.error('YouTube duration API error:', errorData);
+      return 0;
+    }
 
-    const match = duration.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
-    const hours = parseInt(match[1] || '0');
-    const minutes = parseInt(match[2] || '0');
-    const seconds = parseInt(match[3] || '0');
-
-    return hours * 3600 + minutes * 60 + seconds;
+    const data = await response.json();
+    console.log('YouTube duration API response:', data);
+    
+    return data.duration || 0;
   } catch (error) {
-    console.error('Error fetching YouTube video duration:', error);
+    console.error('Error getting YouTube video duration:', error);
     return 0;
   }
-};
+}
 
 export default function VideoToClip() {
   const currentStep = useStep((state) => state.step);
@@ -126,8 +139,15 @@ export default function VideoToClip() {
 
 
   useEffect(() => {
+    console.log('YouTube URL effect triggered:', youtubeVideoUrl);
     if (youtubeVideoUrl) {
-      getYoutubeVideoDuration(youtubeVideoUrl).then(setVideoDuration);
+      getYoutubeVideoDuration(youtubeVideoUrl).then((duration) => {
+        console.log('Setting video duration from YouTube:', duration);
+        setVideoDuration(duration);
+      });
+    } else {
+      console.log('No YouTube URL, resetting duration');
+      setVideoDuration(0);
     }
   }, [youtubeVideoUrl]);
 

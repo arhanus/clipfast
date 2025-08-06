@@ -46,11 +46,16 @@ const Footer = () => {
                   Privacy Policy
                 </Link>
               </li>
+              <li>
+                <Link href="/terms" className="text-sm hover:text-primary transition-colors">
+                  Terms of Service
+                </Link>
+              </li>
             </ul>
           </div>
-          <div className="ml-auto">
+          <div className="flex flex-col items-end">
             <h4 className="font-semibold mb-4 text-primary">Follow Us</h4>
-            <div className="flex space-x-4 mr-auto">
+            <span className="flex space-x-4">
               <Link href="https://www.tiktok.com/@clipfastai" className="hover:text-primary transition-colors">
                 <FaTiktok size={18} />
               </Link>
@@ -63,19 +68,12 @@ const Footer = () => {
               <Link href="https://x.com/clipfastai" className=" hover:text-primary transition-colors">
                 <FaTwitter size={20} />
               </Link>
-            </div>
+            </span>
           </div>
         </div>
         <div className="mt-8 pt-8 flex flex-col md:flex-row items-center justify-between">
-          <p className="text-sm">© {currentYear} ClipFast.AI. All rights reserved.</p>
-          <div className="mt-4 md:mt-0 flex-col">
-            <Link href="/terms" className="text-sm hover:text-primary transition-colors mr-4">
-              Terms of Service
-            </Link>
-            <Link href="/privacy" className="text-sm hover:text-primary transition-colors">
-              Privacy Policy
-            </Link>
-          </div>
+          <p className="text-xs">© {currentYear} ClipFast.AI. All rights reserved.</p>
+          <p className="text-xs">ClipFast.AI is a product of <span className="font-bold">weezygo LLC</span></p>
         </div>
       </div>
     </footer>

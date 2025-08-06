@@ -223,7 +223,7 @@ export const useFont = create<FontState>((set) => ({
   }),
   textScale: false,
   setTextScale: (value) => set({ textScale: value }),
-  fontSize: 16,
+  fontSize: 15,
   setFontSize: (value: number) => set({ fontSize: value }),
   textColor: "#FFFFFF",
   setTextColor: (value: string) => set({ textColor: value }),

@@ -1,15 +1,18 @@
 import { useState, useEffect } from "react";
 import { DualRangeSlider } from "@/components/DualSlider";
 import { useVideo } from "@/lib/store";
+
 interface VideoTimeRangeProps {
   videoDuration: number;
 }
 
 const VideoTimeRange = ({ videoDuration }: VideoTimeRangeProps) => {
   // Başlangıçta sadece ilk 60 dakika seçili olsun
-  const initialEnd = videoDuration > 3600 ? (3600 / videoDuration) * 100 : 100;
+  const maxDuration = 3600; // 60 dakika
+  const initialEnd = videoDuration > maxDuration ? (maxDuration / videoDuration) * 100 : 100;
   const [timeRange, setTimeRange] = useState([0, initialEnd]);
   const setVideoDuration = useVideo((state) => state.setVideoDuration);
+
   const formatTime = (seconds: number) => {
     const h = Math.floor(seconds / 3600);
     const m = Math.floor((seconds % 3600) / 60);
@@ -25,15 +28,24 @@ const VideoTimeRange = ({ videoDuration }: VideoTimeRangeProps) => {
   };
 
   useEffect(() => {
-    // Video değiştiğinde veya yeni yüklendiğinde tekrar ayarla
-    const newEnd = videoDuration > 3600 ? (3600 / videoDuration) * 100 : 100;
-    setTimeRange([0, newEnd]);
-    setVideoDuration(0, videoDuration > 3600 ? 3600 : videoDuration);
-  }, [videoDuration, setVideoDuration]);
+    if (videoDuration && videoDuration > 0) {
+      // Video değiştiğinde veya yeni yüklendiğinde tekrar ayarla
+      const newEnd = videoDuration > maxDuration ? (maxDuration / videoDuration) * 100 : 100;
+      
+      setTimeRange([0, newEnd]);
+      
+      // Store'a başlangıç değerlerini kaydet
+      const startTime = 0;
+      const endTime = videoDuration > maxDuration ? maxDuration : videoDuration;
+      
+      setVideoDuration(startTime, endTime);
+    }
+  }, [videoDuration, setVideoDuration, maxDuration]);
 
   const handleRangeChange = (values: number[]) => {
     // Seçilen aralığın süresini hesapla (saniye cinsinden)
     let selectedDuration = ((values[1] - values[0]) / 100) * videoDuration;
+
 
     // Eğer seçilen süre 10 saniyeden azsa, değeri ayarla
     if (selectedDuration < 10) {
@@ -44,21 +56,27 @@ const VideoTimeRange = ({ videoDuration }: VideoTimeRangeProps) => {
     }
 
     // Eğer seçilen süre 60 dakikadan (3600 sn) fazlaysa, end değerini sınırla
-    if (selectedDuration > 3600) {
-      const maxEndValue = values[0] + (3600 / videoDuration * 100);
+    if (selectedDuration > maxDuration) {
+      const maxEndValue = values[0] + (maxDuration / videoDuration * 100);
       values[1] = Math.min(maxEndValue, 100);
     }
 
     setTimeRange(values);
     const startTime = (values[0] / 100) * videoDuration;
     const endTime = (values[1] / 100) * videoDuration;
+    
     setVideoDuration(startTime, endTime);
+  }
+
+  // videoDuration 0 ise komponent render etme
+  if (!videoDuration || videoDuration <= 0) {
+    return null;
   }
 
   return (
     <div className="flex flex-col items-center px-4 pt-10 pb-4 bg-sidebar rounded-lg border max-w-7xl w-full mx-auto mb-4">
       <DualRangeSlider
-        defaultValue={[0, 100]}
+        defaultValue={[0, initialEnd]}
         value={timeRange}
         onValueChange={handleRangeChange}
         max={100}
@@ -67,6 +85,9 @@ const VideoTimeRange = ({ videoDuration }: VideoTimeRangeProps) => {
       />
       <p className="text-sm text-zinc-500 text-center mt-4">
         Video will be processed from {formatTime((timeRange[0] / 100) * videoDuration)} to {formatTime((timeRange[1] / 100) * videoDuration)}
+      </p>
+      <p className="text-xs text-zinc-400 text-center mt-2">
+        Total video duration: {formatTime(videoDuration)} • Max selection: {formatTime(maxDuration)}
       </p>
     </div>
   );

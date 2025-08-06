@@ -40,67 +40,86 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
       return;
     }
 
+    console.log('Import attempt with URL:', data.url);
+
     if(!validateVideoUrl(data.url)){
+      console.log('URL validation failed');
       return;
     }
 
     // YouTube video süresini kontrol et
     try {
       const videoId = extractYouTubeVideoId(data.url);
+      console.log('Extracted video ID:', videoId);
+      
       if (!videoId) {
+        console.log('Could not extract video ID from URL:', data.url);
         toast("Could not extract video ID from URL");
         return;
       }
 
+      console.log('Fetching duration for video ID:', videoId);
       const duration = await getYouTubeVideoDuration(videoId);
+      console.log('Received duration:', duration, 'seconds');
+      console.log('Max duration allowed:', maxDuration, 'seconds');
+      console.log('Current pathname:', pathname);
       
-      if (duration > maxDuration && (pathname === "/dashboard/split-screen" || pathname === "/dashboard/ai-auto-captions")) { // maxDuration dakika cinsinden, saniyeye çevir
+      if (duration > maxDuration && (pathname === "/dashboard/split-screen" || pathname === "/dashboard/ai-auto-captions")) {
+        console.log('Duration exceeds limit:', duration, '>', maxDuration);
         toast(`Video duration must be less than ${maxDuration / 60} minutes`);
         return;
       }
       
+      console.log('Setting YouTube video URL:', data.url);
       setYoutubeVideoUrl(data.url);
       setShowCheck(true);
       setTimeout(() => setShowCheck(false), 2000);
     } catch (error) {
       console.error("Error checking YouTube video duration:", error);
+      console.error("Error details:", {
+        name: error instanceof Error ? error.name : 'Unknown',
+        message: error instanceof Error ? error.message : 'Unknown error'
+      });
       toast("Could not verify video duration");
     }
   }
 
   // YouTube video ID'sini URL'den çıkar
   const extractYouTubeVideoId = (url: string): string | null => {
-    const regex = /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/;
-    const match = url.match(regex);
-    return match ? match[1] : null;
+    // Hem youtube.com hem youtu.be formatlarını destekleyen daha güçlü regex
+    const patterns = [
+      /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
+      /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/,
+      /youtube\.com\/v\/([a-zA-Z0-9_-]{11})/
+    ];
+
+    for (const pattern of patterns) {
+      const match = url.match(pattern);
+      if (match) {
+        return match[1];
+      }
+    }
+    
+    return null;
   };
 
   // YouTube API ile video süresini al
   const getYouTubeVideoDuration = async (videoId: string): Promise<number> => {
     try {
-      const response = await fetch(`https://www.googleapis.com/youtube/v3/videos?id=${videoId}&part=contentDetails&key=${process.env.NEXT_PUBLIC_YOUTUBE_API_KEY}`);
+      console.log('Making API request to /api/youtube-duration with videoId:', videoId);
+      const response = await fetch(`/api/youtube-duration?videoId=${videoId}`);
+      console.log('API response status:', response.status);
+      console.log('API response ok:', response.ok);
+      
       if (!response.ok) {
-        throw new Error('Failed to fetch video duration');
+        const errorData = await response.json();
+        console.log('API error response:', errorData);
+        throw new Error(errorData.error || 'Failed to fetch video duration');
       }
+      
       const data = await response.json();
-      
-      if (!data.items || data.items.length === 0) {
-        throw new Error('Video not found');
-      }
-      
-      const duration = data.items[0].contentDetails.duration;
-      
-      // ISO 8601 duration formatını saniyeye çevir (PT1M30S -> 90)
-      const match = duration.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
-      if (!match) {
-        throw new Error('Invalid duration format');
-      }
-      
-      const hours = parseInt(match[1] || '0');
-      const minutes = parseInt(match[2] || '0');
-      const seconds = parseInt(match[3] || '0');
-      
-      return hours * 3600 + minutes * 60 + seconds;
+      console.log('API success response:', data);
+      return data.duration;
     } catch (error) {
       console.error("Error fetching YouTube video duration:", error);
       throw error;
@@ -224,10 +243,16 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
       // URL formatını kontrol et
       new URL(url);
       
-      // Sadece YouTube URL formatları (normal video ve shorts)
-      const youtubeRegex = /^(https?:\/\/)?(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)[a-zA-Z0-9_-]{11}/;
+      // Tüm YouTube URL formatlarını destekleyen regex
+      const youtubePatterns = [
+        /^(https?:\/\/)?(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)[a-zA-Z0-9_-]{11}/,
+        /^(https?:\/\/)?(www\.)?youtube\.com\/embed\/[a-zA-Z0-9_-]{11}/,
+        /^(https?:\/\/)?(www\.)?youtube\.com\/v\/[a-zA-Z0-9_-]{11}/
+      ];
       
-      if (youtubeRegex.test(url)) {
+      const isValidYouTube = youtubePatterns.some(pattern => pattern.test(url));
+      
+      if (isValidYouTube) {
         return true;
       }
       

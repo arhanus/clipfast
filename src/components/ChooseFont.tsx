@@ -261,7 +261,15 @@ export default function ChooseFont() {
                 {FONT_OPTIONS.map((font) => (
                   <button
                     key={font.value}
-                    onClick={() => setFontFamily({ value: font.value })}
+                    onClick={() => {
+                      setFontFamily({ value: font.value });
+                      // LuckiestGuy seçildiğinde isBold false, diğer fontlar için true
+                      if (font.value === "LuckiestGuy") {
+                        setIsBold(false);
+                      } else {
+                        setIsBold(true);
+                      }
+                    }}
                     className={`p-3 border rounded-lg transition-all ${
                       fontFamily === font.value
                         ? "border-primary bg-primary/10"
@@ -681,49 +689,109 @@ export default function ChooseFont() {
         {/* Sağ Taraf - Preview */}
         <div className="w-full h-full lg:w-1/3 flex flex-col items-center justify-center">
           <div className="w-full max-w-[250px]">
-            <div className="w-full aspect-[9/16] border-4 border-zinc-800 rounded-[1.75rem] relative overflow-hidden">
-              {/* İnce Çerçeve */}
-              <div className="absolute inset-0 border border-zinc-800 rounded-[1.5rem]" />
-
-              {/* İçerik */}
-              <div className="absolute inset-0 flex flex-col">
-                {/* Video arka planda */}
-                <video
-                  autoPlay
-                  loop
-                  playsInline
-                  className="rounded-[1.5rem] w-full h-full object-cover absolute top-0 left-0 z-10"
-                >
-                  <source 
-                    src="https://storage.googleapis.com/clipfast/gameplays/previews/output.mp4" 
-                    type="video/mp4" 
-                  />
-                  Your browser does not support the video tag.
-                </video>
-
-                {/* Text önde */}
-                <div
-                  className={`relative z-10 text-center text-lg p-4 
-                    ${textOutline ? "custom-text-outline" : ""} 
-                    ${textShadow ? "custom-text-shadow" : ""}
-                    ${textGlow ? "custom-text-glow" : ""}
-                    ${textScale ? "animate-scale" : ""}
-                    ${
-                      textPlacement === "top"
-                        ? "mt-12"
-                        : textPlacement === "bottom"
-                        ? "mt-auto mb-8"
-                        : "my-auto"
-                    }`}
-                  style={{
-                    fontFamily: `var(--font-${fontFamily})`,
-                    fontWeight: isBold ? "bold" : "normal",
-                    color: textColor,
-                    fontSize: `${fontSize}px`
-                  }}
-                >
-                  {renderPreviewText()}
+            <div className="relative">
+              {/* Phone Mockup */}
+              <div className="relative w-64 h-[480px] bg-[hsl(24,9.8%,10%)] border rounded-[2.5rem] p-3 shadow-2xl">
+                
+                {/* Volume Buttons - Left Side */}
+                <div className="absolute left-[-8px] top-[120px] flex flex-col gap-2">
+                  {/* Volume Up */}
+                  <div className="w-[6px] h-[35px] bg-[hsl(24,9.8%,8%)] rounded-l-lg border-l border-zinc-700"></div>
+                  {/* Volume Down */}
+                  <div className="w-[6px] h-[35px] bg-[hsl(24,9.8%,8%)] rounded-l-lg border-l border-zinc-700"></div>
                 </div>
+                
+                {/* Mute Switch - Left Side */}
+                <div className="absolute left-[-6px] top-[80px]">
+                  <div className="w-[4px] h-[20px] bg-[hsl(24,9.8%,8%)] rounded-l-md border-l border-zinc-700"></div>
+                </div>
+                
+                {/* Power Button - Right Side */}
+                <div className="absolute right-[-8px] top-[120px]">
+                  <div className="w-[6px] h-[45px] bg-[hsl(24,9.8%,8%)] rounded-r-lg border-r border-zinc-700"></div>
+                </div>
+                
+                {/* Screen */}
+                <div className="w-full h-full bg-black rounded-[2rem] overflow-hidden relative">
+                  {/* Video Content Area */}
+                  <div className="absolute inset-0">
+                    {/* Simulated Video Content */}
+                    <div className="absolute inset-0 rounded-[2rem] overflow-hidden">
+                      <video
+                        autoPlay
+                        loop
+                        playsInline
+                        className="w-full h-full object-cover"
+                      >
+                        <source 
+                          src="https://storage.googleapis.com/clipfast/gameplays/previews/output.mp4" 
+                          type="video/mp4" 
+                        />
+                        Your browser does not support the video tag.
+                      </video>
+                    </div>
+                    
+                    {/* Social Media UI Elements */}
+                    <div className="absolute right-4 top-1/2 transform -translate-y-1/2 space-y-6 z-20">
+                      {/* Like Button */}
+                      <div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm animate-bounce">
+                        <svg className="w-4 h-4 text-red-400" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                      </div>
+                      
+                      {/* Comment Button */}
+                      <div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
+                        <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                        </svg>
+                      </div>
+                      
+                      {/* Share Button */}
+                      <div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
+                        <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z" />
+                        </svg>
+                      </div>
+                    </div>
+
+                    {/* Text önde */}
+                    <div
+                      className={`absolute z-30 w-full text-center text-lg
+                        ${textOutline ? "custom-text-outline" : ""} 
+                        ${textShadow ? "custom-text-shadow" : ""}
+                        ${textGlow ? "custom-text-glow" : ""}
+                        ${textScale ? "animate-scale" : ""}
+                        ${
+                          textPlacement === "top"
+                            ? "top-16 left-0 right-0"
+                            : textPlacement === "bottom"
+                            ? "bottom-16 left-0 right-0"
+                            : "top-1/2 left-0 right-0 transform -translate-y-1/2"
+                        }`}
+                      style={{
+                        fontFamily: `var(--font-${fontFamily})`,
+                        fontWeight: isBold ? "bold" : "normal",
+                        color: textColor,
+                        fontSize: `${fontSize}px`,
+                        padding: "0 1rem"
+                      }}
+                    >
+                      
+                      {renderPreviewText()}
+                    </div>
+                    
+                    {/* Bottom Caption Area */}
+                    <div className="absolute bottom-6 left-4 right-16 z-20">
+                      <div className="text-white text-sm font-semibold mb-1">@yourhandle</div>
+                      <div className="text-white/80 text-xs">Font preview in action! 🎬 #ClipFast</div>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Phone Details */}
+                <div className="absolute top-6 left-1/2 transform -translate-x-1/2 w-20 h-4 bg-black rounded-full border border-zinc-800"></div>
+                <div className="absolute bottom-5 left-1/2 transform -translate-x-1/2 w-32 h-[5px] bg-zinc-100 rounded-full"></div>
               </div>
             </div>
           </div>

@@ -97,7 +97,7 @@ async function generateImage(prompt: string, openai: OpenAI): Promise<string> {
     if (isContentFilterError) {
       // Try to fix the prompt with ChatGPT
       const chatResponse = await openai.chat.completions.create({
-        model: "gpt-4o",
+        model: "gpt-4o-mini",
         messages: [
           {
             role: "system",
