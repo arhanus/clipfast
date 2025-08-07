@@ -4,6 +4,10 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
+        hostname: 'storage.googleapis.com'
+      },
+      {
+        protocol: 'https',
         hostname: 'cdn.clipfast.ai'
       },
       {

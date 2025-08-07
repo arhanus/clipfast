@@ -12,123 +12,123 @@ interface GameplayVideo {
 
 const GAMEPLAY_VIDEOS: GameplayVideo[] = [
   {
-    gameplayUrl: "https://cdn.clipfast.ai/clipfast/gameplays/videos/slime-1.mp4",
-    previewUrl: "https://cdn.clipfast.ai/clipfast/gameplays/previews/slime-1.gif?v=2",
-    image: "https://cdn.clipfast.ai/clipfast/gameplays/thumbnails/slime-1?v=2",
+    gameplayUrl: "https://cdn.clipfast.ai/gameplays/videos/slime-1.mp4",
+    previewUrl: "https://cdn.clipfast.ai/gameplays/previews/slime-1.gif?v=2",
+    image: "https://cdn.clipfast.ai/gameplays/thumbnails/slime-1?v=2",
     duration: "1:54"
   },
   {
-    gameplayUrl: "https://cdn.clipfast.ai/clipfast/gameplays/videos/slime-2.mp4",
-    previewUrl: "https://cdn.clipfast.ai/clipfast/gameplays/previews/slime-2.gif?v=2",
-    image: "https://cdn.clipfast.ai/clipfast/gameplays/thumbnails/slime-2?v=2",
+    gameplayUrl: "https://cdn.clipfast.ai/gameplays/videos/slime-2.mp4",
+    previewUrl: "https://cdn.clipfast.ai/gameplays/previews/slime-2.gif?v=2",
+    image: "https://cdn.clipfast.ai/gameplays/thumbnails/slime-2?v=2",
     duration: "1:14"
   },
   {
-    gameplayUrl: "https://cdn.clipfast.ai/clipfast/gameplays/videos/slime-3.mp4",
-    previewUrl: "https://cdn.clipfast.ai/clipfast/gameplays/previews/slime-3.gif?v=2",
-    image: "https://cdn.clipfast.ai/clipfast/gameplays/thumbnails/slime-3?v=2",
+    gameplayUrl: "https://cdn.clipfast.ai/gameplays/videos/slime-3.mp4",
+    previewUrl: "https://cdn.clipfast.ai/gameplays/previews/slime-3.gif?v=2",
+    image: "https://cdn.clipfast.ai/gameplays/thumbnails/slime-3?v=2",
     duration: "1:23"
   },
   {
-    gameplayUrl: "https://cdn.clipfast.ai/clipfast/gameplays/videos/soap-1.mp4",
-    previewUrl: "https://cdn.clipfast.ai/clipfast/gameplays/previews/soap-1.gif?v=2",
-    image: "https://cdn.clipfast.ai/clipfast/gameplays/thumbnails/soap-1?v=2",
+    gameplayUrl: "https://cdn.clipfast.ai/gameplays/videos/soap-1.mp4",
+    previewUrl: "https://cdn.clipfast.ai/gameplays/previews/soap-1.gif?v=2",
+    image: "https://cdn.clipfast.ai/gameplays/thumbnails/soap-1",
     duration: "1:05"
   },
   {
-    gameplayUrl: "https://cdn.clipfast.ai/clipfast/gameplays/videos/soap-2.mp4",
-    previewUrl: "https://cdn.clipfast.ai/clipfast/gameplays/previews/soap-2.gif?v=2",
-    image: "https://cdn.clipfast.ai/clipfast/gameplays/thumbnails/soap-2?v=2",
+    gameplayUrl: "https://cdn.clipfast.ai/gameplays/videos/soap-2.mp4",
+    previewUrl: "https://cdn.clipfast.ai/gameplays/previews/soap-2.gif?v=2",
+    image: "https://cdn.clipfast.ai/gameplays/thumbnails/soap-2",
     duration: "1:07"
   },
   {
-    gameplayUrl: "https://cdn.clipfast.ai/clipfast/gameplays/videos/soap-3.mp4",
-    previewUrl: "https://cdn.clipfast.ai/clipfast/gameplays/previews/soap-3.gif?v=2",
-    image: "https://cdn.clipfast.ai/clipfast/gameplays/thumbnails/soap-3?v=2",
+    gameplayUrl: "https://cdn.clipfast.ai/gameplays/videos/soap-3.mp4",
+    previewUrl: "https://cdn.clipfast.ai/gameplays/previews/soap-3.gif?v=2",
+    image: "https://cdn.clipfast.ai/gameplays/thumbnails/soap-3",
     duration: "1:04"
   },
   {
-    gameplayUrl: "https://cdn.clipfast.ai/clipfast/gameplays/videos/minecraft-1.mp4",
-    previewUrl: "https://cdn.clipfast.ai/clipfast/gameplays/previews/minecraft-1.gif?v=2",
-    image: "https://cdn.clipfast.ai/clipfast/gameplays/thumbnails/minecraft-1?v=2",
+    gameplayUrl: "https://cdn.clipfast.ai/gameplays/videos/minecraft-1.mp4",
+    previewUrl: "https://cdn.clipfast.ai/gameplays/previews/minecraft-1.gif?v=2",
+    image: "https://cdn.clipfast.ai/gameplays/thumbnails/minecraft-1",
     duration: "2:00"
   },
   {
-    gameplayUrl: "https://cdn.clipfast.ai/clipfast/gameplays/videos/minecraft-2.mp4",
-    previewUrl: "https://cdn.clipfast.ai/clipfast/gameplays/previews/minecraft-2.gif?v=2",
-    image: "https://cdn.clipfast.ai/clipfast/gameplays/thumbnails/minecraft-2?v=2",
+    gameplayUrl: "https://cdn.clipfast.ai/gameplays/videos/minecraft-2.mp4",
+    previewUrl: "https://cdn.clipfast.ai/gameplays/previews/minecraft-2.gif?v=2",
+    image: "https://cdn.clipfast.ai/gameplays/thumbnails/minecraft-2",
     duration: "2:00"
   },
   {
-    gameplayUrl: "https://cdn.clipfast.ai/clipfast/gameplays/videos/minecraft-3.mp4",
-    previewUrl: "https://cdn.clipfast.ai/clipfast/gameplays/previews/minecraft-3.gif?v=2",
-    image: "https://cdn.clipfast.ai/clipfast/gameplays/thumbnails/minecraft-3?v=2",
+    gameplayUrl: "https://cdn.clipfast.ai/gameplays/videos/minecraft-3.mp4",
+    previewUrl: "https://cdn.clipfast.ai/gameplays/previews/minecraft-3.gif?v=2",
+    image: "https://cdn.clipfast.ai/gameplays/thumbnails/minecraft-3",
     duration: "4:00"
   },
   {
-    gameplayUrl: "https://cdn.clipfast.ai/clipfast/gameplays/videos/subway-1.mp4",
-    previewUrl: "https://cdn.clipfast.ai/clipfast/gameplays/previews/subway-1.gif?v=2",
-    image: "https://cdn.clipfast.ai/clipfast/gameplays/thumbnails/subway-1?v=2",
+    gameplayUrl: "https://cdn.clipfast.ai/gameplays/videos/subway-1.mp4",
+    previewUrl: "https://cdn.clipfast.ai/gameplays/previews/subway-1.gif?v=2",
+    image: "https://cdn.clipfast.ai/gameplays/thumbnails/subway-1?v=2",
     duration: "2:00"
   },
   {
-    gameplayUrl: "https://cdn.clipfast.ai/clipfast/gameplays/videos/subway-2.mp4",
-    previewUrl: "https://cdn.clipfast.ai/clipfast/gameplays/previews/subway-2.gif?v=2",
-    image: "https://cdn.clipfast.ai/clipfast/gameplays/thumbnails/subway-2?v=2",
+    gameplayUrl: "https://cdn.clipfast.ai/gameplays/videos/subway-2.mp4",
+    previewUrl: "https://cdn.clipfast.ai/gameplays/previews/subway-2.gif?v=2",
+    image: "https://cdn.clipfast.ai/gameplays/thumbnails/subway-2?v=2",
     duration: "3:00"
   },
   {
-    gameplayUrl: "https://cdn.clipfast.ai/clipfast/gameplays/videos/subway-3.mp4",
-    previewUrl: "https://cdn.clipfast.ai/clipfast/gameplays/previews/subway-3.gif?v=2",
-    image: "https://cdn.clipfast.ai/clipfast/gameplays/thumbnails/subway-3?v=2",
+    gameplayUrl: "https://cdn.clipfast.ai/gameplays/videos/subway-3.mp4",
+    previewUrl: "https://cdn.clipfast.ai/gameplays/previews/subway-3.gif?v=2",
+    image: "https://cdn.clipfast.ai/gameplays/thumbnails/subway-3?v=2",
     duration: "3:00"
   },
   {
-    gameplayUrl: "https://cdn.clipfast.ai/clipfast/gameplays/videos/truck-1.mp4",
-    previewUrl: "https://cdn.clipfast.ai/clipfast/gameplays/previews/truck-1.gif?v=2",
-    image: "https://cdn.clipfast.ai/clipfast/gameplays/thumbnails/truck-1?v=2",
+    gameplayUrl: "https://cdn.clipfast.ai/gameplays/videos/truck-1.mp4",
+    previewUrl: "https://cdn.clipfast.ai/gameplays/previews/truck-1.gif?v=2",
+    image: "https://cdn.clipfast.ai/gameplays/thumbnails/truck-1?v=2",
     duration: "2:00"
   },
   {
-    gameplayUrl: "https://cdn.clipfast.ai/clipfast/gameplays/videos/truck-2.mp4",
-    previewUrl: "https://cdn.clipfast.ai/clipfast/gameplays/previews/truck-2.gif?v=2",
-    image: "https://cdn.clipfast.ai/clipfast/gameplays/thumbnails/truck-2?v=2",
+    gameplayUrl: "https://cdn.clipfast.ai/gameplays/videos/truck-2.mp4",
+    previewUrl: "https://cdn.clipfast.ai/gameplays/previews/truck-2.gif?v=2",
+    image: "https://cdn.clipfast.ai/gameplays/thumbnails/truck-2?v=2",
     duration: "1:00"
   },
   {
-    gameplayUrl: "https://cdn.clipfast.ai/clipfast/gameplays/videos/truck-3.mp4",
-    previewUrl: "https://cdn.clipfast.ai/clipfast/gameplays/previews/truck-3.gif?v=2",
-    image: "https://cdn.clipfast.ai/clipfast/gameplays/thumbnails/truck-3?v=2",
+    gameplayUrl: "https://cdn.clipfast.ai/gameplays/videos/truck-3.mp4",
+    previewUrl: "https://cdn.clipfast.ai/gameplays/previews/truck-3.gif?v=2",
+    image: "https://cdn.clipfast.ai/gameplays/thumbnails/truck-3?v=2",
     duration: "2:00"
   },
   {
-    gameplayUrl: "https://cdn.clipfast.ai/clipfast/gameplays/videos/trackmania-1.mp4",
-    previewUrl: "https://cdn.clipfast.ai/clipfast/gameplays/previews/trackmania-1.gif?v=2",
-    image: "https://cdn.clipfast.ai/clipfast/gameplays/thumbnails/trackmania-1?v=2",
+    gameplayUrl: "https://cdn.clipfast.ai/gameplays/videos/trackmania-1.mp4",
+    previewUrl: "https://cdn.clipfast.ai/gameplays/previews/trackmania-1.gif?v=2",
+    image: "https://cdn.clipfast.ai/gameplays/thumbnails/trackmania-1?v=2",
     duration: "1:00"
   },
   {
-    gameplayUrl: "https://cdn.clipfast.ai/clipfast/gameplays/videos/trackmania-2.mp4",
-    previewUrl: "https://cdn.clipfast.ai/clipfast/gameplays/previews/trackmania-2.gif?v=2",
-    image: "https://cdn.clipfast.ai/clipfast/gameplays/thumbnails/trackmania-2?v=2",
+    gameplayUrl: "https://cdn.clipfast.ai/gameplays/videos/trackmania-2.mp4",
+    previewUrl: "https://cdn.clipfast.ai/gameplays/previews/trackmania-2.gif?v=2",
+    image: "https://cdn.clipfast.ai/gameplays/thumbnails/trackmania-2?v=2",
     duration: "1:00"
   },
   {
-    gameplayUrl: "https://cdn.clipfast.ai/clipfast/gameplays/videos/trackmania-3.mp4",
-    previewUrl: "https://cdn.clipfast.ai/clipfast/gameplays/previews/trackmania-3.gif?v=2",
-    image: "https://cdn.clipfast.ai/clipfast/gameplays/thumbnails/trackmania-3?v=2",
+    gameplayUrl: "https://cdn.clipfast.ai/gameplays/videos/trackmania-3.mp4",
+    previewUrl: "https://cdn.clipfast.ai/gameplays/previews/trackmania-3.gif?v=2",
+    image: "https://cdn.clipfast.ai/gameplays/thumbnails/trackmania-3?v=2",
     duration: "1:00"
   },
   {
-    gameplayUrl: "https://cdn.clipfast.ai/clipfast/gameplays/videos/mario-1.mp4",
-    previewUrl: "https://cdn.clipfast.ai/clipfast/gameplays/previews/mario-1.gif?v=2",
-    image: "https://cdn.clipfast.ai/clipfast/gameplays/thumbnails/mario-1?v=2",
+    gameplayUrl: "https://cdn.clipfast.ai/gameplays/videos/mario-1.mp4",
+    previewUrl: "https://cdn.clipfast.ai/gameplays/previews/mario-1.gif?v=2",
+    image: "https://cdn.clipfast.ai/gameplays/thumbnails/mario-1?v=2",
     duration: "2:00"
   },
   {
-    gameplayUrl: "https://cdn.clipfast.ai/clipfast/gameplays/videos/mario-2.mp4",
-    previewUrl: "https://cdn.clipfast.ai/clipfast/gameplays/previews/mario-2.gif?v=2",
-    image: "https://cdn.clipfast.ai/clipfast/gameplays/thumbnails/mario-2?v=2",
+    gameplayUrl: "https://cdn.clipfast.ai/gameplays/videos/mario-2.mp4",
+    previewUrl: "https://cdn.clipfast.ai/gameplays/previews/mario-2.gif?v=2",
+    image: "https://cdn.clipfast.ai/gameplays/thumbnails/mario-2?v=2",
     duration: "3:00"
   },
 ];
