@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { usePathname } from "next/navigation";
-
+import { useAuth } from "@/lib/store";
 interface FontOption {
   value: string;
 }
@@ -135,6 +135,10 @@ export default function ChooseFont() {
   const isAutoCaptions = pathname.includes("auto-captions")
   const [currentText, setCurrentText] = useState(0);
   const [highlightIndex, setHighlightIndex] = useState(0);
+  const username = useAuth((state) => state.user?.name)?.toLowerCase().replace(" ", "").slice(0, 10)
+  
+  // OneWord için kelime listesi
+  const oneWordTexts = ["Did", "You", "Know", "Napoleon", "Was", "Not", "Short", "It", "Was", "Because", "Different", "Measures", "Of", "Height", "Were", "Used", "At", "The", "Time"];
   
   useEffect(() => {
     // Dinamik CSS sınıfları oluştur
@@ -155,6 +159,15 @@ export default function ChooseFont() {
                      0 0 45px ${glowColor}, 
                      0 0 60px ${glowColor};
       }
+      .animate-scale {
+        animation: scaleEffect 0.2s ease-out;
+        transform-origin: center center;
+      }
+      @keyframes scaleEffect {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); }
+      }
     `;
     document.head.appendChild(styleElement);
     
@@ -165,11 +178,17 @@ export default function ChooseFont() {
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setCurrentText(prev => prev === 0 ? 1 : 0);
-    }, 1500);
+      if (oneWord) {
+        // OneWord modunda tüm kelimeler arasında döngü
+        setCurrentText(prev => (prev + 1) % oneWordTexts.length);
+      } else {
+        // Normal modda 4 kelime grubu arasında döngü
+        setCurrentText(prev => (prev + 1) % 4);
+      }
+    }, oneWord ? 300 : 1500); // OneWord modunda daha hızlı geçiş
 
     return () => clearInterval(interval);
-  }, []);
+  }, [oneWord, oneWordTexts.length]);
 
   useEffect(() => {
     if (dynamicHighlights) {
@@ -184,51 +203,99 @@ export default function ChooseFont() {
   const renderPreviewText = () => {
     if (noCaptions) return null;
 
-    const texts = oneWord ? 
-      ["The", "Quick", "Brown", "Fox", "Jumps", "Over", "The", "Lazy", "Dog"] : // Tek kelimelik metinler
-      [
-        <>
-          <div>
-            The{" "}
-            <span className={`${(highlights || (dynamicHighlights && highlightIndex === 0)) ? "" : ""}`}
-                 style={{color: (highlights || (dynamicHighlights && highlightIndex === 0)) ? highlightColor : textColor}}>
-              quick
-            </span>{" "}
-            <span className={`${dynamicHighlights && highlightIndex === 1 ? "" : ""}`}
-                 style={{color: dynamicHighlights && highlightIndex === 1 ? highlightColor : textColor}}>
-              brown
-            </span>{" "}
-            <span className={`${dynamicHighlights && highlightIndex === 2 ? "" : ""}`}
-                 style={{color: dynamicHighlights && highlightIndex === 2 ? highlightColor : textColor}}>
-              fox
-            </span>
-          </div>
-        </>,
-        <>
-          <div>
-            <span className={`${dynamicHighlights && highlightIndex === 0 ? "" : ""}`}
-                 style={{color: dynamicHighlights && highlightIndex === 0 ? highlightColor : textColor}}>
-              jumps
-            </span>{" "}
-            <span className={`${dynamicHighlights && highlightIndex === 1 ? "" : ""}`}
-                 style={{color: dynamicHighlights && highlightIndex === 1 ? highlightColor : textColor}}>
-              over
-            </span>{" "}
-            <span className={`${dynamicHighlights && highlightIndex === 2 ? "" : ""}`}
-                 style={{color: dynamicHighlights && highlightIndex === 2 ? highlightColor : textColor}}>
-              the
-            </span>{" "}
-            <span className={`${(highlights || (dynamicHighlights && highlightIndex === 3)) ? "" : ""}`}
-                 style={{color: (highlights || (dynamicHighlights && highlightIndex === 3)) ? highlightColor : textColor}}>
-              lazy
-            </span>{" "}
-            <span className={`${dynamicHighlights && highlightIndex === 4 ? "" : ""}`}
-                 style={{color: dynamicHighlights && highlightIndex === 4 ? highlightColor : textColor}}>
-              dog
-            </span>
-          </div>
-        </>
-      ];
+    if (oneWord) {
+      // OneWord modunda sadece tek kelime göster
+      const currentWord = oneWordTexts[currentText];
+      
+      if (isUppercase) {
+        return currentWord.toUpperCase();
+      }
+      if (isLowercase) {
+        return currentWord.toLowerCase();
+      }
+      
+      return currentWord;
+    }
+
+    // Normal mod - cümleler
+    const texts = [
+      <>
+        <div>
+          <span className={`${(highlights || (dynamicHighlights && highlightIndex === 0)) ? "" : ""}`}
+               style={{color: (highlights || (dynamicHighlights && highlightIndex === 0)) ? highlightColor : textColor}}>
+            Did
+          </span>{" "}
+          <span className={`${(highlights || (dynamicHighlights && highlightIndex === 0)) ? "" : ""}`}
+               style={{color: (highlights || (dynamicHighlights && highlightIndex === 0)) ? highlightColor : textColor}}>
+            you
+          </span>{" "}
+          <span className={`${dynamicHighlights && highlightIndex === 1 ? "" : ""}`}
+               style={{color: dynamicHighlights && highlightIndex === 1 ? highlightColor : textColor}}>
+            know
+          </span>
+        </div>
+      </>,
+      <>
+        <div>
+          <span className={`${dynamicHighlights && highlightIndex === 0 ? "" : ""}`}
+               style={{color: dynamicHighlights && highlightIndex === 0 ? highlightColor : textColor}}>
+            Napoleon
+          </span>{" "}
+          <span className={`${dynamicHighlights && highlightIndex === 0 ? "" : ""}`}
+               style={{color: dynamicHighlights && highlightIndex === 0 ? highlightColor : textColor}}>
+            was
+          </span>{" "}
+          <span className={`${(highlights || (dynamicHighlights && highlightIndex === 1)) ? "" : ""}`}
+               style={{color: (highlights || (dynamicHighlights && highlightIndex === 1)) ? highlightColor : textColor}}>
+            not
+          </span>{" "}
+          <span className={`${(highlights || (dynamicHighlights && highlightIndex === 1)) ? "" : ""}`}
+               style={{color: (highlights || (dynamicHighlights && highlightIndex === 1)) ? highlightColor : textColor}}>
+            short
+          </span>
+        </div>
+      </>,
+      <>
+      <div>
+        <span className={`${dynamicHighlights && highlightIndex === 0 ? "" : ""}`}
+             style={{color: dynamicHighlights && highlightIndex === 0 ? highlightColor : textColor}}>
+          they
+        </span>{" "}
+        <span className={`${(highlights || (dynamicHighlights && highlightIndex === 1)) ? "" : ""}`}
+             style={{color: (highlights || (dynamicHighlights && highlightIndex === 1)) ? highlightColor : textColor}}>
+          were
+        </span>{" "}
+        <span className={`${(highlights || (dynamicHighlights && highlightIndex === 2)) ? "" : ""}`}
+             style={{color: (highlights || (dynamicHighlights && highlightIndex === 2)) ? highlightColor : textColor}}>
+          using
+        </span>
+      </div>
+    </>,
+      <>
+        <div>
+          <span className={`${dynamicHighlights && highlightIndex === 0 ? "" : ""}`}
+               style={{color: dynamicHighlights && highlightIndex === 0 ? highlightColor : textColor}}>
+            different
+          </span>{" "}
+          <span className={`${(highlights || (dynamicHighlights && highlightIndex === 1)) ? "" : ""}`}
+               style={{color: (highlights || (dynamicHighlights && highlightIndex === 1)) ? highlightColor : textColor}}>
+            measures
+          </span>
+        </div>
+      </>,
+      <>
+        <div>
+          <span className={`${(highlights || (dynamicHighlights && highlightIndex === 0)) ? "" : ""}`}
+               style={{color: (highlights || (dynamicHighlights && highlightIndex === 0)) ? highlightColor : textColor}}>
+            back
+          </span>{" "}
+          <span className={`${(highlights || (dynamicHighlights && highlightIndex === 0)) ? "" : ""}`}
+               style={{color: (highlights || (dynamicHighlights && highlightIndex === 0)) ? highlightColor : textColor}}>
+            then
+          </span>
+        </div>
+      </>
+    ];
 
     if (isUppercase) {
       return typeof texts[currentText] === "string" ? (
@@ -727,7 +794,7 @@ export default function ChooseFont() {
                         className="w-full h-full object-cover"
                       >
                         <source 
-                          src="https://storage.googleapis.com/clipfast/gameplays/previews/output.mp4" 
+                          src="/videos/preview.mp4" 
                           type="video/mp4" 
                         />
                         Your browser does not support the video tag.
@@ -761,32 +828,39 @@ export default function ChooseFont() {
                     {/* Text önde */}
                     <div
                       className={`absolute z-30 w-full text-center text-lg
-                        ${textOutline ? "custom-text-outline" : ""} 
-                        ${textShadow ? "custom-text-shadow" : ""}
-                        ${textGlow ? "custom-text-glow" : ""}
-                        ${textScale ? "animate-scale" : ""}
                         ${
                           textPlacement === "top"
                             ? "top-16 left-0 right-0"
                             : textPlacement === "bottom"
                             ? "bottom-16 left-0 right-0"
-                            : "top-1/2 left-0 right-0 transform -translate-y-1/2"
+                            : "top-1/2 left-0 right-0"
                         }`}
                       style={{
-                        fontFamily: `var(--font-${fontFamily})`,
-                        fontWeight: isBold ? "bold" : "normal",
-                        color: textColor,
-                        fontSize: `${fontSize}px`,
-                        padding: "0 1rem"
+                        transform: textPlacement === "center" ? "translateY(-50%)" : "none"
                       }}
                     >
-
-                      {renderPreviewText()}
+                      <div
+                        key={textScale ? currentText : undefined}
+                        className={`w-full text-center
+                          ${textOutline ? "custom-text-outline" : ""} 
+                          ${textShadow ? "custom-text-shadow" : ""}
+                          ${textGlow ? "custom-text-glow" : ""}
+                          ${textScale ? "animate-scale" : ""}`}
+                        style={{
+                          fontFamily: `var(--font-${fontFamily})`,
+                          fontWeight: isBold ? "bold" : "normal",
+                          color: textColor,
+                          fontSize: `${fontSize}px`,
+                          padding: "0 1rem"
+                        }}
+                      >
+                        {renderPreviewText()}
+                      </div>
                     </div>
                     
                     {/* Bottom Caption Area */}
                     <div className="absolute bottom-6 left-4 right-16 z-20">
-                      <div className="text-white text-sm font-semibold mb-1">@yourhandle</div>
+                      <div className="text-white text-sm font-semibold mb-1">@{username}</div>
                       <div className="text-white/80 text-xs">Font preview in action! 🎬 #ClipFast</div>
                     </div>
                   </div>

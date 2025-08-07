@@ -100,7 +100,7 @@ export default function AutoCaptions() {
         dynamicHighlights: useFont.getState().dynamicHighlights,
         textScale: useFont.getState().textScale,
         oneWord: useFont.getState().oneWord,
-        noCaptions: useFont.getState().noCaptions,
+        noCaptions: false,
         fontSize: useFont.getState().fontSize,
         textColor: useFont.getState().textColor,
         outlineColor: useFont.getState().outlineColor,
