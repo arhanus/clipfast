@@ -222,6 +222,7 @@ const VoiceoverStory = () => {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className='w-48'>
                   <DropdownMenuItem onClick={() => setVideoType({name: "Auto Detect", type: "auto"})}>Auto-Detect</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setVideoType({name: "Fun Fact", type: "funfact"})}>Fun Fact</DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setVideoType({name: "History", type: "history"})}>History</DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setVideoType({name: "Science", type: "science"})}>Science</DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setVideoType({name: "Mystery", type: "mystery"})}>Mystery</DropdownMenuItem>
