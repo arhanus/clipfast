@@ -30,7 +30,7 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
   const currentStep = useStep((state) => state.step);
   const nextStep = useStep((state) => state.nextStep);
   const prevStep = useStep((state) => state.prevStep);
-  const selectedGameplay = useGameplay((state) => state.gameplayUrl);
+  const selectedGameplay = useGameplay((state) => state.publicUrl);
   const loading = useLoading((state) => state.loading);
   const setLoading = useLoading((state) => state.setLoading);
   const resetStep = useStep((state) => state.reset);

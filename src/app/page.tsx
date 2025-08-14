@@ -353,17 +353,17 @@ const testimonials = [
   {
     name: "Sarah Johnson",
     role: "Content Creator",
-    content: "ClipFast.AI helped me grow my TikTok from 1K to 100K followers in just 3 months. The AI voiceovers are incredible!"
+    content: "ClipFast.AI helped me grow my YouTube channel from 1K to 100K subscribers in just 3 months. The AI voiceovers are incredible!"
   },
   {
     name: "Mike Chen",
     role: "Digital Marketer",
-    content: "This tool saves me 10+ hours per week. I can create a week's worth of content in just one afternoon."
+    content: "This tool saves me 10+ hours per week. I can create a hours worth of content with just one click."
   },
   {
     name: "Emma Rodriguez",
-    role: "Social Media Manager",
-    content: "The quality is amazing and my clients love the results. It's like having a full video production team."
+    role: "Teacher",
+    content: "The quality is amazing and my students love the videos. It's like having a full video production team."
   }
 ]
 

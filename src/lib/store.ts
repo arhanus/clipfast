@@ -9,7 +9,9 @@ interface StepState {
 
 interface GameplayState {
   gameplayUrl: string;
+  publicUrl: string;
   setGameplayUrl: (url: string) => void;
+  setPublicUrl: (url: string) => void;
   reset: () => void
 }
 
@@ -124,8 +126,10 @@ export const useStep = create<StepState>((set) => ({
 
 export const useGameplay = create<GameplayState>((set) => ({
   gameplayUrl:'',
+  publicUrl: '',
   setGameplayUrl: (url:string) => set(() => ({gameplayUrl: url})),
-  reset: () => set({gameplayUrl: ''})
+  setPublicUrl: (url:string) => set(() => ({publicUrl: url})),
+  reset: () => set({gameplayUrl: '', publicUrl: ''})
 }))
 
 export const useFont = create<FontState>((set) => ({

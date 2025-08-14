@@ -105,7 +105,6 @@ const VoiceoverStory = () => {
         setLoading(true);
         setProgress(0);
         setStatus('Preparing...');
-        
         const currentFontSettings = {
           fontFamily: useFont.getState().fontFamily,
           isBold: useFont.getState().isBold,
