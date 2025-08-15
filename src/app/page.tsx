@@ -190,18 +190,27 @@ export default function Home() {
           <h2 className="text-3xl sm:text-4xl font-bold text-center mb-8">Videos Generated With ClipFast.AI</h2>
           <div className="overflow-hidden mb-16">
             <div className="flex animate-scroll hover:pause-animation">
-              {[...Array(12)].map((_, index) => (
+              {[1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 1, 2].map((videoNum, index) => (
                 <div 
                   key={index} 
                   className="flex-shrink-0 w-[200px] mx-3"
                 >
                   <div className="w-full aspect-[9/16] relative rounded-lg overflow-hidden">
-                    <Image 
-                      src={`/voiceover-story.png`} 
-                      alt={`Generated Video ${index + 1}`} 
-                      fill 
-                      className="object-cover rounded-lg" 
-                    />
+                    <video 
+                      autoPlay 
+                      loop 
+                      muted 
+                      playsInline
+                      className="w-full h-full object-cover rounded-lg"
+                    >
+                      <source src={`/videos/preview-${videoNum}.mp4`} type="video/mp4" />
+                      <Image 
+                        src={`/voiceover-story.png`} 
+                        alt={`Generated Video ${index + 1}`} 
+                        fill 
+                        className="object-cover rounded-lg" 
+                      />
+                    </video>
                   </div>
                 </div>
               ))}
