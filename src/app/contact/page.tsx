@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import api from "@/lib/axios";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
@@ -15,10 +15,61 @@ export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [remainingTime, setRemainingTime] = useState(0);
+
+  // Check rate limit on component mount and update remaining time
+  useEffect(() => {
+    const checkRateLimit = () => {
+      const lastEmailTime = localStorage.getItem('lastEmailSent');
+      if (lastEmailTime) {
+        const timeSinceLastEmail = Date.now() - parseInt(lastEmailTime);
+        const fiveMinutes = 5 * 60 * 1000; // 5 minutes in milliseconds
+        
+        if (timeSinceLastEmail < fiveMinutes) {
+          const remaining = Math.ceil((fiveMinutes - timeSinceLastEmail) / 1000);
+          setRemainingTime(remaining);
+        } else {
+          setRemainingTime(0);
+        }
+      }
+    };
+
+    checkRateLimit();
+    
+    // Update remaining time every second
+    const interval = setInterval(() => {
+      if (remainingTime > 0) {
+        setRemainingTime(prev => Math.max(0, prev - 1));
+      }
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [remainingTime]);
+
+  const formatTime = (seconds: number) => {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+    return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    
+    // Check rate limit
+    const lastEmailTime = localStorage.getItem('lastEmailSent');
+    if (lastEmailTime) {
+      const timeSinceLastEmail = Date.now() - parseInt(lastEmailTime);
+      const fiveMinutes = 5 * 60 * 1000; // 5 minutes in milliseconds
+      
+      if (timeSinceLastEmail < fiveMinutes) {
+        const remainingSeconds = Math.ceil((fiveMinutes - timeSinceLastEmail) / 1000);
+        setRemainingTime(remainingSeconds);
+        setError(`Please wait ${formatTime(remainingSeconds)} before sending another message.`);
+        return;
+      }
+    }
+    
     setLoading(true);
     
     if (!name || !email || !message) {
@@ -37,6 +88,10 @@ export default function ContactPage() {
     try {
       const response = await api.post("/api/mail", { name, email, message });
       console.log(response);
+      
+      // Store timestamp of successful email send
+      localStorage.setItem('lastEmailSent', Date.now().toString());
+      
       toast.success("Message sent successfully!");
       setSubmitted(true);
     } catch (error) {
@@ -53,8 +108,8 @@ export default function ContactPage() {
       icon: Mail,
       title: "Email Us",
       description: "Send us an email anytime",
-      value: "info@clipfast.ai",
-      action: "mailto:info@clipfast.ai"
+      value: "info@weezygo.com",
+      action: "mailto:info@weezygo.com"
     },
     {
       icon: Clock,
@@ -170,12 +225,17 @@ export default function ContactPage() {
                   <Button
                     type="submit"
                     className="w-full"
-                    disabled={loading}
+                    disabled={loading || remainingTime > 0}
                   >
                     {loading ? (
                       <div className="flex items-center gap-2">
                         <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                         Sending...
+                      </div>
+                    ) : remainingTime > 0 ? (
+                      <div className="flex items-center gap-2">
+                        <Clock className="h-4 w-4" />
+                        Wait {formatTime(remainingTime)}
                       </div>
                     ) : (
                       <div className="flex items-center gap-2">
