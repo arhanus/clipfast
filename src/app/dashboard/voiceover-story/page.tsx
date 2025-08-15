@@ -227,7 +227,7 @@ const VoiceoverStory = () => {
                   <DropdownMenuItem onClick={() => setVideoType({name: "Mystery", type: "mystery"})}>Mystery</DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setVideoType({name: "Lifestyle", type: "lifestyle"})}>Lifestyle</DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setVideoType({name: "Technology", type: "technology"})}>Technology</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setVideoType({name: "Business", type: "business"})}>Business</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setVideoType({name: "Success Story", type: "success"})}>Success Story</DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setVideoType({name: "Brainrot", type: "brainrot"})}>Brainrot</DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setVideoType({name: "Custom Script", type: "custom"})}>Custom Script</DropdownMenuItem>
                 </DropdownMenuContent>
