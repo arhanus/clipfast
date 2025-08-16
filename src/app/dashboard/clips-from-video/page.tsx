@@ -126,8 +126,8 @@ export default function VideoToClip() {
       (timeRange.endTime - timeRange.startTime) / 60
     );
 
-    // Minimum 5 kredi, sonra her dakika için 1 kredi
-    return Math.max(5, durationInMinutes);
+    // Minimum 5 kredi, sonra her dakika için 1.72 kredi
+    return Math.max(5, durationInMinutes * 1.72);
   }, [timeRange]);
 
   useEffect(() => {
@@ -333,7 +333,7 @@ export default function VideoToClip() {
                 >
                   {currentStep === 2 ? (
                     <span className="flex items-center gap-4">
-                      Generate <span className='flex items-center gap-1'><Coins size={20} />{requiredCredits}</span>
+                      Generate <span className='flex items-center gap-1'><Coins size={20} />{Math.ceil(requiredCredits)}</span>
                     </span>
                   ) : (
                     "Next"

@@ -138,7 +138,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Fixed credits for AI image generation
-    const requiredCredits = 15;
+    const requiredCredits = 10;
 
     // Get token from Authorization header or cookies
     const cookieStore = await cookies();

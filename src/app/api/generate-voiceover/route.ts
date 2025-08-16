@@ -82,7 +82,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Calculate required credits based on text length
-    const requiredCredits = Math.ceil(text.length * 0.005); // 0.005 credits per character
+    const requiredCredits = Math.ceil(text.length * 0.03); // 0.03 credits per character
 
     // Get token from Authorization header or cookies
     const cookieStore = await cookies();

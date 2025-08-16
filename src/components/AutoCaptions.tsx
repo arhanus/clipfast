@@ -53,7 +53,7 @@ export default function AutoCaptions() {
   const status = useLoading((state) => state.status);
   const router = useRouter();
   const { user } = useAuth();
-  const requiredCredits = 5;
+  const requiredCredits = 10;
 
   useEffect(() => {
     setOutputVideo(null);

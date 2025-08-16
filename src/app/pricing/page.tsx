@@ -10,16 +10,18 @@ const plans = [
   {
     name: "Starter",
     monthlyPrice: 14.99,
+    originalMonthlyPrice: 29.99,
     yearlyPrice: 143.9,
+    originalYearlyPrice: 287.8,
     description: "Perfect for content creators just getting started",
     features: [
       "1,000",
-      "15 Voiceover Story Videos",
+      "18 Voiceover Story Videos",
       "50 Split Screen Videos",
-      "16h Clips from Video",
-      "200 AI Auto Captions Video",
-      "200 AI Images",
-      "4h AI Voiceover",
+      "10 Hours Clips from Video",
+      "100 AI Auto Captions Video",
+      "100 AI Images",
+      "40 Minutes AI Voiceover",
     ],
     popular: false,
     buttonText: "Get Started",
@@ -31,16 +33,18 @@ const plans = [
   {
     name: "Pro",
     monthlyPrice: 24.99,
+    originalMonthlyPrice: 49.99,
     yearlyPrice: 239.9,
+    originalYearlyPrice: 479.8,
     description: "Ideal for growing creators and small teams",
     features: [
       "2,000",
-      "30 Voiceover Story Videos",
+      "36 Voiceover Story Videos",
       "100 Split Screen Videos",
-      "33h Clips from Video",
-      "400 AI Auto Captions",
-      "400 AI Images",
-      "8h AI Voiceover",
+      "20 Hours Clips from Video",
+      "200 AI Auto Captions",
+      "200 AI Images",
+      "80 Minutes AI Voiceover",
     ],
     popular: true,
     buttonText: "Get Pro",
@@ -52,16 +56,18 @@ const plans = [
   {
     name: "Business",
     monthlyPrice: 47.99,
+    originalMonthlyPrice: 95.99,
     yearlyPrice: 460.7,
+    originalYearlyPrice: 921.4,
     description: "For professional creators and larger teams",
     features: [
       "4,000",
-      "60 Voiceover Story Videos",
+      "72 Voiceover Story Videos",
       "200 Split Screen Videos",
-      "66h Clips from Video",
-      "800 AI Auto Captions",
-      "800 AI Images",
-      "17h AI Voiceover",
+      "40 Hours Clips from Video",
+      "400 AI Auto Captions",
+      "400 AI Images",
+      "160 Minutes AI Voiceover",
     ],
     popular: false,
     buttonText: "Get Business",
@@ -77,6 +83,13 @@ const getDisplayPrice = (plan: (typeof plans)[0], interval: "monthly" | "yearly"
     return plan.monthlyPrice
   }
   return Number((plan.yearlyPrice / 12).toFixed(2))
+}
+
+const getOriginalPrice = (plan: (typeof plans)[0], interval: "monthly" | "yearly") => {
+  if (interval === "monthly") {
+    return plan.originalMonthlyPrice
+  }
+  return Number((plan.originalYearlyPrice / 12).toFixed(2))
 }
 
 const PricingPage = () => {
@@ -114,6 +127,13 @@ const PricingPage = () => {
       <div className="pt-24 pb-16 px-4 w-full max-w-7xl mx-auto">
         {/* Header Section */}
         <div className="text-center mb-16">
+          {/* Limited Time Deal Banner */}
+          <div className="inline-flex mr-4 items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-red-500 to-orange-500 text-white mb-6 animate-pulse">
+            <Sparkles className="w-4 h-4" />
+            <span className="text-sm font-bold">🔥 LIMITED TIME DEAL - 50% OFF</span>
+            <Sparkles className="w-4 h-4" />
+          </div>
+
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border mb-6">
             <Sparkles className="w-4 h-4 text-primary" />
             <span className="text-sm font-medium text-primary">Choose your plan</span>
@@ -194,8 +214,16 @@ const PricingPage = () => {
 
                   {/* Pricing */}
                   <div className="mb-8">
+                    <div className="flex items-center gap-3 mb-2">
+                      <div className="text-lg text-gray-500 line-through">
+                        ${getOriginalPrice(plan, interval)}
+                      </div>
+                      <div className="bg-red-500 text-white px-2 py-1 rounded-md text-xs font-bold">
+                        50% OFF
+                      </div>
+                    </div>
                     <div className="flex items-baseline gap-2">
-                      <span className="text-5xl font-bold">${getDisplayPrice(plan, interval)}</span>
+                      <span className="text-5xl font-bold text-green-600">${getDisplayPrice(plan, interval)}</span>
                       <span className="font-medium">/month</span>
                     </div>
                     {interval === "yearly" && (

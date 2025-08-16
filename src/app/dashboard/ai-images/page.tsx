@@ -258,7 +258,7 @@ export default function Page() {
                     Generate{" "}
                     <span className="flex items-center gap-1">
                       <Coins size={20} />
-                      15
+                      10
                     </span>
                   </span>
                 )}
