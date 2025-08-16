@@ -211,7 +211,7 @@ const Page = () => {
             </>
           ) : (
             <span className="flex items-center gap-4">
-              Generate Voiceover <span className='flex items-center gap-1'><Coins size={20} />{Math.ceil((watch("text")?.length || 0) * 0.005) || 0}</span>
+              Generate Voiceover <span className='flex items-center gap-1'><Coins size={20} />{Math.ceil((watch("text")?.length || 0) * 0.03) || 0}</span>
             </span>
           )}
         </Button>
