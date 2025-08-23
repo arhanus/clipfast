@@ -57,7 +57,6 @@ export function NavUser() {
   );
 
   if (error) {
-    console.error('User data error:', error);
     return null;
   }
 
@@ -97,8 +96,7 @@ export function NavUser() {
         return
       }
       window.location.href = response.data.url
-    } catch (error) {
-      console.error('Portal error:', error)
+    } catch {
       toast("Failed to open billing portal")
     }
   }

@@ -66,8 +66,8 @@ const PrivacyPolicy = () => {
           <p className="text-muted-foreground">
             If you have any questions about this Privacy Policy, please contact us at:
             <br />
-            <a href="mailto:info@clipfast.ai" className="text-primary hover:underline">
-              info@clipfast.ai
+            <a href="mailto:info@weezygo.com" className="text-primary hover:underline">
+              info@weezygo.com
             </a>
           </p>
         </section>
