@@ -1,5 +1,4 @@
 import api from './axios';
-import axios from 'axios';
 
 interface AuthResponse {
   success: boolean;
