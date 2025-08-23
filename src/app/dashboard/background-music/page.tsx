@@ -130,8 +130,7 @@ const VideoUpload = ({ maxGB, maxDuration = 300 }: { maxGB: number; maxDuration?
             setVideo(file)
             const url = URL.createObjectURL(file)
             setVideoUrl(url)
-        } catch (error) {
-            console.error("Error checking video duration:", error)
+        } catch {
             toast("Could not verify video duration")
         } finally {
             setIsUploading(false)
@@ -247,12 +246,8 @@ const AddBackgroundMusicPage = () => {
             setProgress(0)
             setStatus('Uploading music and processing video...')
 
-            console.log('Starting music upload...', musicFile.name)
-            console.log('Volume level:', volumeLevel)
-
             // Upload music file
             const musicUploadResult = await uploadVideo(musicFile, 'temp')
-            console.log('Music upload result:', musicUploadResult)
             
             if (!musicUploadResult || !musicUploadResult.url) {
                 throw new Error('Failed to upload music file')
@@ -262,10 +257,8 @@ const AddBackgroundMusicPage = () => {
             let processVideoUrl = null
             
             if (video) {
-                console.log('Uploading video file to GCS...', video.name)
                 setStatus('Uploading video file...')
                 const videoUploadResult = await uploadVideo(video, 'temp')
-                console.log('Video upload result:', videoUploadResult)
                 
                 if (!videoUploadResult || !videoUploadResult.url) {
                     throw new Error('Failed to upload video file')
@@ -278,13 +271,7 @@ const AddBackgroundMusicPage = () => {
                 throw new Error('Failed to get video URL')
             }
 
-            console.log('Sending to backend:', {
-                videoUrl: processVideoUrl,
-                musicUrl: musicUploadResult.url,
-                startTime,
-                endTime,
-                volumeLevel
-            })
+
 
             setStatus('Processing video with background music...')
 
@@ -298,8 +285,6 @@ const AddBackgroundMusicPage = () => {
             }, {
                 withCredentials: true
             })
-
-            console.log('Backend response:', response.data)
 
             if (response.data.success && response.data.processId) {
                 // Connect to socket for realtime updates with better configuration
@@ -317,19 +302,16 @@ const AddBackgroundMusicPage = () => {
 
                 // Listen for successful connection
                 socket.on('connect', () => {
-                    console.log('Socket connected successfully')
                     setStatus('Connected to server, processing video...')
                 })
 
                 // Listen for progress updates
                 socket.on(`progress-${response.data.processId}`, (data: { progress: number; status: string; videoUrl?: string }) => {
-                    console.log('Progress update:', data)
                     setProgress(data.progress)
                     setStatus(data.status)
                     
                     // Check if process is completed (progress 100 and has videoUrl)
                     if (data.progress === 100 && data.videoUrl) {
-                        console.log('Process completed via progress event:', data)
                         if (isCompleted) return // Prevent duplicate handling
                         isCompleted = true
                         
@@ -345,7 +327,6 @@ const AddBackgroundMusicPage = () => {
 
                 // Listen for errors
                 socket.on(`error-${response.data.processId}`, (data: { error: string }) => {
-                    console.error('Process error:', data)
                     if (isCompleted) return
                     isCompleted = true
                     
@@ -355,15 +336,13 @@ const AddBackgroundMusicPage = () => {
                 })
 
                 // Handle socket connection errors with better error handling
-                socket.on('connect_error', (error) => {
-                    console.error('Socket connection error:', error)
+                socket.on('connect_error', () => {
                     // Don't immediately fail - let it try to reconnect
                     setStatus('Connection error, trying to reconnect...')
                 })
 
                 // Handle disconnection
                 socket.on('disconnect', (reason) => {
-                    console.log('Socket disconnected:', reason)
                     if (!isCompleted) {
                         if (reason === 'io server disconnect') {
                             // Server disconnected, try to reconnect
@@ -374,8 +353,7 @@ const AddBackgroundMusicPage = () => {
                 })
 
                 // Handle reconnection
-                socket.on('reconnect', (attemptNumber) => {
-                    console.log('Socket reconnected after', attemptNumber, 'attempts')
+                socket.on('reconnect', () => {
                     setStatus('Reconnected to server, continuing process...')
                 })
 
@@ -400,7 +378,6 @@ const AddBackgroundMusicPage = () => {
                 // Set a fallback timeout in case socket events fail
                 const fallbackTimeout = setTimeout(() => {
                     if (!isCompleted) {
-                        console.log('Fallback timeout triggered')
                         isCompleted = true
                         socket.disconnect()
                         toast.error('Processing is taking longer than expected. Please check your videos page later.')
@@ -433,7 +410,6 @@ const AddBackgroundMusicPage = () => {
             }
 
         } catch (error) {
-            console.error('Error adding background music:', error)
             toast.error(`An error occurred while adding background music: ${error instanceof Error ? error.message : 'Unknown error'}`)
             setLoading(false)
         }

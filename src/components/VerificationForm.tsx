@@ -57,7 +57,6 @@ export function VerificationForm({
       
       // Eğer doğrulama gerektirmiyorsa, başarılı giriş yapılmış demektir
       if (!response.requiresVerification && response.user) {
-        console.log("Email verified! Auto-login successful");
         setUser(response.user);
         
         // Interval'i temizle
@@ -68,9 +67,8 @@ export function VerificationForm({
         // Dashboard'a yönlendir
         window.location.href = "/dashboard";
       }
-    } catch (error) {
+    } catch {
       // Sessizce devam et, kullanıcıyı rahatsız etme
-      console.log("Auto-verification check failed:", error);
     } finally {
       setIsCheckingVerification(false);
     }

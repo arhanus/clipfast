@@ -120,11 +120,9 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
       });
 
       socket.on('connect', () => {
-        console.log('Socket connected:', socket.id);
       });
       
-      socket.on('connect_error', (error) => {
-        console.error('Socket connection error:', error);
+      socket.on('connect_error', () => {
       });
 
       const response = await api.post(`${process.env.NEXT_PUBLIC_API_URL}/api/split-screen`, {
@@ -135,17 +133,13 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
         withCredentials: true
       });
 
-      console.log("API response:", response.data);
       const { processId } = response.data;
       
       if (!processId) {
         throw new Error("No process ID returned from API");
       }
 
-      console.log("Listening for progress events on:", `progress-${processId}`);
-
       socket.on(`progress-${processId}`, (data) => {
-        console.log(`Received progress for ${processId}:`, data);
         
         if (data && typeof data.progress === 'number') {
           setProgress(data.progress);
@@ -156,7 +150,6 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
         }
         
         if (data.progress === 100 && data.videoUrl) {
-          console.log("Process completed, video URL:", data.videoUrl);
           setOutputVideo(data.videoUrl);
           setLoading(false);
           nextStep();
@@ -172,7 +165,6 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
       
       // API yanıtında videoUrl varsa (senkron işlem durumunda)
       if (response.data.videoUrl) {
-        console.log("Video URL from API response:", response.data.videoUrl);
         setOutputVideo(response.data.videoUrl);
         setLoading(false);
         nextStep();

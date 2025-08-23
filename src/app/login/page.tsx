@@ -27,22 +27,17 @@ export default function Login() {
       setIsLoading(true);
       const response = await loginUser(email, password);
       
-      console.log("Login response:", response); // Debug için
-      
       // Verification kontrolü
       if (response.requiresVerification) {
-        console.log("Verification required, showing verification form");
         setPendingEmail(email);
         setPendingPassword(password); // Şifreyi sakla
         setShowVerification(true);
         return;
       }
       
-      console.log("Login successful, redirecting to dashboard");
       setUser(response.user);
       window.location.href = "/dashboard";
     } catch (error) {
-      console.error("Login error:", error);
       setError(getReadableErrorMessage(error as AuthError));
     } finally {
       setIsLoading(false);
@@ -54,22 +49,16 @@ export default function Login() {
       setIsLoading(true);
       const response = await registerUser(email, password, name);
       
-      console.log("Register response:", response); // Debug için
-      
-      // Verification kontrolü
       if (response.requiresVerification) {
-        console.log("Verification required, showing verification form");
         setPendingEmail(email);
         setPendingPassword(password); // Şifreyi sakla
         setShowVerification(true);
         return;
       }
       
-      console.log("Registration successful, redirecting to dashboard");
       setUser(response.user);
       window.location.href = "/dashboard";
     } catch (error) {
-      console.error("Register error:", error);
       setError(getReadableErrorMessage(error as AuthError));
     } finally {
       setIsLoading(false);

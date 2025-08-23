@@ -65,10 +65,9 @@ export default function Page() {
             if (response.ok) {
               validUrls.push(url);
             } else {
-              console.log(`Image not accessible: ${url} (Status: ${response.status})`);
             }
-          } catch (error) {
-            console.log(`Image not accessible: ${url} (Error: ${error})`);
+          } catch{
+
           }
         }
 
@@ -80,13 +79,9 @@ export default function Page() {
   }, [userImages]);
 
   const onSubmit = async (data: FormValues) => {
-    console.log("Form submitted with data:", data);
     if (!data.prompt.trim()) {
-      console.log("Empty prompt, returning");
       return;
     }
-
-    console.log("Starting image generation process...");
 
     setIsGenerating(true);
     // Add a placeholder for the new image
@@ -112,7 +107,6 @@ export default function Page() {
 
       // Get token from localStorage for Authorization header
       const token = localStorage.getItem('token');
-      console.log('Frontend token:', token?.substring(0, 50) + '...');
       
       const headers: HeadersInit = {
         'Content-Type': 'application/json',
@@ -120,9 +114,7 @@ export default function Page() {
       
       if (token) {
         headers['Authorization'] = `Bearer ${token}`;
-        console.log('Authorization header set with token');
       } else {
-        console.log('No token found in localStorage');
       }
 
       const response = await fetch('/api/generate-image', {

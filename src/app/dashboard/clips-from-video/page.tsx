@@ -43,9 +43,7 @@ const STEPS: Step[] = [
 ];
 
 const getYoutubeVideoDuration = async (url: string): Promise<number> => {
-  try {
-    console.log('Getting YouTube duration for URL:', url);
-    
+  try {    
     // URL'den video ID'sini çıkar
     const extractVideoId = (url: string): string | null => {
       const patterns = [
@@ -64,29 +62,21 @@ const getYoutubeVideoDuration = async (url: string): Promise<number> => {
     };
 
     const videoId = extractVideoId(url);
-    console.log('Extracted video ID:', videoId);
     
     if (!videoId) {
-      console.log('Could not extract video ID from URL');
       return 0;
     }
 
-    // Backend API'yi kullanarak duration al
     const response = await fetch(`/api/youtube-duration?videoId=${videoId}`);
-    console.log('YouTube duration API response status:', response.status);
     
     if (!response.ok) {
-      const errorData = await response.json();
-      console.error('YouTube duration API error:', errorData);
       return 0;
     }
 
     const data = await response.json();
-    console.log('YouTube duration API response:', data);
     
     return data.duration || 0;
-  } catch (error) {
-    console.error('Error getting YouTube video duration:', error);
+  } catch {
     return 0;
   }
 }
@@ -139,14 +129,11 @@ export default function VideoToClip() {
 
 
   useEffect(() => {
-    console.log('YouTube URL effect triggered:', youtubeVideoUrl);
     if (youtubeVideoUrl) {
       getYoutubeVideoDuration(youtubeVideoUrl).then((duration) => {
-        console.log('Setting video duration from YouTube:', duration);
         setVideoDuration(duration);
       });
     } else {
-      console.log('No YouTube URL, resetting duration');
       setVideoDuration(0);
     }
   }, [youtubeVideoUrl]);
@@ -196,14 +183,13 @@ export default function VideoToClip() {
         totalDuration: videoDuration,
         timeRange: useVideo.getState().videoDuration
       };
-      console.log("videoDurationData", videoDurationData);
+      
       const socket = io(process.env.NEXT_PUBLIC_API_URL, {
         withCredentials: true,
         transports: ['websocket', 'polling']
       });
         
-        socket.on('connect_error', (error) => {
-          console.error('Socket connection error:', error);
+        socket.on('connect_error', () => {
         });
       // Önce video analizi yap ve sahne değişimlerini al
       const response = await api.post(
@@ -247,7 +233,6 @@ export default function VideoToClip() {
       
       return response.data.clips;
     } catch (error) {
-      console.error("Upload error:", error);
       toast("An error occurred while processing your video.");
       throw error;
     }

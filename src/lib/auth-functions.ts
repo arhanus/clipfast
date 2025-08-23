@@ -19,61 +19,49 @@ interface AuthResponse {
 export const tokenStorage = {
   getToken: (): string | null => {
     if (typeof window === 'undefined') {
-      console.log('getToken: Window is undefined (server-side)');
       return null;
     }
     
     // Önce localStorage'dan kontrol et
     const token = localStorage.getItem('token');
-    console.log('getToken: localStorage token:', token);
     
     if (token) return token;
     
     // Sonra cookie'den kontrol et
     const cookies = document.cookie.split(';');
-    console.log('getToken: Checking cookies:', cookies);
     
     for (let i = 0; i < cookies.length; i++) {
       const cookie = cookies[i].trim();
       if (cookie.startsWith('token=')) {
         const cookieToken = cookie.substring('token='.length);
-        console.log('getToken: Found token in cookies:', cookieToken);
         return cookieToken;
       }
     }
-    console.log('getToken: No token found');
     return null;
   },
   
   setToken: (token: string): void => {
     if (typeof window === 'undefined') {
-      console.log('setToken: Window is undefined (server-side)');
       return;
     }
     
-    console.log('setToken: Setting token:', token);
     
     try {
       // Token'ı localStorage'a kaydet
       localStorage.setItem('token', token);
-      console.log('setToken: Token set in localStorage');
       
       // Token'ı cookie'ye kaydet
       document.cookie = `token=${token}; path=/; max-age=2592000; SameSite=Lax`; // 30 gün
-      console.log('setToken: Token set in cookie');
-    } catch (error) {
-      console.error('setToken: Error setting token:', error);
-      throw error;
+    } catch {
+      throw new Error('Failed to set token');
     }
   },
   
   removeToken: (): void => {
     if (typeof window === 'undefined') {
-      console.log('removeToken: Window is undefined (server-side)');
       return;
     }
     
-    console.log('removeToken: Removing token');
     localStorage.removeItem('token');
     document.cookie = 'token=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT';
   }
@@ -81,9 +69,6 @@ export const tokenStorage = {
 
 export async function loginUser(email: string, password: string): Promise<AuthResponse> {
   try {
-    console.log("🔐 Starting login process...");
-    console.log("📧 Email:", email);
-    console.log("🌐 API URL:", `${process.env.NEXT_PUBLIC_API_URL}/api/login`);
     
     const { data } = await api.post(`/api/login`, 
       { email, password },
@@ -95,31 +80,22 @@ export async function loginUser(email: string, password: string): Promise<AuthRe
       }
     );
     
-    console.log("✅ Raw response from backend:", data);
-    
     if (!data.success) {
       throw new Error(data.error || 'Login failed');
     }
 
     // Eğer email doğrulanmamışsa ve doğrulama gerekiyorsa
     if (data.requiresVerification) {
-      console.log("⚠️ Verification required!");
       return data;
     }
 
     // Email doğrulanmışsa token'ı kaydet ve devam et
     if (data.token) {
-      console.log("🔑 Token received, saving...");
       tokenStorage.setToken(data.token);
     }
     
-    console.log("🎉 Login successful!");
     return data;
-  } catch (error) {
-    console.error("❌ Login error:", error);
-    if (axios.isAxiosError(error) && error.response && error.response.data && error.response.data.error) {
-      throw new Error(error.response.data.error);
-    }
+  } catch {
     throw new Error('Login failed');
   }
 }
@@ -151,10 +127,7 @@ export async function registerUser(email: string, password: string, name: string
     }
 
     return data;
-  } catch (error) {
-    if (axios.isAxiosError(error) && error.response && error.response.data && error.response.data.error) {
-      throw new Error(error.response.data.error);
-    }
+  } catch {
     throw new Error('Registration failed');
   }
 }
@@ -181,10 +154,7 @@ export async function verifyEmail(email: string, code: string): Promise<AuthResp
     }
 
     return data;
-  } catch (error) {
-    if (axios.isAxiosError(error) && error.response && error.response.data && error.response.data.error) {
-      throw new Error(error.response.data.error);
-    }
+  } catch {
     throw new Error('Verification failed');
   }
 }
@@ -206,10 +176,7 @@ export async function resendVerificationCode(email: string): Promise<{ success: 
     }
 
     return data;
-  } catch (error) {
-    if (axios.isAxiosError(error) && error.response && error.response.data && error.response.data.error) {
-      throw new Error(error.response.data.error);
-    }
+  } catch {
     throw new Error('Failed to resend verification email');
   }
 }
@@ -233,9 +200,8 @@ export async function logoutUser() {
     tokenStorage.removeToken();
     
     return data;
-  } catch (error) {
-    console.error('Logout error:', error);
-    throw error;
+  } catch {
+    throw new Error('Logout failed');
   }
 }
 
@@ -257,8 +223,7 @@ export async function getUser() {
       credits: data.user.credits,
       plan: data.user.plan
     };
-  } catch (error) {
-    console.error('Get user error:', error);
-    throw error;
+  } catch {
+    throw new Error('Failed to get user');
   }
 }

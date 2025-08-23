@@ -91,7 +91,6 @@ export function NavUser() {
       const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/payments/create-portal-session`, {}, {
         withCredentials: true
       })
-      console.log('Portal response:', response.data)
 
       if (!response.data.success) {
         toast(response.data.error || "Failed to open billing portal")

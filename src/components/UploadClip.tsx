@@ -40,53 +40,36 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
       return;
     }
 
-    console.log('Import attempt with URL:', data.url);
-
     if(!validateVideoUrl(data.url)){
-      console.log('URL validation failed');
       return;
     }
 
     // YouTube video süresini kontrol et
     try {
       const videoId = extractYouTubeVideoId(data.url);
-      console.log('Extracted video ID:', videoId);
       
       if (!videoId) {
-        console.log('Could not extract video ID from URL:', data.url);
         toast("Could not extract video ID from URL");
         return;
       }
 
-      console.log('Fetching duration for video ID:', videoId);
       const duration = await getYouTubeVideoDuration(videoId);
-      console.log('Received duration:', duration, 'seconds');
-      console.log('Max duration allowed:', maxDuration, 'seconds');
-      console.log('Current pathname:', pathname);
       
       if (duration > maxDuration && (pathname === "/dashboard/split-screen" || pathname === "/dashboard/ai-auto-captions")) {
-        console.log('Duration exceeds limit:', duration, '>', maxDuration);
         toast(`Video duration must be less than ${maxDuration / 60} minutes`);
         return;
       }
 
       // Clips from video sayfasında minimum süre kontrolü (5 dakika = 300 saniye)
       if (pathname === "/dashboard/clips-from-video" && duration < 300) {
-        console.log('Duration too short for clips from video:', duration, '< 300 seconds');
         toast("Video duration must be at least 5 minutes for clips generation");
         return;
       }
       
-      console.log('Setting YouTube video URL:', data.url);
       setYoutubeVideoUrl(data.url);
       setShowCheck(true);
       setTimeout(() => setShowCheck(false), 2000);
-    } catch (error) {
-      console.error("Error checking YouTube video duration:", error);
-      console.error("Error details:", {
-        name: error instanceof Error ? error.name : 'Unknown',
-        message: error instanceof Error ? error.message : 'Unknown error'
-      });
+    } catch {
       toast("Could not verify video duration");
     }
   }
@@ -113,23 +96,17 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
   // YouTube API ile video süresini al
   const getYouTubeVideoDuration = async (videoId: string): Promise<number> => {
     try {
-      console.log('Making API request to /api/youtube-duration with videoId:', videoId);
       const response = await fetch(`/api/youtube-duration?videoId=${videoId}`);
-      console.log('API response status:', response.status);
-      console.log('API response ok:', response.ok);
       
       if (!response.ok) {
         const errorData = await response.json();
-        console.log('API error response:', errorData);
         throw new Error(errorData.error || 'Failed to fetch video duration');
       }
       
       const data = await response.json();
-      console.log('API success response:', data);
       return data.duration;
-    } catch (error) {
-      console.error("Error fetching YouTube video duration:", error);
-      throw error;
+    } catch {
+      throw new Error('Failed to fetch video duration');
     }
   };
 
@@ -142,7 +119,6 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
       setIsUploading(false);
       return;
     }
-    console.log("file", file);
     // Her yeni yükleme denemesinde mevcut videoyu temizle
     clearVideo();
     if (inputRef.current) inputRef.current.value = "";
@@ -176,7 +152,6 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
           if (!hasResolved) {
             hasResolved = true;
             const duration = videoElement.duration;
-            console.log("Video duration:", duration);
             cleanup();
             resolve(duration);
           }
@@ -202,8 +177,6 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
       });
 
       // Süre kontrolü
-
-      console.log("Max duration:", maxDuration, "Current duration:", duration);
 
       if (
         !Number.isFinite(duration) ||
@@ -233,8 +206,7 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
       setVideo(file);
       const url = URL.createObjectURL(file);
       setVideoUrl(url);
-    } catch (error) {
-      console.error("Error checking video duration:", error);
+    } catch {
       toast("Could not verify video duration");
     } finally {
       setIsUploading(false);

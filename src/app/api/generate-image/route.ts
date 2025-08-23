@@ -25,17 +25,8 @@ interface DecodedToken {
 
 async function verifyToken(token: string): Promise<DecodedToken> {
   try {
-    console.log('Attempting to verify token:', token.substring(0, 50) + '...');
-    console.log('JWT_SECRET exists:', !!process.env.JWT_SECRET);
-    console.log('JWT_SECRET length:', process.env.JWT_SECRET?.length);
-
     // JWT ile token'ı verify et
     const decoded = jwt.verify(token, process.env.JWT_SECRET!) as DecodedToken;
-    console.log('Token successfully decoded:', {
-      uid: decoded.uid,
-      email: decoded.email,
-      // Diğer hassas bilgileri loglamıyoruz
-    });
     
     // Firebase'den kullanıcı bilgilerini çek
     const userDoc = await admin.firestore()
@@ -115,9 +106,6 @@ async function generateImage(prompt: string, openai: OpenAI): Promise<string> {
         throw new Error('Failed to modify prompt');
       }
 
-      console.log('Original prompt:', prompt);
-      console.log('Modified prompt:', modifiedPrompt);
-
       // Try again with the modified prompt
       return await generateImage(modifiedPrompt, openai);
     }
@@ -148,11 +136,9 @@ export async function POST(request: NextRequest) {
     // First check Authorization header
     if (authHeader && authHeader.startsWith('Bearer ')) {
       token = authHeader.substring(7);
-      console.log('Token from Authorization header found');
     } else {
       // Fallback to cookie
       token = cookieStore.get('token')?.value || null;
-      console.log('Token from cookie:', token ? 'Token exists' : 'No token found');
     }
 
     if (!token) {
@@ -161,7 +147,6 @@ export async function POST(request: NextRequest) {
 
     // Verify token and get user data
     const user = await verifyToken(token);
-    console.log('User verified:', { uid: user.uid, credits: user.credits });
 
     // Check if user has enough credits
     if (user.credits < requiredCredits) {
@@ -192,8 +177,6 @@ export async function POST(request: NextRequest) {
     });
 
   } catch (error: Error | unknown) {
-    console.error('Error generating image:', error);
-    
     if (error instanceof Error) {
       if (error.message === 'Invalid token') {
         return NextResponse.json({ error: 'Authentication failed' }, { status: 401 });

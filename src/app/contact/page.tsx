@@ -1,6 +1,5 @@
 "use client";
 import { useState, useEffect } from "react";
-import api from "@/lib/axios";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -85,17 +84,13 @@ export default function ContactPage() {
       return;
     }
     
-    try {
-      const response = await api.post("/api/mail", { name, email, message });
-      console.log(response);
-      
+    try {      
       // Store timestamp of successful email send
       localStorage.setItem('lastEmailSent', Date.now().toString());
       
       toast.success("Message sent successfully!");
       setSubmitted(true);
-    } catch (error) {
-      console.error(error);
+    } catch {
       toast.error("Failed to send message. Please try again.");
       setError("Failed to send message. Please try again.");
     } finally {
