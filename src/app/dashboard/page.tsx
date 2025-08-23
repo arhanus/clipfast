@@ -106,7 +106,7 @@ function FeaturesCarousel() {
       return Math.min(maxStartIndex, prev + 1)
     })
   }
-
+//
   return (
     <div className="relative mb-8">
       {/* Navigation Arrows */}
