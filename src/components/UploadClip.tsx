@@ -69,6 +69,13 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
         toast(`Video duration must be less than ${maxDuration / 60} minutes`);
         return;
       }
+
+      // Clips from video sayfasında minimum süre kontrolü (5 dakika = 300 saniye)
+      if (pathname === "/dashboard/clips-from-video" && duration < 300) {
+        console.log('Duration too short for clips from video:', duration, '< 300 seconds');
+        toast("Video duration must be at least 5 minutes for clips generation");
+        return;
+      }
       
       console.log('Setting YouTube video URL:', data.url);
       setYoutubeVideoUrl(data.url);
@@ -210,6 +217,15 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
         toast(`Video duration must be less than ${
             maxDuration / 60
           } minutes`);
+        return;
+      }
+
+      // Clips from video sayfasında minimum süre kontrolü (5 dakika = 300 saniye)
+      if (pathname === "/dashboard/clips-from-video" && duration < 300) {
+        cleanup();
+        clearVideo();
+        if (inputRef.current) inputRef.current.value = "";
+        toast("Video duration must be at least 5 minutes for clips generation");
         return;
       }
 

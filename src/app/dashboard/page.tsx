@@ -153,7 +153,7 @@ function FeaturesCarousel() {
                   className="flex flex-col gap-2 transition-colors group"
                 >
                   <div className="flex items-center justify-center bg-sidebar aspect-square border group-hover:bg-zinc-100 dark:group-hover:bg-sidebar/80 duration-150 p-4 rounded-xl w-full">
-                    <span className="text-primary">{feature.icon}</span>
+                    <span className="text-primary transition-transform duration-150 group-hover:scale-110">{feature.icon}</span>
                   </div>
                   <h3 className="mx-auto text-xs text-center leading-tight">{feature.title}</h3>
                 </Link>

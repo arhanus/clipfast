@@ -30,13 +30,23 @@ const VideoTimeRange = ({ videoDuration }: VideoTimeRangeProps) => {
   useEffect(() => {
     if (videoDuration && videoDuration > 0) {
       // Video değiştiğinde veya yeni yüklendiğinde tekrar ayarla
-      const newEnd = videoDuration > maxDuration ? (maxDuration / videoDuration) * 100 : 100;
+      const minDuration = 300; // 5 dakika minimum
+      let newEnd = videoDuration > maxDuration ? (maxDuration / videoDuration) * 100 : 100;
+      
+      // Eğer video çok kısaysa ve minimum süreyi karşılamıyorsa, tüm videoyu seç
+      if (videoDuration < minDuration) {
+        newEnd = 100;
+      } else {
+        // Minimum 5 dakika seçili olsun
+        const minEndValue = (minDuration / videoDuration) * 100;
+        newEnd = Math.max(newEnd, minEndValue);
+      }
       
       setTimeRange([0, newEnd]);
       
       // Store'a başlangıç değerlerini kaydet
       const startTime = 0;
-      const endTime = videoDuration > maxDuration ? maxDuration : videoDuration;
+      const endTime = Math.min(videoDuration > maxDuration ? maxDuration : videoDuration, videoDuration);
       
       setVideoDuration(startTime, endTime);
     }
@@ -47,11 +57,11 @@ const VideoTimeRange = ({ videoDuration }: VideoTimeRangeProps) => {
     let selectedDuration = ((values[1] - values[0]) / 100) * videoDuration;
 
 
-    // Eğer seçilen süre 10 saniyeden azsa, değeri ayarla
-    if (selectedDuration < 10) {
-      const newEndValue = values[0] + (10 / videoDuration * 100);
+    // Eğer seçilen süre 5 dakikadan (300 saniye) azsa, değeri ayarla
+    if (selectedDuration < 300) {
+      const newEndValue = values[0] + (300 / videoDuration * 100);
       values[1] = Math.min(newEndValue, 100);
-      values[0] = Math.max(values[1] - (10 / videoDuration * 100), 0);
+      values[0] = Math.max(values[1] - (300 / videoDuration * 100), 0);
       selectedDuration = ((values[1] - values[0]) / 100) * videoDuration;
     }
 
@@ -80,14 +90,14 @@ const VideoTimeRange = ({ videoDuration }: VideoTimeRangeProps) => {
         value={timeRange}
         onValueChange={handleRangeChange}
         max={100}
-        step={1}
+        step={100 / videoDuration}
         label={(value = 0) => formatTime((value / 100) * videoDuration)}
       />
       <p className="text-sm text-zinc-500 text-center mt-4">
         Video will be processed from {formatTime((timeRange[0] / 100) * videoDuration)} to {formatTime((timeRange[1] / 100) * videoDuration)}
       </p>
       <p className="text-xs text-zinc-400 text-center mt-2">
-        Total video duration: {formatTime(videoDuration)} • Max selection: {formatTime(maxDuration)}
+        Total video duration: {formatTime(videoDuration)} • Min selection: {formatTime(300)} • Max selection: {formatTime(maxDuration)}
       </p>
     </div>
   );
