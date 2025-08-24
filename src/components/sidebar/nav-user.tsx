@@ -35,19 +35,13 @@ import { ModeToggle } from "../ToggleTheme"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useAuth } from "@/lib/store";
 import { toast } from "sonner"
-import axios from "axios"
+import api from "@/lib/axios"
 export function NavUser() {
   const { setUser } = useAuth();
   const { isMobile } = useSidebar()
   const router = useRouter()
-  const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
   const { data, error, isLoading } = useSWR('/api/get-user', () =>
-    axios.get(`${process.env.NEXT_PUBLIC_API_URL}/api/get-user`, {
-      withCredentials: true,
-      headers: {
-        'Authorization': token ? `Bearer ${token}` : '',
-      },
-    }).then((res) => {
+    api.get(`/api/get-user`,).then((res) => {
       if (res.status !== 200) {
         router.push('/login');
       }
@@ -87,9 +81,7 @@ export function NavUser() {
   const handleBillingClick = async (e: React.MouseEvent) => {
     e.preventDefault()
     try {
-      const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/payments/create-portal-session`, {}, {
-        withCredentials: true
-      })
+      const response = await api.post(`/api/payments/create-portal-session`)
 
       if (!response.data.success) {
         toast(response.data.error || "Failed to open billing portal")
