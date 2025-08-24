@@ -75,7 +75,7 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
     }
 
     // Credit kontrolü - Split Screen için 20 kredi gerekli
-    if (!user || user.credits < 20) {
+    if (!user || user.credits < 25) {
       toast.error("Insufficient credits! You can upgrade your plan from the pricing page.");
       return;
     }
@@ -235,7 +235,7 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
                   </span>
                 ) : (
                   <span className="flex items-center gap-4">
-                    Generate <span className='flex items-center gap-1'><Coins size={20} />20</span>
+                    Generate <span className='flex items-center gap-1'><Coins size={20} />25</span>
                   </span>
                 )}
               </Button>

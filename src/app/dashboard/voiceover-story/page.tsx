@@ -94,8 +94,8 @@ const VoiceoverStory = () => {
     }
     
     if (currentStep === 3) {
-      // Credit kontrolü - Voiceover Story için 55 kredi gerekli
-      if (!user || user.credits < 55) {
+      // Credit kontrolü - Voiceover Story için 70 kredi gerekli
+      if (!user || user.credits < 70) {
         toast.error("Insufficient credits! You can upgrade your plan from the pricing page.");
         return;
       }
@@ -290,7 +290,7 @@ const VoiceoverStory = () => {
               >
                 {currentStep === 3 ? (
                   <span className="flex items-center gap-4">
-                    Generate <span className='flex items-center gap-1'><Coins size={20} />55</span>
+                    Generate <span className='flex items-center gap-1'><Coins size={20} />70</span>
                   </span>
                 ) : "Next"}
               </Button>
