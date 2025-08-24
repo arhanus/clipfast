@@ -186,7 +186,7 @@ export default function Home() {
 
       {/* Videos Generated With ClipFast.AI */}
       <section className="w-full py-16">
-        <div className="max-w-6xl mx-auto px-6">
+        <div className=" mx-auto px-6">
           <h2 className="text-3xl sm:text-4xl font-bold text-center mb-8">Videos Generated With ClipFast.AI</h2>
           <div className="overflow-hidden mb-16">
             <div className="flex animate-scroll hover:pause-animation">
