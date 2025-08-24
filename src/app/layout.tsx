@@ -8,6 +8,7 @@ import { SWRConfig } from 'swr';
 import { siteConfig } from '@/lib/metadata'
 import { Toaster } from "sonner";
 import JsonLd from "@/components/JsonLd";
+import Script from "next/script";
 
 const fetcher = async (url: string) => {
   'use server';
@@ -71,6 +72,18 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+      <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-5JTGTWMW6K"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-5JTGTWMW6K');
+          `}
+        </Script>
         {/* Preconnect to external domains for performance */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
