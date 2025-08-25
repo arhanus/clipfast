@@ -121,8 +121,8 @@ export default function Home() {
                     
                     {/* Bottom Caption Area */}
                     <div className="absolute bottom-6 left-4 right-16">
-                      <div className="text-white text-sm font-semibold mb-1">@thiscanbeyou</div>
-                      <div className="text-white/80 text-xs">Amazing AI-generated content! 🚀 #AI #Viral</div>
+                      <div className="text-white text-sm font-semibold mb-1">@clipfastai</div>
+                      <div className="text-white/80 text-xs">Viral AI-generated content! 🚀 #AI #Viral</div>
                     </div>
                   </div>
                 </div>
