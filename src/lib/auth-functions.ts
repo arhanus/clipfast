@@ -1,3 +1,4 @@
+import { AxiosError } from 'axios';
 import api from './axios';
 
 interface AuthResponse {
@@ -84,8 +85,8 @@ export async function loginUser(email: string, password: string): Promise<AuthRe
     }
 
     // Eğer email doğrulanmamışsa ve doğrulama gerekiyorsa
-    if (data.requiresVerification) {
-      return data;
+    if (data.requiresVerification || (data.user && !data.user.isVerified)) {
+      return { ...data, requiresVerification: true };
     }
 
     // Email doğrulanmışsa token'ı kaydet ve devam et
@@ -94,7 +95,13 @@ export async function loginUser(email: string, password: string): Promise<AuthRe
     }
     
     return data;
-  } catch {
+  } catch (error) {
+    if (error instanceof AxiosError && error.response?.data?.error) {
+      throw new Error(error.response.data.error);
+    }
+    if (error instanceof Error) {
+      throw new Error(error.message);
+    }
     throw new Error('Login failed');
   }
 }
@@ -126,7 +133,16 @@ export async function registerUser(email: string, password: string, name: string
     }
 
     return data;
-  } catch {
+  } catch (error) {
+     // ✅ Backend'den gelen hatayı kontrol et
+     if (error instanceof AxiosError && error.response?.data?.error) {
+      throw new Error(error.response.data.error);
+    }
+    
+    // ✅ Axios hata mesajını kontrol et
+    if (error instanceof Error) {
+      throw new Error(error.message);
+    }
     throw new Error('Registration failed');
   }
 }

@@ -116,7 +116,6 @@ export const ChangePassword = () => {
       const verifyResponse = await api.post(
         `${process.env.NEXT_PUBLIC_API_URL}/api/user/verify-password`,
         { currentPassword },
-        { withCredentials: true }
       )
 
       if (verifyResponse.status === 200) {
@@ -126,8 +125,7 @@ export const ChangePassword = () => {
           {
             currentPassword,
             newPassword
-          },
-          { withCredentials: true }
+          }
         )
 
         toast("Your password has been updated successfully.")

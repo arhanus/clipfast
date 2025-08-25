@@ -27,10 +27,11 @@ export default function Login() {
       setIsLoading(true);
       const response = await loginUser(email, password);
       
-      // Verification kontrolü
-      if (response.requiresVerification) {
+      // Verification kontrolü - email doğrulanmamışsa verification form göster
+      if (response.requiresVerification || (response.user && !response.user.isVerified)) {
         setPendingEmail(email);
-        setPendingPassword(password); // Şifreyi sakla
+        setPendingPassword(password);
+        setError("");
         setShowVerification(true);
         return;
       }

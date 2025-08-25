@@ -23,7 +23,12 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      // Token expired veya geçersiz
+      // verify-password endpoint'i için redirect yapma
+      if (error.config?.url?.includes('verify-password')) {
+        return Promise.reject(error);
+      }
+      
+      // Diğer 401'ler için login'e yönlendir
       localStorage.removeItem('token');
       window.location.href = '/login';
     }

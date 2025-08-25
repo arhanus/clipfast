@@ -44,6 +44,20 @@ const nextConfig = {
           },
         ],
       },
+      {
+        // CDN dosyaları için CORS header'ları
+        source: '/api/proxy-video/:path*',
+        headers: [
+          {
+            key: 'Access-Control-Allow-Origin',
+            value: '*'
+          },
+          {
+            key: 'Access-Control-Allow-Methods',
+            value: 'GET, HEAD, OPTIONS'
+          }
+        ]
+      }
     ];
   },
   experimental: {
