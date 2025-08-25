@@ -83,7 +83,20 @@ const TermsOfService = () => {
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold mb-4">8. Contact Us</h2>
+          <h2 className="text-2xl font-semibold mb-4">8. Security and reCAPTCHA</h2>
+          <p className="text-muted-foreground">
+            Our service uses Google reCAPTCHA Enterprise to protect against spam, abuse, and automated attacks. By using our service, you acknowledge that:
+          </p>
+          <ul className="list-disc pl-6 mt-2 space-y-2 text-muted-foreground">
+            <li>Google reCAPTCHA Enterprise may collect information about your device and interactions</li>
+            <li>This information is subject to Google&apos;s Privacy Policy and Terms of Service</li>
+            <li>reCAPTCHA is used to verify that you are a human user and not a bot</li>
+            <li>The reCAPTCHA service helps us maintain the security and integrity of our platform</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 className="text-2xl font-semibold mb-4">9. Contact Us</h2>
           <p className="text-muted-foreground">
             If you have any questions about these Terms, please contact us at:
             <br />

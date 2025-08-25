@@ -62,7 +62,31 @@ const PrivacyPolicy = () => {
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold mb-4">6. Contact Us</h2>
+          <h2 className="text-2xl font-semibold mb-4">6. Google reCAPTCHA Enterprise</h2>
+          <p className="text-muted-foreground">
+            We use Google reCAPTCHA Enterprise to protect our service from spam and abuse. reCAPTCHA may collect the following information:
+          </p>
+          <ul className="list-disc pl-6 mt-2 space-y-2 text-muted-foreground">
+            <li>IP address and browser information</li>
+            <li>Mouse movements and keyboard patterns</li>
+            <li>Screen resolution and browser plugins</li>
+            <li>Cookies and similar tracking technologies</li>
+          </ul>
+          <p className="text-muted-foreground mt-4">
+            This information is processed by Google according to their{" "}
+            <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+              Privacy Policy
+            </a>{" "}
+            and{" "}
+            <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+              Terms of Service
+            </a>
+            . The reCAPTCHA service is essential for maintaining the security of our platform.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-2xl font-semibold mb-4">7. Contact Us</h2>
           <p className="text-muted-foreground">
             If you have any questions about this Privacy Policy, please contact us at:
             <br />
@@ -73,7 +97,7 @@ const PrivacyPolicy = () => {
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold mb-4">7. Changes to This Policy</h2>
+          <h2 className="text-2xl font-semibold mb-4">8. Changes to This Policy</h2>
           <p className="text-muted-foreground">
             We may update this Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page and updating the &quot;Last Updated&quot; date.
           </p>
