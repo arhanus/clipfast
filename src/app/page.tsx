@@ -1,6 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, Scissors, Star, Quote, Speech, LetterText, SplitSquareVertical, ImageIcon, BookOpen } from "lucide-react"
+import { ArrowRight, Scissors, Quote, Speech, LetterText, SplitSquareVertical, ImageIcon, BookOpen } from "lucide-react"
 import { Metadata } from 'next'
 import { Button } from "@/components/ui/button"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
