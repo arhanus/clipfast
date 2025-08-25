@@ -28,6 +28,7 @@ export function VerificationForm({
   error,
   isLoading,
 }: VerificationFormProps) {
+  const [sendCount, setSendCount] = useState(0);
   const [isResending, setIsResending] = useState(false);
   const [isCheckingVerification, setIsCheckingVerification] = useState(false);
   const [autoCheckInterval, setAutoCheckInterval] = useState<NodeJS.Timeout | null>(null);
@@ -78,6 +79,7 @@ export function VerificationForm({
     setIsResending(true);
     await onResend(); // onResend fonksiyonunu çağır
     setIsResending(false);
+    setSendCount(sendCount + 1);
   };
 
   return (
@@ -128,7 +130,7 @@ export function VerificationForm({
             type="button"
             variant="outline"
             onClick={handleResend}
-            disabled={isLoading || isResending}
+            disabled={isLoading || isResending || sendCount >= 2}
             className="w-full"
           >
             {isResending ? (
@@ -137,7 +139,7 @@ export function VerificationForm({
                 Sending...
               </>
             ) : (
-              "Resend Verification Email"
+              "Re-send Verification Email"
             )}
           </Button>
           

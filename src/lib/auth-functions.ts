@@ -11,6 +11,7 @@ interface AuthResponse {
     credits: number;
     plan: string;
     isVerified: boolean;
+    emailVerified?: boolean; // Firebase Auth'dan gelen emailVerified durumu
   };
   requiresVerification?: boolean;
 }
@@ -67,11 +68,11 @@ export const tokenStorage = {
   }
 };
 
-export async function loginUser(email: string, password: string): Promise<AuthResponse> {
+export async function loginUser(email: string, password: string, recaptchaToken?: string): Promise<AuthResponse> {
   try {
     
     const { data } = await api.post(`/api/login`, 
-      { email, password },
+      { email, password, recaptchaToken },
       {
         headers: {
           'Content-Type': 'application/json',
@@ -84,11 +85,13 @@ export async function loginUser(email: string, password: string): Promise<AuthRe
       throw new Error(data.error || 'Login failed');
     }
 
-    // Eğer email doğrulanmamışsa ve doğrulama gerekiyorsa
-    if (data.requiresVerification || (data.user && !data.user.isVerified)) {
+    // Email doğrulanmamış kullanıcılar için verification form göster
+    if (data.requiresVerification || 
+        (data.user && !data.user.isVerified) ||
+        (data.user && data.user.emailVerified === false)) {
       return { ...data, requiresVerification: true };
     }
-
+    
     // Email doğrulanmışsa token'ı kaydet ve devam et
     if (data.token) {
       tokenStorage.setToken(data.token);
@@ -106,10 +109,10 @@ export async function loginUser(email: string, password: string): Promise<AuthRe
   }
 }
 
-export async function registerUser(email: string, password: string, name: string): Promise<AuthResponse> {
+export async function registerUser(email: string, password: string, name: string, recaptchaToken?: string): Promise<AuthResponse> {
   try {
     const { data } = await api.post(`/api/register`,
-      { email, password, name },
+      { email, password, name, recaptchaToken },
       {
         headers: {
           'Content-Type': 'application/json',
@@ -147,44 +150,9 @@ export async function registerUser(email: string, password: string, name: string
   }
 }
 
-export async function verifyEmail(email: string, code: string): Promise<AuthResponse> {
-  try {
-    const { data } = await api.post(`/api/verify-email`,
-      { email, code },
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        }
-      }
-    );
-
-    if (!data.success) {
-      throw new Error(data.error || 'Verification failed');
-    }
-
-    // Doğrulama başarılıysa token'ı kaydet
-    if (data.token) {
-      tokenStorage.setToken(data.token);
-    }
-
-    return data;
-  } catch {
-    throw new Error('Verification failed');
-  }
-}
-
 export async function resendVerificationCode(email: string): Promise<{ success: boolean }> {
   try {
-    const { data } = await api.post(`/api/send-verification`,
-      { email },
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        }
-      }
-    );
+    const { data } = await api.post(`/api/resend-verification`, { email });
 
     if (!data.success) {
       throw new Error(data.error || 'Failed to resend verification email');
@@ -198,14 +166,7 @@ export async function resendVerificationCode(email: string): Promise<{ success: 
 
 export async function logoutUser() {
   try {
-    const { data } = await api.post(`/api/logout`,
-      {},
-      {
-        headers: {
-          'Accept': 'application/json'
-        }
-      }
-    );
+    const { data } = await api.post(`/api/logout`);
 
     if (!data.success) {
       throw new Error(data.error || 'Logout failed');

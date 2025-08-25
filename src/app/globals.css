@@ -3,6 +3,9 @@
 @tailwind utilities;
 
 
+.grecaptcha-badge { 
+  visibility: hidden !important; 
+}
 
 @layer base {
   :root {
