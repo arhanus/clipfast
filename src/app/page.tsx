@@ -151,16 +151,7 @@ export default function Home() {
       {/* 2. Social Proof */}
       <section className="w-full py-16 bg-muted/30">
         <div className="max-w-6xl mx-auto px-6">
-          <div className="text-center mb-12">
-            <h2 className="text-2xl font-bold mb-4">Trusted by 1,000+ Content Creators</h2>
-            <div className="flex items-center justify-center gap-1 mb-8">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
-              ))}
-              <span className="ml-2 text-muted-foreground">4.9/5 from 100+ reviews</span>
-            </div>
-          </div>
-
+            <h2 className="text-3xl sm:text-4xl font-bold text-center mb-8">Create Viral Content with AI <span className="text-primary">Super Fast & Easy</span></h2>
           {/* Testimonials */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
             {testimonials.map((testimonial, index) => (
@@ -362,7 +353,7 @@ const testimonials = [
   {
     name: "Sarah Johnson",
     role: "Content Creator",
-    content: "ClipFast.AI helped me grow my YouTube channel from 1K to 100K subscribers in just 3 months. The AI voiceovers are incredible!"
+    content: "ClipFast.AI helped me grow my TikTok channel from 1K to 100K subscribers in just 3 months. The AI voiceovers and Gameplays are incredible!"
   },
   {
     name: "Mike Chen",
