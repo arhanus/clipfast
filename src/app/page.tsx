@@ -177,14 +177,14 @@ export default function Home() {
 
       {/* Videos Generated With ClipFast.AI */}
       <section className="w-full py-16">
-        <div className=" mx-auto px-6">
+        <div className="max-w-7xl mx-auto px-6">
           <h2 className="text-3xl sm:text-4xl font-bold text-center mb-8">Videos Generated With ClipFast.AI</h2>
           <div className="overflow-hidden mb-16">
-            <div className="flex animate-scroll hover:pause-animation">
-              {[1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 1, 2].map((videoNum, index) => (
+            <div className="flex animate-scroll hover:pause-animation" style={{ animationDuration: '10s' }}>
+              {[1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 1, 2, 3, 4, 5].map((videoNum, index) => (
                 <div 
                   key={index} 
-                  className="flex-shrink-0 w-[200px] mx-3"
+                  className="flex-shrink-0 w-[150px] sm:w-[180px] lg:w-[200px] mx-2 sm:mx-3"
                 >
                   <div className="w-full aspect-[9/16] relative rounded-lg overflow-hidden">
                     <video 

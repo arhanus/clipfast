@@ -150,3 +150,21 @@
   }
 }
 
+/* Video Carousel Animation */
+@keyframes scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-66.66%);
+  }
+}
+
+.animate-scroll {
+  animation: scroll linear infinite;
+}
+
+.pause-animation:hover {
+  animation-play-state: paused;
+}
+
