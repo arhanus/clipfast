@@ -13,14 +13,14 @@ interface GameplayVideo {
 
 const GAMEPLAY_VIDEOS: GameplayVideo[] = [
   {
-    publicUrl: "https://storage.googleapis.com/clipfast/gameplays/videos/mario-1.mp4",
+    publicUrl: "https://storage.googleapis.com/clipfast/gameplays/videos/slime-1.mp4",
     gameplayUrl: "https://cdn.clipfast.ai/gameplays/videos/slime-1.mp4",
     previewUrl: "https://cdn.clipfast.ai/gameplays/previews/slime-1.gif?v=2",
     image: "https://cdn.clipfast.ai/gameplays/thumbnails/slime-1?v=2",
     duration: "1:54"
   },
   {
-    publicUrl: "https://storage.googleapis.com/clipfast/gameplays/videos/mario-2.mp4",
+    publicUrl: "https://storage.googleapis.com/clipfast/gameplays/videos/slime-2.mp4",
     gameplayUrl: "https://cdn.clipfast.ai/gameplays/videos/slime-2.mp4",
     previewUrl: "https://cdn.clipfast.ai/gameplays/previews/slime-2.gif?v=2",
     image: "https://cdn.clipfast.ai/gameplays/thumbnails/slime-2?v=2",
