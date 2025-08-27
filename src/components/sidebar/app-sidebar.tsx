@@ -46,8 +46,8 @@ const data = {
       icon: BookOpen,
     },
     {
-      title: "Clips from Video",
-      url: "clips-from-video",
+      title: "Smart Video Clipping",
+      url: "smart-video-clipping",
       icon: Scissors,
     },
     {

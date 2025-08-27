@@ -25,9 +25,9 @@ const features = [
     icon: <BookOpen className="w-8 h-8" />,
   },
   {
-    title: "Clips from Video",
+    title: "Smart Video Clipping",
     description: "Transform long videos into short-form content",
-    url: "/dashboard/clips-from-video",
+    url: "/dashboard/smart-video-clipping",
     icon: <Scissors className="w-8 h-8" />,
   },
   {

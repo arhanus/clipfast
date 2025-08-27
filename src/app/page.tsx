@@ -220,7 +220,7 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8">
             {coreFeatures.map((feature, index) => (
               <Card key={index} className="text-center hover:shadow-lg transition-shadow">
                 <CardHeader>
@@ -376,7 +376,7 @@ const coreFeatures = [
   {
     icon: Scissors,
     title: "Smart Video Clipping",
-    description: "Extract the best moments from long videos and turn them into viral short-form content instantly."
+    description: "Extract the best moments from long videos and turn them into viral short-form content instantly. We will crop the video precisely with face tracking."
   },
   {
     icon: LetterText,
@@ -391,7 +391,7 @@ const coreFeatures = [
   {
     icon: SplitSquareVertical,
     title: "Split Screen Videos",
-    description: "Create engaging split-screen content perfect for reactions, comparisons, and storytelling formats."
+    description: "Create engaging split-screen content perfect for using with the smart video clipping feature."
   },
   {
     icon: ImageIcon,
@@ -456,7 +456,7 @@ const faqs = [
   },
   {
     question: "How long does it take to create a video?",
-    answer: "Most videos are generated in under 2 minutes. Voiceover Story and Clips From Video features may take up to 5 minutes depending on length and complexity."
+    answer: "Most videos are generated in under 2 minutes. Voiceover Story and Smart Video Clipping features may take up to 5 minutes depending on length and complexity."
   },
   {
     question: "Can I cancel my subscription anytime?",

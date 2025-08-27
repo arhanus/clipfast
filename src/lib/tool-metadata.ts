@@ -141,7 +141,7 @@ export const toolsConfig: Record<string, ToolInfo> = {
     duration: '5-10 minutes',
     difficulty: 'Intermediate'
   },
-  'clips-from-video': {
+  'smart-video-clipping': {
     title: 'AI Video Clipper',
     description: 'Automatically extract the best moments from long videos and create engaging short clips for social media.',
     keywords: [

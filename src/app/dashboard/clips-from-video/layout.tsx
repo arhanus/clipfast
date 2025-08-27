@@ -1,7 +1,7 @@
 import { generateToolMetadata } from '@/lib/tool-metadata'
 import JsonLd from '@/components/JsonLd'
 
-export const metadata = generateToolMetadata('clips-from-video')
+export const metadata = generateToolMetadata('smart-video-clipping')
 
 export default function Layout({
   children,
@@ -10,7 +10,7 @@ export default function Layout({
 }) {
   return (
     <>
-      <JsonLd toolSlug="clips-from-video" />
+      <JsonLd toolSlug="smart-video-clipping" />
       {children}
     </>
   )

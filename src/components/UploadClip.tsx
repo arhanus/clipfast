@@ -60,8 +60,8 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
         return;
       }
 
-      // Clips from video sayfasında minimum süre kontrolü (5 dakika = 300 saniye)
-      if (pathname === "/dashboard/clips-from-video" && duration < 300) {
+      
+      if (pathname === "/dashboard/smart-video-clipping" && duration < 300) {
         toast("Video duration must be at least 5 minutes for clips generation");
         return;
       }
@@ -193,8 +193,7 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
         return;
       }
 
-      // Clips from video sayfasında minimum süre kontrolü (5 dakika = 300 saniye)
-      if (pathname === "/dashboard/clips-from-video" && duration < 300) {
+      if (pathname === "/dashboard/smart-video-clipping" && duration < 300) {
         cleanup();
         clearVideo();
         if (inputRef.current) inputRef.current.value = "";

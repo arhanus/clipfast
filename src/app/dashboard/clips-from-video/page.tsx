@@ -193,7 +193,7 @@ export default function VideoToClip() {
         });
       // Önce video analizi yap ve sahne değişimlerini al
       const response = await api.post(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/clips-from-video`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/smart-video-clipping`,
         {
           videoUrl,
           fontSettings: currentFontSettings,
