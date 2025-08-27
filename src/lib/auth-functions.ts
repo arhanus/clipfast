@@ -200,6 +200,8 @@ export async function getUser() {
       plan: data.user.plan
     };
   } catch {
+    
     throw new Error('Failed to get user');
+
   }
 }
