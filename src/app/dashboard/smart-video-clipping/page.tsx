@@ -116,8 +116,8 @@ export default function VideoToClip() {
       (timeRange.endTime - timeRange.startTime) / 60
     );
 
-    // Minimum 5 kredi, sonra her dakika için 2.52 kredi
-    return Math.max(5, durationInMinutes * 2.52);
+    // Minimum 5 kredi, sonra her dakika için 3.79 kredi
+    return Math.max(5, durationInMinutes * 3.79);
   }, [timeRange]);
 
   useEffect(() => {
