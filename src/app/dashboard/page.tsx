@@ -12,12 +12,19 @@ import {
   Music,
   ChevronLeft,
   ChevronRight,
+  Video,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Projects from "@/components/Projects"
 import WelcomeBack from "@/components/WelcomeBack"
 
 const features = [
+  {
+    title: "Veo3 Video",
+    description: "Generate high-quality videos with AI",
+    url: "/dashboard/veo-video",
+    icon: <Video className="w-8 h-8" />,
+  },
   {
     title: "Voiceover Story",
     description: "Convert your text into dynamic video content",

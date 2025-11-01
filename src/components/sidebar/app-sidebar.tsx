@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   Music,
   MessageCircle,
+  Video,
 } from "lucide-react";
 import {
   Sidebar,
@@ -40,6 +41,11 @@ const data = {
     icon: LayoutDashboard,
   },
   navMain: [
+    {
+      title: "Veo3 Video",
+      url: "veo-video",
+      icon: Video,
+    },
     {
       title: "Voiceover Story",
       url: "voiceover-story",
@@ -77,6 +83,7 @@ const data = {
       url: "ai-images",
       icon: ImageIcon,
     },
+    
   ],
   navHelp: [
     {
