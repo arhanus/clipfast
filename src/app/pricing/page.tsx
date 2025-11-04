@@ -10,9 +10,7 @@ const plans = [
   {
     name: "Starter",
     monthlyPrice: 19,
-    originalMonthlyPrice: 38,
     yearlyPrice: 182.40,
-    originalYearlyPrice: 364.80,
     description: "Perfect for content creators just getting started",
     features: [
       "1,000",
@@ -34,9 +32,7 @@ const plans = [
   {
     name: "Pro",
     monthlyPrice: 34,
-    originalMonthlyPrice: 68,
     yearlyPrice: 326.40,
-    originalYearlyPrice: 654.80,
     description: "Ideal for growing creators and small teams",
     features: [
       "2,000",
@@ -58,9 +54,7 @@ const plans = [
   {
     name: "Business",
     monthlyPrice: 59,
-    originalMonthlyPrice: 118,
-    yearlyPrice: 566.4,
-    originalYearlyPrice: 1132.8,
+    yearlyPrice: 566.40,
     description: "For professional creators and larger teams",
     features: [
       "4,000",
@@ -85,15 +79,9 @@ const getDisplayPrice = (plan: (typeof plans)[0], interval: "monthly" | "yearly"
   if (interval === "monthly") {
     return plan.monthlyPrice
   }
-  return Number((plan.yearlyPrice / 12).toFixed(2))
+  return Number((plan.yearlyPrice / 12).toFixed(4))
 }
 
-const getOriginalPrice = (plan: (typeof plans)[0], interval: "monthly" | "yearly") => {
-  if (interval === "monthly") {
-    return plan.originalMonthlyPrice
-  }
-  return Number((plan.originalYearlyPrice / 12).toFixed(2))
-}
 
 const PricingPage = () => {
   const [interval, setInterval] = useState<"monthly" | "yearly">("monthly")
@@ -130,12 +118,6 @@ const PricingPage = () => {
       <div className="pt-24 pb-16 px-4 w-full max-w-7xl mx-auto">
         {/* Header Section */}
         <div className="text-center mb-16">
-          {/* Limited Time Deal Banner */}
-          <div className="inline-flex mr-4 items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-red-500 to-orange-500 text-white mb-6 animate-pulse">
-            <Sparkles className="w-4 h-4" />
-            <span className="text-sm font-bold">🔥 LIMITED TIME DEAL - 50% OFF</span>
-            <Sparkles className="w-4 h-4" />
-          </div>
 
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border mb-6">
             <Sparkles className="w-4 h-4 text-primary" />
@@ -217,16 +199,8 @@ const PricingPage = () => {
 
                   {/* Pricing */}
                   <div className="mb-8">
-                    <div className="flex items-center gap-3 mb-2">
-                      <div className="text-lg text-gray-500 line-through">
-                        ${getOriginalPrice(plan, interval)}
-                      </div>
-                      <div className="bg-red-500 text-white px-2 py-1 rounded-md text-xs font-bold">
-                        50% OFF
-                      </div>
-                    </div>
                     <div className="flex items-baseline gap-2">
-                      <span className="text-5xl font-bold text-green-600">${getDisplayPrice(plan, interval)}</span>
+                      <span className="text-5xl font-bold">${getDisplayPrice(plan, interval)}</span>
                       <span className="font-medium">/month</span>
                     </div>
                     {interval === "yearly" && (
