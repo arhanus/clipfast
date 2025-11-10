@@ -32,6 +32,7 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
     }
   });
   const pathname = usePathname()
+  const isUrlDisabled = true
 
   
   const handleImport = async (data: { url: string }) => {
@@ -258,75 +259,79 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
 
   return (
     <div className="w-full max-w-7xl mx-auto flex flex-col gap-4 h-full pb-4 mb-4 bg-sidebar p-4 rounded-lg border">
-      {/* URL input kısmı - 1/3 yükseklik */}
-      <div className="min-h-1/4">
-        <div className="flex items-center gap-2 mb-2">
-          <span className="text-zinc-400">Paste a YouTube URL</span>
-        </div>
+      {/* URL input kısmı - temporarily disabled */}
+      {!isUrlDisabled && (
+        <>
+          <div className="min-h-1/4">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-zinc-400">Paste a YouTube URL</span>
+            </div>
 
-        <form onSubmit={handleSubmit(handleImport)} className="flex flex-col items-center gap-2">
-         
-          <Controller
-            control={control}
-            name="url"
-            render={({ field }) => (
-            <Input
-              type="url"
-              placeholder="https://youtube.com/..."
-              className="flex-1 border py-3 dark:bg-muted bg-background dark:border-zinc-700"
-              {...field}
-              value={youtubeVideoUrl || field.value}
-              onChange={(e) => {
-                field.onChange(e);
-                if (!e.target.value) {
-                  setYoutubeVideoUrl(null);
-                }
-              }}
-            />
-          )}
-          />
-         
-        <div className="flex flex-col sm:flex-row justify-between w-full">
-       
-        <div className="space-x-2 flex mt-2 sm:mt-0">
-        <Button variant={"outline"} onClick={() => {
-          setYoutubeVideoUrl(null);
-          reset({ url: '' }); // Form değerini sıfırla
-          }}>
-          Reset
-        </Button>
-        <Button 
-          type="submit" 
-          disabled={videoUrl !== null}
-          className={cn(
-            "relative overflow-hidden",
-            showCheck && "bg-green-500 hover:bg-green-600"
-          )}
-        >
-          <span className={cn(
-            "transition-transform duration-300",
-            showCheck && "-translate-y-7"
-          )}>
-            Import
-          </span>
-          <Check 
-            className={cn(
-              "absolute left-1/2 -translate-x-1/2 transition-transform duration-300",
-              showCheck ? "translate-y-0" : "translate-y-6"
-            )}
-            size={20}
-          />
-        </Button>
-        </div>
-        </div>
-        </form>
-      </div>
+            <form onSubmit={handleSubmit(handleImport)} className="flex flex-col items-center gap-2">
+             
+              <Controller
+                control={control}
+                name="url"
+                render={({ field }) => (
+                <Input
+                  type="url"
+                  placeholder="https://youtube.com/..."
+                  className="flex-1 border py-3 dark:bg-muted bg-background dark:border-zinc-700"
+                  {...field}
+                  value={youtubeVideoUrl || field.value}
+                  onChange={(e) => {
+                    field.onChange(e);
+                    if (!e.target.value) {
+                      setYoutubeVideoUrl(null);
+                    }
+                  }}
+                />
+              )}
+              />
+             
+            <div className="flex flex-col sm:flex-row justify-between w-full">
+           
+            <div className="space-x-2 flex mt-2 sm:mt-0">
+            <Button variant={"outline"} onClick={() => {
+              setYoutubeVideoUrl(null);
+              reset({ url: '' }); // Form değerini sıfırla
+              }}>
+              Reset
+            </Button>
+            <Button 
+              type="submit" 
+              disabled={videoUrl !== null}
+              className={cn(
+                "relative overflow-hidden",
+                showCheck && "bg-green-500 hover:bg-green-600"
+              )}
+            >
+              <span className={cn(
+                "transition-transform duration-300",
+                showCheck && "-translate-y-7"
+              )}>
+                Import
+              </span>
+              <Check 
+                className={cn(
+                  "absolute left-1/2 -translate-x-1/2 transition-transform duration-300",
+                  showCheck ? "translate-y-0" : "translate-y-6"
+                )}
+                size={20}
+              />
+            </Button>
+            </div>
+            </div>
+            </form>
+          </div>
 
-      <div className="flex items-center gap-2">
-        <hr className="w-full border-zinc-300 dark:border-zinc-700" />
-        <span className="text-zinc-400">or</span>
-        <hr className="w-full border-zinc-300 dark:border-zinc-700" />
-      </div>
+          <div className="flex items-center gap-2">
+            <hr className="w-full border-zinc-300 dark:border-zinc-700" />
+            <span className="text-zinc-400">or</span>
+            <hr className="w-full border-zinc-300 dark:border-zinc-700" />
+          </div>
+        </>
+      )}
 
       {/* Drag & drop kısmı - 2/3 yükseklik */}
       <div className="h-2/3 max-h-80">
