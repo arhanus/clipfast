@@ -5,18 +5,20 @@ import { useEffect, useState, useRef, useMemo } from "react";
 import Stepper from "@/components/Stepper";
 import { Step } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { useFont, useLoading, useStep, useVideo, useAuth } from "@/lib/store";
+import { useFont, useLoading, useStep, useVideo, useAuth, usePricingDialog } from "@/lib/store";
 import ChooseFont from "@/components/ChooseFont";
 import Loading from "@/components/Loading";
 import ChooseClips from "@/components/ChooseClips";
 import { uploadVideo } from "@/lib/client-functions";
 import api from "@/lib/axios";
 import UploadClip from "@/components/UploadClip";
+import { checkCreditsAndShowPricing } from '@/utils/pricingPopup'
 import { toast } from "sonner";
 import Coins from "@/components/Coins";
 import { io } from "socket.io-client";
 import VideoTimeRange from "@/components/VideoTimeRange";
-import { useRouter } from 'next/navigation'
+import { useRouter } from 'next/navigation';
+import { PricingDialog } from "@/components/pricing/PricingDialog";
 
 interface Clip {
   videoUrl: string;
@@ -101,6 +103,8 @@ export default function VideoToClip() {
   const setProgress = useLoading((state) => state.setProgress);
   const setStatus = useLoading((state) => state.setStatus);
   const { user } = useAuth();
+  const isPricingDialogOpen = usePricingDialog((state) => state.isOpen);
+  const closePricingDialog = usePricingDialog((state) => state.closePricingDialog);
 
   const [videoDuration, setVideoDuration] = useState(0);
   const videoUrl = useVideo((state) => state.videoUrl);
@@ -244,8 +248,7 @@ export default function VideoToClip() {
 
       if (videoSource) {
         // Credit kontrolü
-        if (!user || user.credits < requiredCredits) {
-          toast.error("Insufficient credits! You can upgrade your plan from the pricing page.");
+        if (!checkCreditsAndShowPricing(user?.credits, requiredCredits)) {
           return;
         }
         await videoToClips(videoSource);
@@ -329,6 +332,11 @@ export default function VideoToClip() {
           </div>
         </div>
       )}
+      
+      <PricingDialog 
+        open={isPricingDialogOpen} 
+        onOpenChange={closePricingDialog}
+      />
     </div>
   );
 }

@@ -117,6 +117,12 @@ interface MusicState {
   reset: () => void;
 }
 
+interface PricingDialogState {
+  isOpen: boolean;
+  openPricingDialog: () => void;
+  closePricingDialog: () => void;
+}
+
 export const useStep = create<StepState>((set) => ({
   step: 1,
   nextStep: () => set((state) => ({ step: state.step + 1 })),
@@ -291,4 +297,10 @@ export const useMusic = create<MusicState>((set) => ({
   setEndTime: (endTime: number) => set({ endTime }),
   setVolumeLevel: (volumeLevel: number) => set({ volumeLevel }),
   reset: () => set({ musicFile: null, musicUrl: null, startTime: 0, endTime: 0, volumeLevel: 0.05 })
+}));
+
+export const usePricingDialog = create<PricingDialogState>((set) => ({
+  isOpen: false,
+  openPricingDialog: () => set({ isOpen: true }),
+  closePricingDialog: () => set({ isOpen: false }),
 }));

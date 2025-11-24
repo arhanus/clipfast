@@ -13,9 +13,11 @@ import { Download, Loader2, Video } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import Coins from "@/components/Coins";
-import { useLoading } from "@/lib/store";
+import { useLoading, useAuth, usePricingDialog } from "@/lib/store";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+import { checkCreditsAndShowPricing } from '@/utils/pricingPopup';
+import { PricingDialog } from '@/components/pricing/PricingDialog';
 
 interface FormValues {
   prompt: string;
@@ -34,9 +36,17 @@ export default function Page() {
   const setStatus = useLoading((state) => state.setStatus);
   const progress = useLoading((state) => state.progress);
   const status = useLoading((state) => state.status);
+  const { user } = useAuth();
+  const isPricingDialogOpen = usePricingDialog((state) => state.isOpen);
+  const closePricingDialog = usePricingDialog((state) => state.closePricingDialog);
 
   const onSubmit = async (data: FormValues) => {
     if (!data.prompt.trim()) {
+      return;
+    }
+
+    // Credit kontrolü - Veo Video için 100 kredi
+    if (!checkCreditsAndShowPricing(user?.credits, 100)) {
       return;
     }
 
@@ -263,6 +273,11 @@ export default function Page() {
           </Card>
         )}
       </div>
+      
+      <PricingDialog 
+        open={isPricingDialogOpen} 
+        onOpenChange={closePricingDialog}
+      />
     </div>
   );
 }

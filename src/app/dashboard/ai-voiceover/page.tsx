@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button"
 import { Download, ChevronDown, Loader2 } from "lucide-react"
 import { useState, useEffect } from 'react'
-import { useLoading, useVoice } from '@/lib/store'
+import { useLoading, useVoice, useAuth, usePricingDialog } from '@/lib/store'
 import { useForm } from "react-hook-form"
 import Loading from '@/components/Loading';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -11,6 +11,8 @@ import ChooseVoice from "@/components/ChooseVoice";
 import { toast } from 'sonner'
 import api from "@/lib/axios";
 import Coins from "@/components/Coins";
+import { checkCreditsAndShowPricing } from '@/utils/pricingPopup';
+import { PricingDialog } from '@/components/pricing/PricingDialog';
 
 
 interface FormValues {
@@ -59,6 +61,9 @@ const Page = () => {
   const setStatus = useLoading((state) => state.setStatus)
   const voiceId = useVoice((state) => state.voiceId)
   const setVoiceId = useVoice((state) => state.setVoiceId)
+  const { user } = useAuth();
+  const isPricingDialogOpen = usePricingDialog((state) => state.isOpen);
+  const closePricingDialog = usePricingDialog((state) => state.closePricingDialog);
 
   useEffect(() => {
     if (voiceId) {
@@ -72,6 +77,12 @@ const Page = () => {
     // Check character limit
     if (data.text.length > 2000) {
       toast.error("Text cannot exceed 2000 characters");
+      return;
+    }
+
+    // Credit kontrolü - AI Voiceover için karakter başına 0.03 kredi
+    const requiredCredits = Math.ceil(data.text.length * 0.03);
+    if (!checkCreditsAndShowPricing(user?.credits, requiredCredits)) {
       return;
     }
     
@@ -241,6 +252,11 @@ const Page = () => {
           </div>
         </div>
       )}
+      
+      <PricingDialog 
+        open={isPricingDialogOpen} 
+        onOpenChange={closePricingDialog}
+      />
     </div>
   )
 }

@@ -7,16 +7,18 @@ import { Step } from '@/lib/types'
 import Stepper from '@/components/Stepper'
 import ChooseVoice from '@/components/ChooseVoice'
 import ChooseFont from '@/components/ChooseFont'
-import { useStep, useLoading, useVoice, useFont, useVideo, useAuth } from '@/lib/store'
+import { useStep, useLoading, useVoice, useFont, useVideo, useAuth, usePricingDialog } from '@/lib/store'
 import Output from '@/components/Output'
 import { useEffect, useState } from 'react'
 import { Textarea } from '@/components/ui/textarea'
+import { checkCreditsAndShowPricing } from '@/utils/pricingPopup'
 import { toast } from 'sonner'
 import { Lightbulb, CaseSensitive, Share, ChevronDown, Speech } from 'lucide-react'
 import Coins from '@/components/Coins'
 import { io } from 'socket.io-client'
 import { useRouter } from 'next/navigation'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { PricingDialog } from '@/components/pricing/PricingDialog'
 
 const STEPS: Step[] = [
   {
@@ -70,6 +72,8 @@ const VoiceoverStory = () => {
   const status = useLoading((state) => state.status);
   const [videoType, setVideoType] = useState<VideoType | null>({name: "Auto Detect", type: "auto"});
   const { user } = useAuth(); // Kullanıcı bilgilerini al
+  const isPricingDialogOpen = usePricingDialog((state) => state.isOpen);
+  const closePricingDialog = usePricingDialog((state) => state.closePricingDialog);
 
   const router = useRouter();
 
@@ -95,8 +99,7 @@ const VoiceoverStory = () => {
     
     if (currentStep === 3) {
       // Credit kontrolü - Voiceover Story için 70 kredi gerekli
-      if (!user || user.credits < 70) {
-        toast.error("Insufficient credits! You can upgrade your plan from the pricing page.");
+      if (!checkCreditsAndShowPricing(user?.credits, 70)) {
         return;
       }
 
@@ -298,6 +301,11 @@ const VoiceoverStory = () => {
           </div>
         </form>
       </div>
+      
+      <PricingDialog 
+        open={isPricingDialogOpen} 
+        onOpenChange={closePricingDialog}
+      />
     </div>
   );
 };

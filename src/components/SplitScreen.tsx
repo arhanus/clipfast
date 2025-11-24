@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "./ui/button";
-import { useFont, useGameplay, useLoading, useStep, useVideo, useAuth } from "@/lib/store";
+import { useFont, useGameplay, useLoading, useStep, useVideo, useAuth, usePricingDialog } from "@/lib/store";
 import Loading from "./Loading";
 import ChooseGameplay from "./ChooseGameplay";
 import ChooseFont from "./ChooseFont";
@@ -12,10 +12,12 @@ import { Step } from "@/lib/types";
 import UploadClip from "./UploadClip";
 import { uploadVideo } from "@/lib/client-functions";
 import api from "@/lib/axios";
+import { checkCreditsAndShowPricing } from '@/utils/pricingPopup'
 import { toast } from "sonner";
 import Coins from "./Coins";
 import { io } from "socket.io-client";
 import { useRouter } from "next/navigation";
+import { PricingDialog } from "./pricing/PricingDialog";
 
 export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
   const userVideo = useVideo((state) => state.videoFile);
@@ -23,6 +25,8 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
   const [outputVideo, setOutputVideo] = useState<string | null>(null);
   const router = useRouter();
   const { user } = useAuth(); // Kullanıcı bilgilerini al
+  const isPricingDialogOpen = usePricingDialog((state) => state.isOpen);
+  const closePricingDialog = usePricingDialog((state) => state.closePricingDialog);
 
   const messageRef = useRef<HTMLParagraphElement | null>(null);
 
@@ -74,9 +78,8 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
       return;
     }
 
-    // Credit kontrolü - Split Screen için 20 kredi gerekli
-    if (!user || user.credits < 25) {
-      toast.error("Insufficient credits! You can upgrade your plan from the pricing page.");
+    // Credit kontrolü - Split Screen için 25 kredi gerekli
+    if (!checkCreditsAndShowPricing(user?.credits, 25)) {
       return;
     }
     
@@ -245,6 +248,11 @@ export default function SplitScreen({ STEPS }: { STEPS: Step[] }) {
           <p ref={messageRef} className="text-sm text-gray-600"></p>
         </div>
       )}
+      
+      <PricingDialog 
+        open={isPricingDialogOpen} 
+        onOpenChange={closePricingDialog}
+      />
     </div>
   );
 }

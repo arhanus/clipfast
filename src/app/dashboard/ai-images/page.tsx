@@ -15,7 +15,7 @@ import { useForm } from "react-hook-form";
 import api from "@/lib/axios";
 import { toast } from "sonner";
 import Coins from "@/components/Coins";
-import { useLoading } from "@/lib/store";
+import { useLoading, useAuth, usePricingDialog } from "@/lib/store";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import useSWR from "swr";
@@ -23,6 +23,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Tooltip } from "@/components/ui/tooltip";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { checkCreditsAndShowPricing } from '@/utils/pricingPopup';
+import { PricingDialog } from '@/components/pricing/PricingDialog';
 
 interface FormValues {
   prompt: string;
@@ -41,6 +43,9 @@ export default function Page() {
   const setStatus = useLoading((state) => state.setStatus);
   const progress = useLoading((state) => state.progress);
   const status = useLoading((state) => state.status);
+  const { user } = useAuth();
+  const isPricingDialogOpen = usePricingDialog((state) => state.isOpen);
+  const closePricingDialog = usePricingDialog((state) => state.closePricingDialog);
 
   const { data: userImages, isLoading: isLoadingImages } = useSWR(
     "/api/user-images",
@@ -80,6 +85,11 @@ export default function Page() {
 
   const onSubmit = async (data: FormValues) => {
     if (!data.prompt.trim()) {
+      return;
+    }
+
+    // Credit kontrolü - AI Images için 10 kredi
+    if (!checkCreditsAndShowPricing(user?.credits, 10)) {
       return;
     }
 
@@ -354,6 +364,11 @@ export default function Page() {
             ))}
         </div>
       </div>
+      
+      <PricingDialog 
+        open={isPricingDialogOpen} 
+        onOpenChange={closePricingDialog}
+      />
     </div>
   );
 }

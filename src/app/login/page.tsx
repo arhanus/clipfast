@@ -160,11 +160,9 @@ export default function Login() {
       <Script
         src={`https://www.google.com/recaptcha/enterprise.js?render=${RECAPTCHA_SITE_KEY}`}
         onLoad={() => {
-          console.log('reCAPTCHA loaded');
           setRecaptchaLoaded(true);
         }}
         onError={() => {
-          console.error('Failed to load reCAPTCHA');
           setError("Failed to load security verification. Please refresh the page.");
         }}
       />

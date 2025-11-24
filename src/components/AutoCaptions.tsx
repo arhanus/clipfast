@@ -1,6 +1,6 @@
 "use client"
 import { useEffect, useState } from "react";
-import { useFont, useLoading, useStep, useVideo, useAuth } from "@/lib/store";
+import { useFont, useLoading, useStep, useVideo, useAuth, usePricingDialog } from "@/lib/store";
 import Stepper from "./Stepper";
 import UploadClip from "./UploadClip";
 import ChooseFont from "./ChooseFont";
@@ -11,10 +11,12 @@ import { CaseSensitive, FileVideo, Loader2, Share } from "lucide-react";
 import Loading from "./Loading";
 import api from "@/lib/axios";
 import { uploadVideo } from "@/lib/client-functions";
+import { checkCreditsAndShowPricing } from '@/utils/pricingPopup'
 import { toast } from "sonner";
 import Coins from "./Coins";
 import { io } from "socket.io-client";
 import { useRouter } from 'next/navigation';
+import { PricingDialog } from "./pricing/PricingDialog";
 
 const STEPS: Step[] = [
   {
@@ -54,6 +56,8 @@ export default function AutoCaptions() {
   const router = useRouter();
   const { user } = useAuth();
   const requiredCredits = 10;
+  const isPricingDialogOpen = usePricingDialog((state) => state.isOpen);
+  const closePricingDialog = usePricingDialog((state) => state.closePricingDialog);
 
   useEffect(() => {
     setOutputVideo(null);
@@ -73,9 +77,9 @@ export default function AutoCaptions() {
 
   const handleGenerateVideo = async () => {
     if (!video && !youtubeVideoUrl) return;
+    
     // Credit kontrolü
-    if (!user || user.credits < requiredCredits) {
-      toast.error("Insufficient credits! You can upgrade your plan from the pricing page.");
+    if (!checkCreditsAndShowPricing(user?.credits, requiredCredits)) {
       return;
     }
     setStatus("Starting process...");
@@ -208,6 +212,11 @@ export default function AutoCaptions() {
           </div>
         </div>
       )}
+      
+      <PricingDialog 
+        open={isPricingDialogOpen} 
+        onOpenChange={closePricingDialog}
+      />
     </div>
   );
 }

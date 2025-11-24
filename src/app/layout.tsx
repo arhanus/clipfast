@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Rubik } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
@@ -22,6 +22,12 @@ const rubik = Rubik({
   weight: ["400", "500", "600", "700", "800"],
   subsets: ["latin"],
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+}
 
 export const metadata: Metadata = {
   title: {
@@ -66,11 +72,7 @@ export const metadata: Metadata = {
     apple: "/favicon.png",
   },
   manifest: "/site.webmanifest",
-  viewport: {
-    width: "device-width",
-    initialScale: 1,
-    maximumScale: 5,
-  },
+  // viewport'u buradan kaldır
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -104,9 +106,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         
         {/* DNS prefetch for other external resources */}
         <link rel="dns-prefetch" href="//img.icons8.com" />
-        
-        {/* Viewport meta tag for responsive design */}
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
         
         {/* Security headers */}
         <meta httpEquiv="X-Content-Type-Options" content="nosniff" />

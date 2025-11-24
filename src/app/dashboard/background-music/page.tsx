@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect } from 'react'
 import Stepper from '@/components/Stepper'
 import { Step } from '@/lib/types'
 import { VideoIcon, MusicIcon, DownloadIcon, FileVideo, X } from 'lucide-react'
-import { useStep, useVideo, useLoading, useAuth, useMusic } from '@/lib/store'
+import { useStep, useVideo, useLoading, useAuth, useMusic, usePricingDialog } from '@/lib/store'
 import Output from '@/components/Output'
 import { Button } from '@/components/ui/button'
 import { useRouter } from 'next/navigation'
@@ -12,9 +12,11 @@ import AddBackgroundMusic from '@/components/AddBackgroundMusic'
 import Loading from '@/components/Loading'
 import api from '@/lib/axios'
 import { uploadVideo } from '@/lib/client-functions'
+import { checkCreditsAndShowPricing } from '@/utils/pricingPopup'
 import { toast } from 'sonner'
 import { io } from 'socket.io-client'
 import Coins from "@/components/Coins";
+import { PricingDialog } from '@/components/pricing/PricingDialog';
 
 const STEPS: Step[] = [
     {
@@ -215,6 +217,8 @@ const AddBackgroundMusicPage = () => {
     const { user } = useAuth()
     const video = useVideo((state) => state.videoFile)
     const { musicFile, startTime, endTime, volumeLevel, setMusicFile, setStartTime, setEndTime, setVolumeLevel} = useMusic()
+    const isPricingDialogOpen = usePricingDialog((state) => state.isOpen);
+    const closePricingDialog = usePricingDialog((state) => state.closePricingDialog);
 
     useEffect(() => {
         resetStep();
@@ -227,8 +231,7 @@ const AddBackgroundMusicPage = () => {
 
     const handleAddMusic = async (musicFile: File, startTime: number, endTime: number, volumeLevel: number) => {
         // Credit kontrolü - Background Music için 10 kredi gerekli
-        if (!user || user.credits < 10) {
-            toast.error("Insufficient credits! You need 10 credits to add background music.");
+        if (!checkCreditsAndShowPricing(user?.credits, 10)) {
             return;
         }
 
@@ -481,6 +484,11 @@ const AddBackgroundMusicPage = () => {
                     )}
                 </div>
             </div>
+            
+            <PricingDialog 
+                open={isPricingDialogOpen} 
+                onOpenChange={closePricingDialog}
+            />
         </div>
     )
 }
