@@ -1,4 +1,7 @@
 import axios from 'axios';
+import { tokenStorage } from './auth-functions';
+import { useAuth } from './store';
+
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
@@ -18,7 +21,7 @@ api.interceptors.request.use((config) => {
   return Promise.reject(error);
 });
 
-// Response interceptor
+// Response interceptor - İYİLEŞTİRİLMİŞ
 api.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -28,9 +31,19 @@ api.interceptors.response.use(
         return Promise.reject(error);
       }
       
-      // Diğer 401'ler için login'e yönlendir
-      localStorage.removeItem('token');
-      window.location.href = '/login';
+      // Token'ları temizle
+      tokenStorage.removeToken();
+      
+      // User state'i temizle
+      if (typeof window !== 'undefined') {
+        const { logout } = useAuth();
+        logout();
+      }
+      
+      // Sadece bir kere redirect yap
+      if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
+        window.location.href = '/login';
+      }
     }
     return Promise.reject(error);
   }

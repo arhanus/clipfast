@@ -36,21 +36,42 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useAuth } from "@/lib/store";
 import { toast } from "sonner"
 import api from "@/lib/axios"
+import { tokenStorage } from "@/lib/auth-functions"
+
 export function NavUser() {
-  const { setUser } = useAuth();
+  const { setUser, logout } = useAuth();
   const { isMobile } = useSidebar()
   const router = useRouter()
-  const { data, error, isLoading } = useSWR('/api/get-user', () =>
-    api.get(`/api/get-user`,).then((res) => {
+  
+  const { data, error, isLoading } = useSWR(
+    '/api/get-user', 
+    () => api.get(`/api/get-user`).then((res) => {
       if (res.status !== 200) {
-        router.push('/login');
+        throw new Error('Failed to fetch user');
       }
       setUser(res.data.user);
       return res.data;
-    })
+    }),
+    {
+      onError: (err) => {
+        // Backend fetch başarısız olduysa token'ları temizle
+        if (err.response?.status === 401) {
+          tokenStorage.removeToken();
+          logout();
+        }
+      },
+      // Retry'ı devre dışı bırak - sürekli istek atmasını önle
+      shouldRetryOnError: false,
+      // Revalidation'ı sınırla
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+      // Dedupe interval - aynı istek tekrar atılmasını önle
+      dedupingInterval: 10000, // 10 saniye
+    }
   );
 
   if (error) {
+    // Error durumunda null dön, axios interceptor redirect yapacak
     return null;
   }
 

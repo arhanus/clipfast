@@ -63,8 +63,12 @@ export const tokenStorage = {
       return;
     }
     
+    // LocalStorage'dan token'ı ve user'ı sil
     localStorage.removeItem('token');
-    document.cookie = 'token=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT';
+    localStorage.removeItem('user');
+    
+    // Cookie'den token'ı sil - SameSite attribute ekle
+    document.cookie = 'token=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT; SameSite=Lax';
   }
 };
 

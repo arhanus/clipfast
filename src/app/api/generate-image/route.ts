@@ -151,7 +151,7 @@ export async function POST(request: NextRequest) {
     // Check if user has enough credits
     if (user.credits < requiredCredits) {
       return NextResponse.json({ 
-        error: 'Insufficient credits',
+        error: 'Not enough credits',
         required: requiredCredits,
         available: user.credits
       }, { status: 400 });
