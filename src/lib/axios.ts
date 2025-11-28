@@ -36,8 +36,7 @@ api.interceptors.response.use(
       
       // User state'i temizle
       if (typeof window !== 'undefined') {
-        const { logout } = useAuth();
-        logout();
+        useAuth.getState().logout();
       }
       
       // Sadece bir kere redirect yap

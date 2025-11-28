@@ -36,10 +36,9 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useAuth } from "@/lib/store";
 import { toast } from "sonner"
 import api from "@/lib/axios"
-import { tokenStorage } from "@/lib/auth-functions"
 
 export function NavUser() {
-  const { setUser, logout } = useAuth();
+  const { setUser } = useAuth();
   const { isMobile } = useSidebar()
   const router = useRouter()
   
@@ -54,11 +53,7 @@ export function NavUser() {
     }),
     {
       onError: (err) => {
-        // Backend fetch başarısız olduysa token'ları temizle
-        if (err.response?.status === 401) {
-          tokenStorage.removeToken();
-          logout();
-        }
+        console.error('Error fetching user:', err);
       },
       // Retry'ı devre dışı bırak - sürekli istek atmasını önle
       shouldRetryOnError: false,
