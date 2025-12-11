@@ -11,10 +11,15 @@ export function PostHogIdentifier() {
   useEffect(() => {
     // Kullanıcı varsa ve henüz identify edilmemişse
     if (user && posthog) {
+      // Plan değerini güvenli bir şekilde çıkar
+      const planValue = typeof user.plan === 'string' 
+        ? user.plan 
+        : user.plan?.planType || 'unknown';
+      
       posthog.identify(user.id || user.uid, {
         email: user.email,
         name: user.name,
-        plan: user.plan?.planType || user.plan,
+        plan: planValue,
         credits: user.credits || 0,
       })
     }
