@@ -8,6 +8,8 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog"
 import { PricingContent } from "./PricingContent"
+import { useEffect } from "react"
+import { usePostHog } from "posthog-js/react"
 
 interface PricingDialogProps {
   open: boolean
@@ -15,6 +17,18 @@ interface PricingDialogProps {
 }
 
 export function PricingDialog({ open, onOpenChange }: PricingDialogProps) {
+  const posthog = usePostHog()
+
+  useEffect(() => {
+    // Dialog açıldığında event gönder
+    if (open && posthog) {
+      posthog.capture('pricing_dialog_opened', {
+        source: 'insufficient_credits',
+        timestamp: new Date().toISOString(),
+      })
+    }
+  }, [open, posthog])
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">

@@ -48,6 +48,8 @@
     "openai": "^4.77.0",
     "openai-whisper": "^1.0.2",
     "path": "^0.12.7",
+    "posthog-js": "^1.304.0",
+    "posthog-node": "^5.17.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-dropzone": "^14.3.8",

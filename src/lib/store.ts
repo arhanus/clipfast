@@ -91,10 +91,14 @@ interface VoiceState {
 }
 
 interface User {
+  uid?: string; // User ID from backend
+  id?: string; // Alternative user ID field
   email: string;
   name: string;
   credits: number;
-  plan: string;
+  plan: string | {
+    planType?: string;
+  };
 }
 
 interface AuthState {

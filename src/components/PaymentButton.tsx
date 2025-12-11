@@ -4,6 +4,8 @@ import api from "@/lib/axios";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { isAxiosError } from "axios";
+import { usePostHog } from "posthog-js/react";
+
 export const PaymentButton = ({ 
   planType, 
   loading,
@@ -19,13 +21,28 @@ export const PaymentButton = ({
 }) => {
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
+  const posthog = usePostHog();
   const isPro = planType.includes("pro")
+  
   const handlePayment = async () => {
     try {
       if(currentPlan === null) {
         router.push('/login');
         return;
       }
+      
+      // PostHog event: Checkout başlatıldı
+      if (posthog) {
+        posthog.capture('checkout_initiated', {
+          plan_type: planType,
+          plan_tier: planType.includes('starter') ? 'starter' : 
+                     planType.includes('pro') ? 'pro' : 
+                     planType.includes('business') ? 'business' : 'unknown',
+          billing_interval: planType.includes('monthly') ? 'monthly' : 'yearly',
+          timestamp: new Date().toISOString(),
+        })
+      }
+      
       onPaymentStart();
       setError(null);
 

@@ -5,10 +5,12 @@ import "./globals.css";
 import { ReactNode } from "react";
 import LayoutWrapper from "@/components/LayoutWrapper";
 import { SWRConfig } from 'swr';
-import { siteConfig } from '@/lib/metadata'
+import { siteConfig } from '@/lib/metadata';
 import { Toaster } from "sonner";
 import JsonLd from "@/components/JsonLd";
 import Script from "next/script";
+import { PostHogProvider } from "@/components/PostHogProvider";
+import { PostHogIdentifier } from "@/components/PostHogIdentifier";
 
 const fetcher = async (url: string) => {
   'use server';
@@ -27,7 +29,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-}
+};
 
 export const metadata: Metadata = {
   title: {
@@ -87,14 +89,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-      <Script
+        <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-5JTGTWMW6K"
           strategy="afterInteractive"
         />
         <Script id="google-analytics" strategy="afterInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
+            function gtag(){dataLayer.push(arguments);}  
             gtag('js', new Date());
             gtag('config', 'G-5JTGTWMW6K');
           `}
@@ -131,20 +133,22 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <JsonLd />
       </head>
       <body className={rubik.className}>
-        <SWRConfig value={{ fetcher }}>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-          >
-            <LayoutWrapper>
-              {children}
-              <Toaster/>
-              
-            </LayoutWrapper>
-          </ThemeProvider>
-        </SWRConfig>
+        <PostHogProvider>
+          <PostHogIdentifier />
+          <SWRConfig value={{ fetcher }}>
+            <ThemeProvider
+              attribute="class"
+              defaultTheme="system"
+              enableSystem
+              disableTransitionOnChange
+            >
+              <LayoutWrapper>
+                {children}
+                <Toaster />
+              </LayoutWrapper>
+            </ThemeProvider>
+          </SWRConfig>
+        </PostHogProvider>
       </body>
     </html>
   );

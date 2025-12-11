@@ -1,5 +1,6 @@
 import { AxiosError } from 'axios';
 import api from './axios';
+import posthog from 'posthog-js';
 
 interface AuthResponse {
   success: boolean;
@@ -100,6 +101,28 @@ export async function loginUser(email: string, password: string, recaptchaToken?
     if (data.token) {
       tokenStorage.setToken(data.token);
     }
+
+    // PostHog: User'ı identify et ve login event'i gönder
+    try {
+      posthog.identify(
+        data.user.uid,
+        { 
+          email: data.user.email, 
+          name: data.user.name, 
+          plan: data.user.plan,
+          credits: data.user.credits || 0,
+        }
+      );
+      
+      // Login event'ini track et
+      posthog.capture('user_logged_in', {
+        method: 'email',
+        timestamp: new Date().toISOString(),
+      });
+    } catch {
+      console.error('Failed to identify user in posthog');
+    }
+
     
     return data;
   } catch (error) {
@@ -139,6 +162,28 @@ export async function registerUser(email: string, password: string, name: string
       tokenStorage.setToken(data.token);
     }
 
+    // PostHog: User'ı identify et ve signup event'i gönder
+    try {
+      posthog.identify(
+        data.user.uid,
+        { 
+          email: email, 
+          name: name, 
+          plan: data.user.plan,
+          credits: data.user.credits || 0,
+        }
+      );
+      
+      // Signup event'ini track et
+      posthog.capture('user_signed_up', {
+        method: 'email',
+        timestamp: new Date().toISOString(),
+      });
+    } catch {
+      console.error('Failed to identify user in posthog');
+    }
+    
+    
     return data;
   } catch (error) {
      // ✅ Backend'den gelen hatayı kontrol et
@@ -178,7 +223,17 @@ export async function logoutUser() {
 
     // Token'ı temizle
     tokenStorage.removeToken();
-    
+
+    // PostHog: Logout event'i gönder ve reset et
+    try {
+      posthog.capture('user_logged_out', {
+        timestamp: new Date().toISOString(),
+      });
+      posthog.reset();
+    } catch {
+      console.error('Failed to reset posthog');
+    }
+
     return data;
   } catch {
     throw new Error('Logout failed');
