@@ -73,7 +73,10 @@ const Footer = () => {
         </div>
         <div className="mt-8 pt-8 flex flex-col md:flex-row items-center justify-between">
           <p className="text-xs">© {currentYear} ClipFast.AI. All rights reserved.</p>
+          <div className="flex flex-col items-end">
           <p className="text-xs">ClipFast.AI is a product of <span className="font-bold">weezygo LLC</span></p>
+          <p className="text-xs">Made with 💚 by <span className="font-bold">Arhan</span></p>
+          </div>
         </div>
       </div>
     </footer>

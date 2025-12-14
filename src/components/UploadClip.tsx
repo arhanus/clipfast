@@ -32,7 +32,7 @@ const UploadClip = ({ maxGB, maxDuration = 180 }: UploadClipProps) => {
     }
   });
   const pathname = usePathname()
-  const isUrlDisabled = true
+  const isUrlDisabled = false
 
   
   const handleImport = async (data: { url: string }) => {
