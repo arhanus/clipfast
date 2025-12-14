@@ -6,7 +6,7 @@ const Footer = () => {
   const currentYear = new Date().getFullYear()
 
   return (
-    <footer className="mt-32 border-t w-full mx-auto 2xl:w-8/12 bg-background">
+    <footer className="mt-32 border-t mx-auto w-full xl:w-10/12 bg-background">
       <div className="px-6 py-8 md:py-12">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           <div className="flex-col gap-4 mr-auto hidden md:flex">
