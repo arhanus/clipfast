@@ -6,8 +6,8 @@ const Footer = () => {
   const currentYear = new Date().getFullYear()
 
   return (
-    <footer className="mt-32 border-t mx-auto w-full xl:w-10/12 bg-background">
-      <div className="px-6 py-8 md:py-12">
+    <footer className="mt-32 w-full border-t bg-background">
+      <div className="max-w-6xl mx-auto px-6 py-8 md:py-12">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           <div className="flex-col gap-4 mr-auto hidden md:flex">
             <Image src="/logo.png" alt="ClipFast.AI" width={130} height={130} />
@@ -53,7 +53,7 @@ const Footer = () => {
               </li>
             </ul>
           </div>
-          <div className="flex flex-col items-end">
+          <div className="flex flex-col items-center md:items-end col-span-2 md:col-span-1">
             <h4 className="font-semibold mb-4 text-primary">Follow Us</h4>
             <span className="flex space-x-4">
               <Link href="https://www.tiktok.com/@clipfastai" className="hover:text-primary transition-colors">
@@ -71,11 +71,11 @@ const Footer = () => {
             </span>
           </div>
         </div>
-        <div className="mt-8 pt-8 flex flex-col md:flex-row items-center justify-between">
-          <p className="text-xs">© {currentYear} ClipFast.AI. All rights reserved.</p>
-          <div className="flex flex-col items-end">
-          <p className="text-xs">ClipFast.AI is a product of <span className="font-bold">weezygo LLC</span></p>
-          <p className="text-xs">Made with 💚 by <span className="font-bold">Arhan</span></p>
+        <div className="mt-8 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="text-xs text-center md:text-left">© {currentYear} ClipFast.AI. All rights reserved.</p>
+          <div className="flex flex-col items-center md:items-end gap-2">
+            <p className="text-xs text-center md:text-right">ClipFast.AI is a product of <span className="font-bold">weezygo LLC</span></p>
+            <p className="text-xs text-center md:text-right">Made with 💚 by <span className="font-bold">Arhan</span></p>
           </div>
         </div>
       </div>

@@ -183,7 +183,7 @@ export async function registerUser(email: string, password: string, name: string
       console.error('Failed to identify user in posthog');
     }
     
-    
+
     return data;
   } catch (error) {
      // ✅ Backend'den gelen hatayı kontrol et
@@ -233,7 +233,7 @@ export async function logoutUser() {
     } catch {
       console.error('Failed to reset posthog');
     }
-
+    
     return data;
   } catch {
     throw new Error('Logout failed');

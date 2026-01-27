@@ -130,6 +130,7 @@ export default function AutoCaptions() {
       const { processId } = response.data;
           
       socket.on(`progress-${processId}`, (data) => {
+        console.log('WebSocket response received:', data);
         
         if (data && typeof data.progress === 'number') {
           setProgress(data.progress);

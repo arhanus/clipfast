@@ -36,7 +36,7 @@ export default function Login() {
   const [recaptchaLoaded, setRecaptchaLoaded] = useState(false);
   const { setUser } = useAuth();
 
-  const RECAPTCHA_SITE_KEY = "6LciKbErAAAAABnGdSjDZbkI-CA0UOQtrsipELp1";
+  const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || '';
 
   // reCAPTCHA token alma fonksiyonu
   const getRecaptchaToken = async (action: string): Promise<string | null> => {
@@ -49,7 +49,7 @@ export default function Login() {
       return await new Promise((resolve) => {
         window.grecaptcha.enterprise.ready(async () => {
           try {
-            const token = await window.grecaptcha.enterprise.execute(RECAPTCHA_SITE_KEY, { action });
+            const token = await window.grecaptcha.enterprise.execute(RECAPTCHA_SITE_KEY || '', { action });
             resolve(token);
           } catch (error) {
             console.error('reCAPTCHA execution failed:', error);

@@ -89,14 +89,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <Script
+      <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-5JTGTWMW6K"
           strategy="afterInteractive"
         />
         <Script id="google-analytics" strategy="afterInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}  
+            function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
             gtag('config', 'G-5JTGTWMW6K');
           `}
@@ -135,19 +135,19 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className={rubik.className}>
         <PostHogProvider>
           <PostHogIdentifier />
-          <SWRConfig value={{ fetcher }}>
-            <ThemeProvider
-              attribute="class"
-              defaultTheme="system"
-              enableSystem
-              disableTransitionOnChange
-            >
-              <LayoutWrapper>
-                {children}
+        <SWRConfig value={{ fetcher }}>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            enableSystem
+            disableTransitionOnChange
+          >
+            <LayoutWrapper>
+              {children}
                 <Toaster />
-              </LayoutWrapper>
-            </ThemeProvider>
-          </SWRConfig>
+            </LayoutWrapper>
+          </ThemeProvider>
+        </SWRConfig>
         </PostHogProvider>
       </body>
     </html>

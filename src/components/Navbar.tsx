@@ -5,8 +5,8 @@ import { ModeToggle } from "@/components/ToggleTheme";
 
 const Navbar = () => {
   return (
-    <div className="py-4 px-1 sm:px-6 fixed top-0 left-0 right-0 z-50 bg-background/70 w-full xl:w-10/12 mx-auto backdrop-blur-sm rounded-b-xl">
-      <div className="flex items-center justify-between mx-auto">
+    <div className="py-4 px-6 fixed top-0 left-0 right-0 z-50 bg-background/70 backdrop-blur-sm">
+      <div className="flex items-center justify-between max-w-6xl mx-auto">
         <Link href="/">
           <Image src="/logo.png" alt="ClipFast.ai" width={150} height={150} />
         </Link>
