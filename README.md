@@ -1,7 +1,7 @@
 This is my most complex project (and my first startup) so far. This repository includes only the frontend code, I made it public to show it on my portfolio. You can see this project live by visiting https://clipfast.ai
 
 So what is clipfast.ai?
-  This is an all-in-one AI tool for people who wants to create short form content but lacks editing skills or doesn't have time to edit videos. There is seven features to cover your    needs such as:
+  This is an all-in-one AI tool for people who wants to create short form content but lacks editing skills or doesn't have time to edit videos. There is several features to cover       your needs such as:
     1 - Veo3 videos
     2 - Voiceover Story videos
     3 - Extracting engaging clips from a long video
