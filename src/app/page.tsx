@@ -13,7 +13,7 @@ export default function Home() {
     <main className="flex flex-col items-center w-full">
       
       {/* 1. Hero Section */}
-      <section className="relative w-full min-h-screen flex items-center justify-center px-6 py-16">
+      <section className="relative w-full min-h-screen flex items-center justify-center px-4 sm:px-6 py-16">
         {/* Background Pattern */}
         <div className="fixed min-h-screen w-full overflow-hidden -z-10">
           <div
@@ -33,7 +33,7 @@ export default function Home() {
           />
         </div>
 
-        <div className="max-w-6xl mx-auto flex flex-col lg:flex-row items-center lg:justify-between gap-12">
+        <div className="max-w-6xl mx-auto w-full flex flex-col lg:flex-row items-center lg:justify-between gap-12">
           {/* Left Side - Content */}
           <div className="text-center lg:text-left lg:w-2/3">
             <Badge variant="secondary" className="mb-4">
@@ -150,7 +150,7 @@ export default function Home() {
 
       {/* 2. Social Proof */}
       <section className="w-full py-16 bg-muted/30">
-        <div className="max-w-6xl mx-auto px-6">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
             <h2 className="text-3xl sm:text-4xl font-bold text-center mb-8">Create Viral Content with AI <span className="text-primary">Super Fast & Easy</span></h2>
           {/* Testimonials */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
@@ -177,7 +177,7 @@ export default function Home() {
 
       {/* Videos Generated With ClipFast.AI */}
       <section className="w-full py-16">
-        <div className="max-w-7xl mx-auto px-6">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <h2 className="text-3xl sm:text-4xl font-bold text-center mb-8">Videos Generated With ClipFast.AI</h2>
           <div className="overflow-hidden mb-16">
             <div className="flex animate-scroll hover:pause-animation" style={{ animationDuration: '10s' }}>
@@ -212,7 +212,7 @@ export default function Home() {
 
       {/* 3. Core Features */}
       <section className="w-full py-16" id="features">
-        <div className="max-w-6xl mx-auto px-6">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-12">
             <h2 className="text-3xl sm:text-4xl font-bold mb-4">Everything You Need to Go Viral</h2>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
@@ -240,7 +240,7 @@ export default function Home() {
 
       {/* 4. How It Works */}
       <section className="w-full py-16 bg-muted/30">
-        <div className="max-w-6xl mx-auto px-6">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-12">
             <h2 className="text-3xl sm:text-4xl font-bold mb-4">How It Works</h2>
             <p className="text-xl text-muted-foreground">Create professional videos in just 3 simple steps</p>
@@ -265,7 +265,7 @@ export default function Home() {
 
       {/* 5. Use Cases */}
       <section className="w-full py-16">
-        <div className="max-w-6xl mx-auto px-6">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-12">
             <h2 className="text-3xl sm:text-4xl font-bold mb-4">Perfect For Every Creator</h2>
             <p className="text-xl text-muted-foreground">No matter your niche, ClipFast.AI helps you create better content</p>
@@ -291,7 +291,7 @@ export default function Home() {
 
       {/* 7. Pricing Section */}
       <section className="w-full py-16" id="pricing">
-        <div className="max-w-6xl mx-auto px-6">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-12">
             <h2 className="text-3xl sm:text-4xl font-bold mb-4">Simple, Transparent Pricing</h2>
             <p className="text-xl text-muted-foreground">Choose the plan that fits your content creation needs</p>
@@ -307,7 +307,7 @@ export default function Home() {
 
       {/* 8. FAQ Section */}
       <section className="w-full py-16 bg-muted/30">
-        <div className="max-w-4xl mx-auto px-6">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-12">
             <h2 className="text-3xl sm:text-4xl font-bold mb-4">Frequently Asked Questions</h2>
             <p className="text-xl text-muted-foreground">Everything you need to know about ClipFast.AI</p>
@@ -326,7 +326,7 @@ export default function Home() {
 
       {/* 9. Final CTA */}
       <section className="w-full py-16">
-        <div className="max-w-4xl mx-auto px-6 text-center">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 text-center">
           <h2 className="text-3xl sm:text-4xl font-bold mb-4">Ready to Create Viral Content?</h2>
           <p className="text-xl text-muted-foreground mb-8">
             Join thousands of creators who are already using ClipFast.AI to grow their audience

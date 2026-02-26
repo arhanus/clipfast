@@ -7,7 +7,7 @@ const Footer = () => {
 
   return (
     <footer className="mt-32 w-full border-t bg-background">
-      <div className="max-w-6xl mx-auto px-6 py-8 md:py-12">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 md:py-12">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           <div className="flex-col gap-4 mr-auto hidden md:flex">
             <Image src="/logo.png" alt="ClipFast.AI" width={130} height={130} />
